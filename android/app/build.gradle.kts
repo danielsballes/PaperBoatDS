@@ -149,10 +149,17 @@ androidComponents {
     }
 }
 
+// -Ppaperboat.jvmOnly leaves the native build out of the configuration, so
+// ktlint, detekt and the JVM unit tests run without the NDK (CI's quality job).
+// Never pass it to build an APK: it would ship without libmain.so.
+val jvmOnly = providers.gradleProperty("paperboat.jvmOnly").isPresent
+
 android {
     namespace = "dev.net64.paperboat"
     compileSdk = 36
-    ndkVersion = "30.0.15729638"
+    if (!jvmOnly) {
+        ndkVersion = "30.0.15729638"
+    }
 
     defaultConfig {
         applicationId = "dev.net64.paperboat"
@@ -222,11 +229,13 @@ android {
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = File(repositoryRoot, "CMakeLists.txt")
-            // libultraship needs CMake >= 3.24; the NDK-bundled 3.22.1 is too old.
-            version = "3.30.3+"
+    if (!jvmOnly) {
+        externalNativeBuild {
+            cmake {
+                path = File(repositoryRoot, "CMakeLists.txt")
+                // libultraship needs CMake >= 3.24; the NDK-bundled 3.22.1 is too old.
+                version = "3.30.3+"
+            }
         }
     }
 

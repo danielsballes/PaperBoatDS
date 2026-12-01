@@ -36,13 +36,13 @@ jobs:
       - run: npm ci
 
       # Commits merged in from upstream PaperBoat follow its own conventions,
-      # so anything reachable from its main is left out.
+      # so anything reachable from its develop branch is left out.
       - name: Lint new commits
         env:
           FROM: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           TO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
-          git fetch --quiet --no-tags https://github.com/HarbourMasters/PaperBoat.git main
+          git fetch --quiet --no-tags https://github.com/HarbourMasters/PaperBoat.git develop
           if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ]; then
             # A new branch: everything not already on main.
             FROM="$(git merge-base origin/main "$TO" 2>/dev/null || echo "$TO~1")"
@@ -93,9 +93,10 @@ jobs:
       - name: Install Android SDK platform
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
 
-      # None of these tasks needs the native build, so no NDK or submodules.
+      # None of these tasks needs the native build: jvmOnly keeps the NDK and
+      # CMake out of the configuration, so neither gets downloaded.
       - name: Check
-        run: android/gradlew -p android ktlintCheck detekt testDebugUnitTest --continue
+        run: android/gradlew -p android -Ppaperboat.jvmOnly ktlintCheck detekt testDebugUnitTest --continue
 
       - name: Upload reports
         if: failure()
