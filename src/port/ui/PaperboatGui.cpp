@@ -13,6 +13,7 @@
 #include "PaperboatInputEditorWindow.h"
 #include "PaperboatModMenuWindow.h"
 #include "TouchControls.h"
+#include "DebugOverlay.h"
 #include "port/ui/devtools/hooks/EventDebugger.h"
 #include <ship/window/gui/ConsoleWindow.h>
 #include "port/ui/devtools/valueviewer/ValueViewer.h"
@@ -36,6 +37,7 @@ std::shared_ptr<SaveEditorWindow> mSaveEditorWindow;
 std::shared_ptr<ActorBlueprintEditorWindow> mActorBlueprintEditorWindow;
 std::shared_ptr<PaperboatModMenuWindow> mModMenuWindow;
 std::shared_ptr<TouchControlsOverlay> mTouchControlsOverlay;
+std::shared_ptr<DebugOverlay> mDebugOverlay;
 
 UIWidgets::Colors GetMenuThemeColor() {
     return mPaperboatMenu->GetMenuThemeColor();
@@ -108,6 +110,12 @@ void SetupGuiElements() {
     mTouchControlsOverlay = std::make_shared<TouchControlsOverlay>(CVAR_WINDOW("TouchControls"), "##TouchControls");
     gui->AddGuiWindow(mTouchControlsOverlay);
     mTouchControlsOverlay->Show();
+
+    // FPS, frame times, game logic rate, audio queue, game state and log size;
+    // on by default until the app has settings to hide it.
+    mDebugOverlay = std::make_shared<DebugOverlay>(CVAR_WINDOW("DebugOverlay"), "##DebugOverlay");
+    gui->AddGuiWindow(mDebugOverlay);
+    mDebugOverlay->Show();
 }
 
 void Destroy() {
@@ -128,6 +136,7 @@ void Destroy() {
     mActorBlueprintEditorWindow = nullptr;
     mModMenuWindow = nullptr;
     mTouchControlsOverlay = nullptr;
+    mDebugOverlay = nullptr;
 }
 
 void RegisterPopup(
