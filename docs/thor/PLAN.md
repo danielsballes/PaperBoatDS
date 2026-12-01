@@ -54,6 +54,14 @@ Already verified (all read-only):
   reference). Not a GitHub fork, because a fork can't be private.
 - Languages: **PAL ROM → English, German, French, Castilian Spanish and neutral Spanish. US ROM
   → English and neutral Spanish.**
+- Renderer on Android: **OpenGL ES** (decided 2026-12-01). libultraship's Vulkan backend
+  (`src/fast/backends/gfx_vulkan.cpp`) is desktop-only: its CMake skips Vulkan on Android and
+  iOS, and Fast3D builds shaders at runtime, so Vulkan on Android would need shaderc bundled
+  for arm64, a Vulkan surface through SDL and the ImGui Vulkan backend. OpenGL ES is the
+  backend every HarbourMasters port is tested on and is far more GPU than this game needs. A
+  desktop Linux build renders the Thor's own `pm64.o2r` correctly, so the Android glitches
+  seen in v0.1.0 are a bug to fix, not a reason to switch renderers. Vulkan stays an optional
+  future phase (below).
 
 ## Phase 0: environment
 1. `git clone --recursive https://github.com/HarbourMasters/PaperBoat ~/proyectos/pm64-thor`.
@@ -149,6 +157,15 @@ Already verified (all read-only):
     and back up the current save automatically before overwriting it.
 - Tests: a round trip (import then export must give the same slot bytes) with test saves we
   create ourselves, never with ROM data.
+
+## Future (optional): Vulkan renderer on Android
+Only if OpenGL ES on Adreno causes problems that can't be worked around, or performance or
+battery fall short:
+- Build shaderc for arm64 and ship it in the APK (runtime GLSL → SPIR-V for Fast3D's
+  generated shaders), create the Vulkan surface through SDL, and enable the ImGui Vulkan
+  backend; lift the Android exclusion in libultraship's `cmake/dependencies/common.cmake`.
+- Phase 3's per-pixel LOD then has to exist in both the GL and the Vulkan shaders.
+- Keep OpenGL ES as the fallback, selectable in the menu ("Renderer API").
 
 ## Key files
 - `config.yml`, `assets/yaml/pal/` (new), `android/app/src/main/java/.../LauncherActivity`
