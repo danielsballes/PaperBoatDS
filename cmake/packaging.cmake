@@ -35,6 +35,42 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     file(GENERATE
       OUTPUT "${PROJECT_BINARY_DIR}/appimage-generate.cmake"
       CONTENT [[
+# GitHub's release downloads fail now and then for a minute or two (HTTP
+# errors on CI runners), which used to fail the whole Linux job. Try up to five
+# times, waiting 15, 30, 45 and 60 s in between. A SHA-256, when given, is
+# checked after each attempt rather than with EXPECTED_HASH, which aborts on
+# the first failed download instead of letting us retry.
+function(paperboat_download url destination)
+  set(expected_sha256 "${ARGV2}")
+  get_filename_component(name "${destination}" NAME)
+  foreach(attempt RANGE 1 5)
+    file(DOWNLOAD "${url}" "${destination}"
+        INACTIVITY_TIMEOUT 30
+        STATUS download_status
+        LOG download_log)
+    list(GET download_status 0 download_code)
+    if (download_code EQUAL 0)
+      if (expected_sha256 STREQUAL "")
+        return()
+      endif()
+      file(SHA256 "${destination}" actual_sha256)
+      if (actual_sha256 STREQUAL expected_sha256)
+        return()
+      endif()
+      message(WARNING "${name}: SHA-256 ${actual_sha256}, expected ${expected_sha256} (attempt ${attempt}/5)")
+    else()
+      list(GET download_status 1 download_error)
+      message(WARNING "${name}: download failed: ${download_error} (attempt ${attempt}/5)")
+    endif()
+    file(REMOVE "${destination}")
+    if (attempt LESS 5)
+      math(EXPR delay "15 * ${attempt}")
+      execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${delay})
+    endif()
+  endforeach()
+  message(FATAL_ERROR "Could not download ${url} after 5 attempts. Last log:\n${download_log}")
+endfunction()
+
 find_program(LINUXDEPLOY_EXECUTABLE
   NAMES linuxdeploy linuxdeploy-x86_64.AppImage
   PATHS ${CPACK_PACKAGE_DIRECTORY}/linuxdeploy)
@@ -42,12 +78,9 @@ find_program(LINUXDEPLOY_EXECUTABLE
 if (NOT LINUXDEPLOY_EXECUTABLE)
   message(STATUS "Downloading linuxdeploy")
   set(LINUXDEPLOY_EXECUTABLE ${CPACK_PACKAGE_DIRECTORY}/linuxdeploy/linuxdeploy)
-  file(DOWNLOAD
+  paperboat_download(
       https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20240109-1/linuxdeploy-x86_64.AppImage
-      ${LINUXDEPLOY_EXECUTABLE}
-      INACTIVITY_TIMEOUT 10
-      LOG ${CPACK_PACKAGE_DIRECTORY}/linuxdeploy/download.log
-      STATUS LINUXDEPLOY_DOWNLOAD)
+      ${LINUXDEPLOY_EXECUTABLE})
   execute_process(COMMAND chmod +x ${LINUXDEPLOY_EXECUTABLE} COMMAND_ECHO STDOUT)
 endif()
 
@@ -55,13 +88,7 @@ set(APPIMAGE_RUNTIME ${CPACK_PACKAGE_DIRECTORY}/linuxdeploy/runtime-${CPACK_APPI
 
 if (NOT EXISTS ${APPIMAGE_RUNTIME})
   message(STATUS "Downloading AppImage runtime")
-  file(DOWNLOAD
-      ${CPACK_APPIMAGE_RUNTIME_URL}
-      ${APPIMAGE_RUNTIME}
-      INACTIVITY_TIMEOUT 10
-      EXPECTED_HASH SHA256=${CPACK_APPIMAGE_RUNTIME_SHA256}
-      LOG ${CPACK_PACKAGE_DIRECTORY}/linuxdeploy/runtime-download.log
-      STATUS APPIMAGE_RUNTIME_DOWNLOAD)
+  paperboat_download(${CPACK_APPIMAGE_RUNTIME_URL} ${APPIMAGE_RUNTIME} ${CPACK_APPIMAGE_RUNTIME_SHA256})
 endif()
 
 execute_process(
