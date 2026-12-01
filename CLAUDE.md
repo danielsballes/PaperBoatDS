@@ -59,7 +59,9 @@ Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before sta
   only), clang-tidy and GoogleTest in `tests/` (with `-Werror`, ASan and UBSan). Kotlin →
   ktlint, detekt and JUnit. Details in [`CONTRIBUTING.md`](CONTRIBUTING.md). New logic comes
   with tests (TDD).
-- Commits carry the attribution footer the environment specifies.
+- **No AI attribution in commits**: no `Co-Authored-By` trailer or similar. A PR description
+  may end with a "Generated with Claude Code" line; that is the only attribution allowed. PRs
+  follow `.github/pull_request_template.md`.
 
 ## Installed environment
 - System packages: cmake 4.2, ninja, gcc 15, JDK 17, SDL2, GLEW, libpng, spdlog, fmt 10,

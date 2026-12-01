@@ -188,6 +188,14 @@ android {
                     // The plugin otherwise builds release as RelWithDebInfo.
                     "-DCMAKE_BUILD_TYPE=Release",
                 )
+                // -Ppaperboat.compilerLauncher=ccache wraps the NDK compilers, so CI
+                // reuses the objects from the previous run instead of rebuilding all.
+                providers.gradleProperty("paperboat.compilerLauncher").orNull?.let { launcher ->
+                    arguments += listOf(
+                        "-DCMAKE_C_COMPILER_LAUNCHER=$launcher",
+                        "-DCMAKE_CXX_COMPILER_LAUNCHER=$launcher",
+                    )
+                }
                 targets += "Paperboat"
             }
         }

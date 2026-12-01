@@ -7,7 +7,16 @@ on:
   push:
     branches:
       - main
+    # Docs-only changes can't break the build; Quality still runs on them.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
     inputs:
       all_platforms:
@@ -351,6 +360,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Same idea as the Linux job: objects from the last run on this branch (or
+      # main's, for a new branch) so a small change doesn't rebuild the engine.
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2.24
+        with:
+          key: android-ccache-${{ github.ref }}
+          restore-keys: |
+            android-ccache-
+          max-size: 1G
+
       - name: Install Android SDK components
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
@@ -365,7 +384,7 @@ jobs:
 
       - name: Build APK (release-signed)
         if: env.KEYSTORE_BASE64 != ''
-        run: android/gradlew -p android assembleRelease
+        run: android/gradlew -p android -Ppaperboat.compilerLauncher=ccache assembleRelease
         env:
           KEYSTORE_FILE: release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -374,7 +393,7 @@ jobs:
 
       - name: Build APK (debug-signed)
         if: env.KEYSTORE_BASE64 == ''
-        run: android/gradlew -p android assembleRelease
+        run: android/gradlew -p android -Ppaperboat.compilerLauncher=ccache assembleRelease
 
       - name: Create package
         run: |
