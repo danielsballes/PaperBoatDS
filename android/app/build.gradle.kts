@@ -158,7 +158,7 @@ android {
     namespace = "dev.net64.paperboat"
     compileSdk = 36
     if (!jvmOnly) {
-        ndkVersion = "30.0.15729638"
+        ndkVersion = "30.0.16248370"
     }
 
     defaultConfig {
