@@ -1,4 +1,4 @@
-// Conventional Commits: https://www.conventionalcommits.org/es/v1.0.0/
+// Conventional Commits: https://www.conventionalcommits.org/en/v1.0.0/
 // The type decides the next release (see .releaserc.json):
 //   fix -> patch, feat -> minor, `!` or "BREAKING CHANGE:" -> major.
 export default {

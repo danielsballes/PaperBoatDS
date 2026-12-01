@@ -1,107 +1,110 @@
-# pm64-thor (PaperBoatDS): contexto para agentes
+# pm64-thor (PaperBoatDS): context for agents
 
-Port nativo **BYOR** (cada jugador aporta su propia ROM) de Paper Mario 64 para **Android en
-consolas de doble pantalla**, empezando por la AYN Thor Max (pantalla superior de 1920×1080 a
-16:9 y pantalla inferior de 1080×1240). No es un emulador: el código decompilado se compila de
-forma nativa. El usuario es Daniel. Escríbele en español.
+A native **BYOR** (bring your own ROM) port of Paper Mario 64 for **dual-screen Android
+handhelds**, starting with the AYN Thor Max (1920×1080 16:9 top screen, 1080×1240 bottom
+screen). Not an emulator: the decompiled code is compiled natively. The user is Daniel.
 
-Plan completo y aprobado: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Léelo antes de empezar.
+**Language:** everything that goes into the repo or GitHub is **English**: code, comments,
+tests, docs, commit messages, PR titles and descriptions. Chat with Daniel in Spanish.
 
-## Objetivos
-- Texto en español. **ROM PAL** → inglés, alemán, francés, castellano (el de la ROM) y español
-  neutro (un pack generado). **ROM US** → inglés y español neutro.
-- Resolución interna escalable, 16:9, 30 fps (original) o 60 fps (interpolado).
-- **Prioridad visual: mipmaps fieles.** Los degradados que el original consigue con LOD
-  TEXEL0→TEXEL1 tienen que verse igual a cualquier resolución.
-- Interfaz de Android al estilo de **peanuts-native** (solo la parte visual y de UX), con la
-  segunda pantalla como panel o companion. Si no hay segunda pantalla, se juega en una sola.
-- Importar y exportar partidas de Project64, RetroArch (mupen64plus-next, ParaLLEl) y M64Plus FZ.
+Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before starting.
 
-## Repositorio
-- Ruta local: `/home/daniel/proyectos/pm64-thor`, en la rama `main`.
-- `origin` → `git@github.com:danielsballes/PaperBoatDS.git` (**privado**).
-- `paperboat` → HarbourMasters/PaperBoat (el motor, CC0). Solo para `fetch`; el push está
-  desactivado.
-- `peanuts` → igawa6/peanuts-native (referencia de la interfaz, GPL-3.0-or-later). Solo para
-  `fetch`; el push está desactivado.
-- Submódulos: `external/libultraship` (fork de JeodC, rama `lus-converge`) y `external/torch`.
-  Para la Fase 3 (mipmaps) habrá que hacer fork de libultraship o parchearla. Consúltalo con
-  Daniel.
-- Delta: worktree `84bdc7a2-a322-46d1-9889-1d4124aba60c` (repo PaperBoatDS). Para sincronizar
-  hay que tener corriendo
-  `delta worktree mount 84bdc7a2-a322-46d1-9889-1d4124aba60c ~/proyectos/pm64-thor --existing-checkout`.
+## Goals
+- Spanish game text. **PAL ROM** → English, German, French, Castilian Spanish (the ROM's) and
+  neutral Latin American Spanish (a generated pack). **US ROM** → English and neutral Spanish.
+- Scalable internal resolution, 16:9, 30 fps (original) or 60 fps (interpolated).
+- **Visual priority: faithful mipmaps.** The gradients the original gets from TEXEL0→TEXEL1 LOD
+  must look the same at any resolution.
+- An Android UI in the style of **peanuts-native** (look and UX only), with the second screen
+  as a panel or companion. Without a second screen, the game plays on one.
+- Import and export saves from Project64, RetroArch (mupen64plus-next, ParaLLEl) and M64Plus FZ.
 
-## Reglas
-- **Nunca uses `~/Paper Mario`.** Las ROMs válidas son las de `roms/`, que está en `.gitignore`
-  y **nunca se suben** ni se copian fuera:
-  - `roms/Paper Mario (USA).n64` y la copia normalizada `roms/baserom.us.z64` (SHA1 `3837f44cda784b466c9a2d99df70d77c322b97a0`)
-  - `roms/Paper Mario (Europe) (En,Fr,De,Es).n64` y la copia normalizada `roms/baserom.pal.z64` (SHA1 `2111d39265a317414d359e35a7d971c4dfa5f9e1`)
-  - Los `.n64` del usuario vienen con los bytes intercambiados (magic `37 80 40 12`).
-- Ningún dato de la ROM va al repo, al APK ni a los tests.
-- Antes de cualquier `git push`, de crear repos o PRs, o de cualquier acción visible fuera de la
-  máquina, **pide confirmación a Daniel**.
-- Daniel no tiene sudo sin contraseña. Si hace falta `apt`, pídele que lo ejecute él con
-  `! sudo apt ...`.
-- La máquina tiene 12 hilos y **14 GB de RAM, casi siempre ocupados**: compila con `-j4` y
-  **siempre dentro de un cgroup con límite de memoria** (una compilación sin límite colgó el PC
-  el 2026-11-30):
-  `systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 <comando>`. Para Gradle, añade
+## Repository
+- Local path: `/home/daniel/proyectos/pm64-thor`.
+- `origin` → `git@github.com:danielsballes/PaperBoatDS.git` (**private**, GitHub Free: no
+  branch protection, so required checks can't be enforced; merge only when CI is green).
+- `paperboat` → HarbourMasters/PaperBoat (the engine, CC0; default branch `develop`). Fetch
+  only; push is disabled.
+- `peanuts` → igawa6/peanuts-native (UI reference, GPL-3.0-or-later). Fetch only; push is
+  disabled.
+- Submodules: `external/libultraship` (JeodC's fork, branch `lus-converge`) and
+  `external/torch`. Phase 3 (mipmaps) will need a libultraship fork or patch; check with Daniel.
+- Delta: worktree `84bdc7a2-a322-46d1-9889-1d4124aba60c` (PaperBoatDS repo). Syncing needs
+  `delta worktree mount 84bdc7a2-a322-46d1-9889-1d4124aba60c ~/proyectos/pm64-thor --existing-checkout`
+  running. The mounted checkout can lag behind the worktree: don't build from it to verify
+  worktree changes.
+
+## Rules
+- **Never use `~/Paper Mario`.** The valid ROMs are in `roms/`, which is gitignored and
+  **never pushed** or copied elsewhere:
+  - `roms/Paper Mario (USA).n64` and the normalised copy `roms/baserom.us.z64` (SHA1 `3837f44cda784b466c9a2d99df70d77c322b97a0`)
+  - `roms/Paper Mario (Europe) (En,Fr,De,Es).n64` and the normalised copy `roms/baserom.pal.z64` (SHA1 `2111d39265a317414d359e35a7d971c4dfa5f9e1`)
+  - Daniel's `.n64` files are actually byte-swapped (magic `37 80 40 12`).
+- No ROM data goes into the repo, the APK or the tests.
+- Before any `git push`, creating repos or PRs, or any other action visible outside the
+  machine, **ask Daniel first**.
+- Daniel has no passwordless sudo. If `apt` is needed, ask him to run it with `! sudo apt ...`.
+- The machine has 12 threads and **14 GB of RAM, usually mostly in use**: build with `-j4` at
+  most and **always inside a memory-capped cgroup** (an uncapped build froze the PC on
+  2026-11-30):
+  `systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 <command>`. For Gradle, add
   `--no-daemon -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.compiler.execution.strategy=in-process`.
-  Lanza las tareas largas en segundo plano y sigue trabajando mientras tanto.
-- **Conventional Commits** obligatorios (commitlint con un hook de husky; ejecuta `npm install`
-  si faltan los hooks). El tipo decide la versión: `fix` → patch, `feat` → minor. Se trabaja en
-  ramas y se integra en `main`; semantic-release publica desde `main` (etiquetas `v*`, la primera
-  será la 0.1.0). La versión vive en `CMakeLists.txt` y nunca se toca a mano.
-- Calidad: C/C++ → clang-format 21.1.8 (estilo WebKit de upstream, solo `src/port` y `tests/`),
-  clang-tidy y GoogleTest en `tests/` (con `-Werror`, ASan y UBSan). Kotlin → ktlint, detekt y
-  JUnit. Detalles en [`CONTRIBUTING.md`](CONTRIBUTING.md). Lo nuevo con lógica va con tests (TDD).
-- Commits con el pie de autoría que indique el entorno.
+  Run long tasks in the background and keep working meanwhile.
+- **Conventional Commits** are mandatory (commitlint through a husky hook; run `npm install` if
+  the hooks are missing). The type decides the version: `fix` → patch, `feat` → minor. Work on
+  branches and open PRs into `main`; Daniel reviews them. semantic-release publishes from
+  `main` (`v*` tags; the first release will be 0.1.0). The version lives in `CMakeLists.txt`
+  and is never edited by hand.
+- Quality: C/C++ → clang-format 21.1.8 (upstream's WebKit-based style, `src/port` and `tests/`
+  only), clang-tidy and GoogleTest in `tests/` (with `-Werror`, ASan and UBSan). Kotlin →
+  ktlint, detekt and JUnit. Details in [`CONTRIBUTING.md`](CONTRIBUTING.md). New logic comes
+  with tests (TDD).
+- Commits carry the attribution footer the environment specifies.
 
-## Entorno ya instalado
-- Paquetes de sistema: cmake 4.2, ninja, gcc 15, JDK 17, SDL2, GLEW, libpng, spdlog, fmt 10,
-  tinyxml2, nlohmann-json, boost, ogg/vorbis, libzip.
-- Android SDK en `~/Android` (licencias aceptadas por Daniel): platform-tools, `platforms;android-36`,
-  `build-tools;36.1.0`, `ndk;30.0.15729638` y `cmake;3.31.6`. Para Gradle, crea
-  `android/local.properties` con `sdk.dir=/home/daniel/Android`, o exporta `ANDROID_HOME`.
+## Installed environment
+- System packages: cmake 4.2, ninja, gcc 15, JDK 17, SDL2, GLEW, libpng, spdlog, fmt 10,
+  tinyxml2, nlohmann-json, boost, ogg/vorbis, libzip, clang-tidy 21, clang-format 21.1.8
+  (pipx), actionlint (`~/go/bin`), Node 24 (nvm).
+- Android SDK in `~/Android` (licences accepted by Daniel): platform-tools,
+  `platforms;android-36`, `build-tools;36.1.0`, `ndk;30.0.15729638` and `cmake;3.31.6`. For
+  Gradle, create `android/local.properties` with `sdk.dir=/home/daniel/Android`, or export
+  `ANDROID_HOME`.
 
-## Estado (2026-11-30)
-- Fase 0 casi terminada:
-  - Hecho: clon, remotos, repo privado con push, Delta, ROMs verificadas y SDK instalado.
-  - `cmake --preset ninja-release` configura bien. El build sale en `build/ninja-release/` y su
-    log en `build/linux-build.log`.
-  - Arreglo local en `include/macros.h`: incluye `<spdlog/fmt/fmt.h>` antes de definir
-    `PACKED`, porque fmt ≥ 10 usa `PACKED` como parámetro de plantilla. Upstream no lo ve
-    porque compila con el fmt 9 de Ubuntu 24.04. Ya tiene commit.
-  - **La compilación de Linux con ese arreglo termina sin errores**: genera
-    `build/ninja-release/Paperboat` (44 MB) y `paperboat.o2r`. Para recompilar:
-    `cmake --build --preset ninja-release -j4`.
-- Siguiente paso: arrancar PaperBoat en Linux con `roms/baserom.us.z64`, compilar el APK
-  (`cd android && ./gradlew assembleDebug`) y probarlo en la Thor (`adb install`).
+## Status (2026-11-30)
+- Phase 0 almost done:
+  - Done: clone, remotes, private repo with push, Delta, ROMs verified, SDK installed.
+  - `cmake --preset ninja-release` configures. The build goes to `build/ninja-release/`.
+  - The Linux build finishes cleanly with the fmt ≥ 10 fix in `include/macros.h` (fmt names
+    template parameters `PACKED`, so it is included before the macro is defined). It produces
+    `build/ninja-release/Paperboat` (44 MB) and `paperboat.o2r`.
+  - Tooling (PR #1): Conventional Commits, semantic-release, C++/Kotlin quality checks and CI.
+  - Phase 1 started: `.v64`/`.n64` dumps are accepted (PR #1); the ROM folder scan no longer
+    throws (PR #2).
+- Next: start PaperBoat on Linux with `roms/baserom.us.z64`, build the APK
+  (`cd android && ./gradlew assembleDebug`) and test it on the Thor (`adb install`).
 
-## Hallazgos técnicos
-- ~~El hash de la ROM no se normaliza.~~ **Resuelto** con `src/port/rom/RomFormat` (detecta el
-  orden de bytes por el magic y normaliza a z64 antes del hash). Contexto original:
-  `GameExtractor::DetectVersion()` (en
-  `src/port/extractor/GameExtractor.cpp`) usa `Companion::CalculateHash()` (en
-  `external/torch/src/Companion.cpp:2493`) sobre los bytes tal cual. Con un `.v64` o `.n64` sale
-  un hash que no coincide. Tarea de la Fase 1: detectar el magic (`80371240` z64, `37804012`
-  v64, `40123780` n64) y convertir a z64 en memoria antes de calcular el hash.
-- **Mipmaps:** `external/libultraship/src/fast/interpreter.cpp`, en torno a la línea 2233.
-  `G_CCMUX_LOD_FRACTION` con `G_TL_LOD` usa un truco de distancia pensado para Super Mario 64.
-  Hay que calcular un LOD real por píxel en el shader (`dFdx`/`dFdy`) escalado al espacio nativo
-  de 320×240. El juego usa `extraTiles = 1` (mipmap) en `include/common_structs.h`.
-- **PAL:** `config.yml` solo tiene el SHA1 de la US. Para la PAL hay que añadir su entrada y
-  crear `assets/yaml/pal/`, con los offsets sacados de `ver/pal/splat.yaml` de pmret/papermario.
-  StarHaven (SecondaryLifer/StarHaven, Apache-2.0) ya mapea los mensajes EU→US (secciones 08 y
-  2E) y tiene language packs (`port/3ds/tools/make_langpack.py`, `docs/language_packs.md`).
-- **Partidas:** `src/port/save/SaveConverter.cpp` ya importa partidas de FlashRAM buscando la
-  firma `"Mario Story 006"` y probando los dos órdenes de bytes. En Android ya existen
-  `SavesActivity.kt` y `SaveStore.kt`. Falta la exportación, la PAL y la interfaz.
-- **Android:** el APK ya existe (`android/`, solo arm64). `LauncherActivity.kt` descomprime
-  `gamedata.zip`, pide la ROM y ejecuta Torch. Guía: `docs/android-ios-web.md`.
-- **Peanuts (solo interfaz):** las piezas útiles están en
-  `android/app/src/main/java/dev/peanuts/`: `ui/`, `settings/`, `CompanionPresentation.java` y
-  `display/RunningDisplayPolicy.java`. Si se copia código suyo, la app pasa a ser
-  GPL-3.0-or-later; hay que añadir `NOTICE.md`.
-- En la Thor, el sistema trata la pantalla superior como la principal. En la Pocket DS y la
-  Retroid Dual es al revés, así que hay que permitir intercambiarlas.
+## Technical findings
+- ~~The ROM hash isn't normalised.~~ **Solved** by `src/port/rom/RomFormat`, which detects the
+  byte order from the magic and normalises to z64 before hashing. Original context:
+  `GameExtractor::DetectVersion()` (in `src/port/extractor/GameExtractor.cpp`) ran
+  `Companion::CalculateHash()` (in `external/torch/src/Companion.cpp:2493`) over the raw
+  bytes, so a `.v64` or `.n64` hashed to no match. Magics: `80371240` z64, `37804012` v64,
+  `40123780` n64.
+- **Mipmaps:** `external/libultraship/src/fast/interpreter.cpp`, around line 2233.
+  `G_CCMUX_LOD_FRACTION` with `G_TL_LOD` uses a distance hack meant for Super Mario 64. We need
+  a real per-pixel LOD in the shader (`dFdx`/`dFdy`) scaled to the native 320×240 space. The
+  game uses `extraTiles = 1` (mipmap) in `include/common_structs.h`.
+- **PAL:** `config.yml` only has the US SHA1. PAL needs its own entry and `assets/yaml/pal/`,
+  with offsets from pmret/papermario's `ver/pal/splat.yaml`. StarHaven
+  (SecondaryLifer/StarHaven, Apache-2.0) already maps EU→US messages (sections 08 and 2E) and
+  has language packs (`port/3ds/tools/make_langpack.py`, `docs/language_packs.md`).
+- **Saves:** `src/port/save/SaveConverter.cpp` already imports FlashRAM saves by looking for
+  the `"Mario Story 006"` signature in both byte orders. Android already has
+  `SavesActivity.kt` and `SaveStore.kt`. Export, PAL and the UI are missing.
+- **Android:** the APK exists (`android/`, arm64 only). `LauncherActivity.kt` unpacks
+  `gamedata.zip`, asks for the ROM and runs Torch. Guide: `docs/android-ios-web.md`.
+- **Peanuts (UI only):** the useful pieces are in `android/app/src/main/java/dev/peanuts/`:
+  `ui/`, `settings/`, `CompanionPresentation.java` and `display/RunningDisplayPolicy.java`.
+  Copying their code makes the app GPL-3.0-or-later and requires a `NOTICE.md`.
+- On the Thor the system treats the top screen as the primary display. On the Pocket DS and
+  the Retroid Dual it's the other way round, so screens must be swappable.

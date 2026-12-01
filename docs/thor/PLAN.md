@@ -1,178 +1,173 @@
-# Plan: port nativo de Paper Mario 64 para Android de doble pantalla (AYN Thor Max)
+# Plan: native Paper Mario 64 port for dual-screen Android (AYN Thor Max)
 
-## Contexto
+## Context
 
-Daniel quiere jugar Paper Mario 64 en español en su AYN Thor Max (Android, clamshell: pantalla
-superior de 1920×1080 a 16:9 y pantalla inferior de 1080×1240) con un port nativo del tipo
-"trae tu propia ROM" (BYOR): la app pide la ROM, extrae los recursos y la juega de forma
-nativa, sin emulación. Requisitos: más resolución interna, 16:9, 30 o 60 fps, compatibilidad
-con otras consolas de doble pantalla y, por encima de todo, **mantener los degradados que el
-juego original consigue con mipmaps**.
+Daniel wants to play Paper Mario 64 in Spanish on his AYN Thor Max (Android clamshell: a
+1920×1080 16:9 top screen and a 1080×1240 bottom screen) with a native "bring your own ROM"
+(BYOR) port: the app asks for the ROM, extracts the assets and plays it natively, with no
+emulation. Requirements: higher internal resolution, 16:9, 30 or 60 fps, support for other
+dual-screen handhelds and, above all, **keeping the gradients the original game gets from
+mipmaps**.
 
-Lo que ya está comprobado (todo en solo lectura):
-- **ROMs:** Daniel proporcionará sus propios dumpeos de la **US** y de la **PAL**. El archivo
-  `~/Paper Mario` **no se usa**. Al recibir cada dumpeo, se comprueba su SHA1 en formato z64
-  contra los de pmret: US `3837f44c…`, PAL `2111d392…`. Se aceptan `.z64`, `.v64` y `.n64`
-  (se normalizan con byte-swap). La PAL trae inglés, alemán, francés y castellano. Los dumpeos
-  van en `~/proyectos/pm64-thor/roms/`, que está en `.gitignore` y nunca se sube.
-- **PaperBoat** (HarbourMasters/PaperBoat, CC0, sobre libultraship + Torch) ya compila un
-  **APK arm64** con un lanzador BYOR (`LauncherActivity` → selector de documentos → Torch genera
-  `pm64.o2r` en el dispositivo). Limitación: **solo reconoce la ROM US** (en `config.yml` solo
-  está el SHA1 de la US). Con el dumpeo US de Daniel se valida todo desde el principio, y el
-  soporte PAL se añade después.
-- **StarHaven** (port para 3DS, Apache-2.0) ya resolvió PAL+US desde la misma base: une los
-  mensajes de la EU con los ids de la US (las secciones 08 y 2E), tiene language packs
+Already verified (all read-only):
+- **ROMs:** Daniel will provide his own **US** and **PAL** dumps. The `~/Paper Mario` file is
+  **not used**. Each dump's SHA1, in z64 form, is checked against pmret's: US `3837f44c…`, PAL
+  `2111d392…`. `.z64`, `.v64` and `.n64` are accepted (normalised with a byte swap). The PAL
+  ROM has English, German, French and Castilian Spanish. Dumps go in
+  `~/proyectos/pm64-thor/roms/`, which is gitignored and never pushed.
+- **PaperBoat** (HarbourMasters/PaperBoat, CC0, on libultraship + Torch) already builds an
+  **arm64 APK** with a BYOR launcher (`LauncherActivity` → document picker → Torch generates
+  `pm64.o2r` on the device). Limitation: **it only recognises the US ROM** (`config.yml` only
+  has the US SHA1). Daniel's US dump validates everything from the start; PAL support comes
+  later.
+- **StarHaven** (a 3DS port, Apache-2.0) already solved PAL+US from the same base: it maps the
+  EU messages onto the US ids (sections 08 and 2E), has language packs
   (`port/3ds/tools/make_langpack.py`, `source/n64_shim/langpack.c`,
-  `docs/language_packs.md`) y una pantalla inferior (`source/platform/bottom_screen.c`,
-  `hud_info.c`, `journal.c`). Lo usaremos como referencia y le daremos crédito según su
-  NOTICE.
-- **Riesgo con los mipmaps confirmado:** en libultraship (`src/fast/interpreter.cpp`, en torno a
-  la línea 2233), `G_CCMUX_LOD_FRACTION` con `G_TL_LOD` es un **truco basado en la distancia
-  pensado para Super Mario 64** ("Bowser - Peach painting"). No emula el LOD por píxel del RDP.
-  Paper Mario hace la interpolación TEXEL0→TEXEL1 por LOD (`extraTiles = 1` mipmap en
-  `include/common_structs.h`), así que hoy esos degradados no salen como en el original.
-- La CLI de **Delta 0.29.1 ya está instalada** (`~/.local/bin/delta`) y con sesión iniciada
-  (cuenta danielsballes). No hay que instalar nada.
-- Máquina: 12 hilos y 14 GB de RAM (casi toda en uso). No hay Java, Android SDK, cmake ni ninja.
+  `docs/language_packs.md`) and a bottom screen (`source/platform/bottom_screen.c`,
+  `hud_info.c`, `journal.c`). We will use it as a reference and credit it as its NOTICE
+  requires.
+- **Mipmap risk confirmed:** in libultraship (`src/fast/interpreter.cpp`, around line 2233),
+  `G_CCMUX_LOD_FRACTION` with `G_TL_LOD` is a **distance-based hack meant for Super Mario 64**
+  ("Bowser - Peach painting"). It does not emulate the RDP's per-pixel LOD. Paper Mario
+  interpolates TEXEL0→TEXEL1 by LOD (`extraTiles = 1` mipmap in `include/common_structs.h`), so
+  today those gradients don't look like the original.
+- The **Delta 0.29.1 CLI is already installed** (`~/.local/bin/delta`) and logged in (account
+  danielsballes). Nothing to install.
+- Machine: 12 threads and 14 GB of RAM (nearly all in use). No Java, Android SDK, cmake or ninja
+  yet.
 
-## Decisiones tomadas
+## Decisions
 
-- Motor: **PaperBoat** (libultraship + Torch, CC0). **LUS = libultraship**: la capa que
-  sustituye al hardware de la N64. Incluye el renderizador Fast3D (de N64 a OpenGL), el audio,
-  la entrada, los archivos `.o2r`, el menú interno y `paperboat.cfg.json`. **Torch** es el
-  extractor que convierte la ROM en `pm64.o2r`.
-- Interfaz de la app Android: **la de peanuts-native** (igawa6/peanuts-native, GPL-3.0-or-later),
-  solo como base visual y de interfaz. Se toma su estilo de biblioteca con portadas, la página de
-  cada juego (imagen y velocidad, partidas, almacenamiento), los Ajustes por secciones con
-  buscador, Ajustes › Pantallas (intercambiar pantallas), el panel dentro del juego y la
-  presentación en la segunda pantalla (`dev/peanuts/CompanionPresentation.java`,
-  `display/RunningDisplayPolicy.java`, `ui/*`, `settings/*`). **No** usamos nada de Switch:
-  recompilador, claves, firmware, NVN ni Vulkan. Si copiamos código suyo, la app pasa a ser
-  GPL-3.0-or-later; es compatible con CC0 y con Apache-2.0, y lo indicaremos en `NOTICE.md`.
-- Repositorio: **repo nuevo y privado `pm64-thor`** en el GitHub de Daniel, clonado en
-  **`~/proyectos/pm64-thor`**, con remotos de solo lectura `paperboat` (motor) y `peanuts`
-  (referencia de la interfaz). No es un fork de GitHub, porque un fork no puede ser privado.
-- Idiomas: **ROM PAL → inglés, alemán, francés, castellano y español neutro. ROM US → inglés y
-  español neutro.**
+- Engine: **PaperBoat** (libultraship + Torch, CC0). **LUS = libultraship**: the layer that
+  replaces the N64 hardware. It includes the Fast3D renderer (N64 to OpenGL), audio, input,
+  `.o2r` archives, the in-game menu and `paperboat.cfg.json`. **Torch** is the extractor that
+  turns the ROM into `pm64.o2r`.
+- Android app UI: **peanuts-native's** (igawa6/peanuts-native, GPL-3.0-or-later), as a visual
+  and UX base only. We take its cover-art library, the per-game page (graphics and speed,
+  saves, storage), the sectioned Settings with search, Settings › Displays (swap screens), the
+  in-game panel and the second-screen presentation (`dev/peanuts/CompanionPresentation.java`,
+  `display/RunningDisplayPolicy.java`, `ui/*`, `settings/*`). We use **nothing** Switch-related:
+  recompiler, keys, firmware, NVN or Vulkan. Copying their code makes the app
+  GPL-3.0-or-later, which is compatible with CC0 and Apache-2.0; we record it in `NOTICE.md`.
+- Repository: a **new private `pm64-thor` repo** on Daniel's GitHub, cloned at
+  **`~/proyectos/pm64-thor`**, with read-only remotes `paperboat` (engine) and `peanuts` (UI
+  reference). Not a GitHub fork, because a fork can't be private.
+- Languages: **PAL ROM → English, German, French, Castilian Spanish and neutral Spanish. US ROM
+  → English and neutral Spanish.**
 
-## Fase 0: preparar el entorno
+## Phase 0: environment
 1. `git clone --recursive https://github.com/HarbourMasters/PaperBoat ~/proyectos/pm64-thor`.
-   Se renombra `origin` a `paperboat` y se añade `peanuts`
-   (`https://github.com/igawa6/peanuts-native`, solo `fetch`). Después,
-   `gh repo create pm64-thor --private --source . --push` como `origin` (este paso lo
-   confirmaré contigo antes de hacerlo). Se trabaja en la rama `main`.
-2. Delta: `delta worktree create` dentro del repositorio (antes revisaré su `--help`) y
-   `delta thread` para compartir la sesión colaborativa.
-3. Herramientas de desarrollo: JDK 17, Android cmdline-tools, NDK 30.0.15729638 y CMake ≥ 3.30
-   (con el SDK manager, dentro de `~/Android`), además de cmake, ninja y las dependencias de
-   compilación de Linux (`docs/BUILDING.md`). Compilaremos con `-j4` por la RAM.
-4. Compilar primero la **versión de escritorio para Linux** (para iterar rápido) y luego el APK
-   sin cambios, y **jugar con el dumpeo US** para tener una referencia que funciona.
+   Rename `origin` to `paperboat` and add `peanuts`
+   (`https://github.com/igawa6/peanuts-native`, fetch only). Then
+   `gh repo create pm64-thor --private --source . --push` as `origin` (confirmed with Daniel
+   before running it). Work happens on `main`.
+2. Delta: `delta worktree create` inside the repository (after reading its `--help`) and
+   `delta thread` to share the collaborative session.
+3. Dev tools: JDK 17, Android cmdline-tools, NDK 30.0.15729638 and CMake ≥ 3.30 (through the
+   SDK manager, in `~/Android`), plus cmake, ninja and the Linux build dependencies
+   (`docs/BUILDING.md`). Build with `-j4` because of the RAM.
+4. Build the **Linux desktop version** first (to iterate fast), then the unmodified APK, and
+   **play with the US dump** to have a known-good reference.
 
-## Fase 1: soporte de la ROM PAL
-- El lanzador acepta `.z64`, `.v64` y `.n64`, y normaliza la ROM a z64 antes de calcular el hash.
-- Añadir `2111d39…` a `config.yml` con `path: ./assets/yaml/pal`. Generar `assets/yaml/pal/*`
-  desde los YAML de la US, cambiando los offsets con los segmentos de `ver/pal/splat.yaml` y
-  los símbolos `ver/pal/symbol_addrs.txt` de pmret. Se comprueba cada recurso comparándolo con
-  el binario de la US.
-- El código del juego sigue siendo el de la US. Las diferencias de la PAL (mensajes por idioma,
-  menú de idioma en la selección de archivo, gráficos con texto por idioma como el título o los
-  carteles de capítulo) se manejan con un indicador `gRomRegion`/`gGameLanguage` **en tiempo de
-  ejecución**, no con `#ifdef VERSION_PAL`. Usaremos la tabla EU→US de StarHaven como guía.
-- Ventaja extra: se juega a la velocidad de la US (30/60) y no a la lógica de 50 Hz de la PAL.
+## Phase 1: PAL ROM support
+- The launcher accepts `.z64`, `.v64` and `.n64`, and normalises the ROM to z64 before hashing.
+- Add `2111d39…` to `config.yml` with `path: ./assets/yaml/pal`. Generate `assets/yaml/pal/*`
+  from the US YAMLs, moving the offsets with the segments in pmret's `ver/pal/splat.yaml` and
+  the symbols in `ver/pal/symbol_addrs.txt`. Check every asset against the US binary.
+- The game code stays the US code. PAL differences (per-language messages, the language menu in
+  file select, graphics with per-language text such as the title or chapter cards) are handled
+  with a `gRomRegion`/`gGameLanguage` flag **at runtime**, not with `#ifdef VERSION_PAL`.
+  StarHaven's EU→US table is the guide.
+- Bonus: the game runs at US speed (30/60) rather than PAL's 50 Hz logic.
 
-## Fase 2: sistema de idiomas
-- Un selector de "Texto del juego" en el menú de LUS que guarda la opción en `paperboat.cfg.json`.
-  Se filtra según la región de la ROM: la PAL muestra EN, DE, FR, ES y ES-neutro; la US, EN y
-  ES-neutro.
-- Los idiomas de la PAL se extraen de la propia ROM. El neutro es un **language pack** con el
-  formato de StarHaven (ids de la US) que lee `dma_load_msg` (en `src/msg.c`) antes de usar la
-  ROM.
-- Herramienta `tools/neutral/`: extrae los `.msg` de la US, los traduce con un LLM conservando los
-  códigos de control (`[Var]`, `[End]`, colores, pausas), valida longitudes (búferes de 1024 y de
-  256 en los créditos) y glifos, y lo compila con el compilador `msg` de la decompilación. Habrá
-  una revisión humana por secciones.
-- Revisar que la fuente de la **ROM US** tenga `ñ ¿ ¡ á é í ó ú`. Si le faltan, el pack traerá
-  glifos propios.
-- Aspecto legal: el APK no lleva ningún dato de la ROM. El pack neutro es una traducción de fans
-  y se distribuye aparte, como los packs de StarHaven.
+## Phase 2: language system
+- A "Game text" selector in the LUS menu that stores the choice in `paperboat.cfg.json`. It is
+  filtered by the ROM's region: PAL shows EN, DE, FR, ES and neutral ES; US shows EN and
+  neutral ES.
+- The PAL languages are extracted from the ROM itself. Neutral Spanish is a **language pack**
+  in StarHaven's format (US ids) that `dma_load_msg` (in `src/msg.c`) reads before falling back
+  to the ROM.
+- `tools/neutral/` tool: extracts the US `.msg` files, translates them with an LLM while keeping
+  the control codes (`[Var]`, `[End]`, colours, pauses), validates lengths (1024-byte buffers,
+  256 in the credits) and glyphs, and compiles them with the decomp's `msg` compiler. A human
+  reviews it section by section.
+- Check that the **US ROM** font has `ñ ¿ ¡ á é í ó ú`. If anything is missing, the pack ships
+  its own glyphs.
+- Legal: the APK contains no ROM data. The neutral pack is a fan translation distributed
+  separately, like StarHaven's packs.
 
-## Fase 3: mipmaps fieles (prioridad máxima en calidad visual)
-- En el shader GL de libultraship (Fast3D), cuando `G_TL_LOD` está activo y el combinador usa
-  `LOD_FRACTION`: calcular el LOD por píxel con `dFdx/dFdy` de las coordenadas de textura,
-  **escaladas al espacio nativo de 320×240** (es decir, divididas por el factor de resolución
-  interna). Así el degradado se ve igual a 1080p que en el N64. Después se aplica la fórmula del
-  RDP (`lod_frac`, tile base + nivel, interpolación entre TEXEL0 y TEXEL1).
-- Se elimina el truco de distancia de Super Mario 64 solo para PM64 (con una opción del juego,
-  para no romper otros proyectos de LUS).
-- Desactivar cualquier mipmapping automático de GL o filtrado anisotrópico en esas texturas.
-- Antes, confirmar si la rama `lus-converge` de JeodC ya cambió algo de esto.
+## Phase 3: faithful mipmaps (top visual priority)
+- In libultraship's GL shader (Fast3D), when `G_TL_LOD` is on and the combiner uses
+  `LOD_FRACTION`: compute the per-pixel LOD with `dFdx/dFdy` of the texture coordinates,
+  **scaled to the native 320×240 space** (i.e. divided by the internal resolution factor), so
+  the gradient looks the same at 1080p as on the N64. Then apply the RDP formula (`lod_frac`,
+  base tile + level, TEXEL0/TEXEL1 interpolation).
+- Remove the Super Mario 64 distance hack for PM64 only (behind a game option, so other LUS
+  projects don't break).
+- Disable any automatic GL mipmapping or anisotropic filtering on those textures.
+- First, check whether JeodC's `lus-converge` branch already changed any of this.
 
-## Fase 4: opciones gráficas
-- Comprobar y exponer lo que ya trae LUS/PaperBoat: resolución interna (escala ×N), relación de
-  aspecto 16:9 con el HUD anclado a los bordes, y fps de 30 (original) o 60 (interpolación de
-  fotogramas de LUS).
-- Ajustes por defecto para la Thor: 16:9, resolución interna 1080p y 60 fps.
+## Phase 4: graphics options
+- Check and expose what LUS/PaperBoat already has: internal resolution (×N scale), 16:9 aspect
+  with the HUD anchored to the edges, and 30 fps (original) or 60 fps (LUS frame
+  interpolation).
+- Thor defaults: 16:9, 1080p internal resolution and 60 fps.
 
-## Fase 5: interfaz de Android al estilo Peanuts y doble pantalla
-- Sustituir el `LauncherActivity` básico de PaperBoat por una interfaz basada en la de Peanuts:
-  - Inicio: tarjeta del juego. Si no hay ROM, el botón pide el archivo; si la hay, «Build» lanza
-    Torch con una barra de progreso, y al terminar aparece «Jugar». El registro de la
-    compilación se puede compartir.
-  - Página del juego: Imagen (resolución interna, 16:9 o 4:3, 30 o 60 fps, filtrado), Idioma
-    (según la región de la ROM), Partidas (copia de seguridad, restaurar, importar `.fla`/`.srm`)
-    y Almacenamiento (volver a compilar el `.o2r`).
-  - Ajustes por secciones (App, Pantallas, Controles) y el panel dentro del juego para cambiar
-    opciones sin salir.
-  - Lo que el motor tiene en `paperboat.cfg.json` se lee y se escribe desde Kotlin, para que la
-    interfaz de Android y el menú de LUS no se contradigan.
-- Usar `DisplayManager` para detectar una segunda pantalla y mostrar en ella un `Presentation`
-  con una interfaz nativa en Kotlin. Se alimenta de un puente JNI ligero que lee el estado del
-  juego: PV/PF/PE, mapa, compañero, objetos y bitácora (ideas tomadas de la pantalla inferior de
-  StarHaven).
-- Opción para elegir qué pantalla muestra el juego: en la Thor la principal es la superior, y en
-  la Pocket DS y la Retroid Dual es al revés. Modos de la segunda pantalla: panel, controles
-  táctiles o apagada. Si no hay segunda pantalla, se juega normal en una sola.
-- Controles: el mando integrado vía SDL, con una asignación por defecto para la Thor.
+## Phase 5: Peanuts-style Android UI and dual screen
+- Replace PaperBoat's basic `LauncherActivity` with a UI based on Peanuts':
+  - Home: the game card. Without a ROM, the button asks for the file; with one, "Build" runs
+    Torch with a progress bar, then "Play" appears. The build log can be shared.
+  - Game page: Graphics (internal resolution, 16:9 or 4:3, 30 or 60 fps, filtering), Language
+    (by ROM region), Saves (backup, restore, import `.fla`/`.srm`) and Storage (rebuild the
+    `.o2r`).
+  - Sectioned Settings (App, Displays, Controls) and the in-game panel to change options
+    without leaving the game.
+  - What the engine keeps in `paperboat.cfg.json` is read and written from Kotlin, so the
+    Android UI and the LUS menu never disagree.
+- Use `DisplayManager` to detect a second screen and show a `Presentation` on it with a native
+  Kotlin UI, fed by a light JNI bridge that reads game state: HP/FP/SP, map, partner, items and
+  journal (ideas from StarHaven's bottom screen).
+- An option to choose which screen shows the game: on the Thor the primary display is the top
+  one; on the Pocket DS and the Retroid Dual it's the other way round. Second-screen modes:
+  panel, touch controls or off. Without a second screen, the game plays normally on one.
+- Controls: the built-in gamepad through SDL, with a default mapping for the Thor.
 
-## Fase 6: importar y exportar partidas de emuladores
-- Punto de partida: `src/port/save/SaveConverter.cpp` de PaperBoat (`ImportFromFlash`). Busca
-  la firma de partida del juego en el archivo y prueba los dos órdenes de palabra, así que ya
-  cubre `.fla` (FlashRAM de 128 KB) y `.srm` de RetroArch/mupen64plus, donde la FlashRAM va
-  dentro del bloque combinado. Android ya tiene `SavesActivity.kt` y `SaveStore.kt`.
-- Lo que hay que añadir:
-  - Partidas de la **PAL**: comprobar que su estructura de guardado coincide con la de la US.
-    Si cambia, usar como referencia la conversión de StarHaven (`pm3ds_save_import.h`,
-    `os_flash.c` y `port/3ds/web/converter/`).
-  - Partidas de **M64Plus FZ** (`.fla` de mupen64plus en Android) y de los núcleos de RetroArch
-    **mupen64plus-next y ParaLLEl-N64**. Verificarlo con archivos reales de cada uno.
-  - **Exportar** de vuelta a `.fla` o `.srm`, para seguir la partida en un emulador.
-  - Interfaz en la pestaña **Partidas** de la página del juego (estilo Peanuts): elegir el
-    archivo con el selector de Android, ver una vista previa de cada ranura (nombre, capítulo,
-    tiempo de juego), elegir ranura de origen y de destino, y hacer una copia automática de la
-    partida actual antes de sobrescribirla.
-- Tests: una prueba de ida y vuelta (importar y exportar debe dar los mismos bytes en las
-  ranuras) con partidas de prueba creadas por nosotros, nunca con datos de la ROM.
+## Phase 6: import and export emulator saves
+- Starting point: PaperBoat's `src/port/save/SaveConverter.cpp` (`ImportFromFlash`). It looks
+  for the game's save signature in the file and tries both word orders, so it already covers
+  `.fla` (128 KB FlashRAM) and RetroArch/mupen64plus `.srm`, where the FlashRAM sits inside the
+  combined block. Android already has `SavesActivity.kt` and `SaveStore.kt`.
+- To add:
+  - **PAL** saves: check that their layout matches the US one. If not, use StarHaven's
+    conversion as a reference (`pm3ds_save_import.h`, `os_flash.c` and
+    `port/3ds/web/converter/`).
+  - **M64Plus FZ** saves (mupen64plus `.fla` on Android) and the RetroArch cores
+    **mupen64plus-next and ParaLLEl-N64**. Verify with real files from each.
+  - **Export** back to `.fla` or `.srm`, to carry on in an emulator.
+  - A UI in the game page's **Saves** tab (Peanuts style): pick the file with the Android
+    picker, preview each slot (name, chapter, play time), choose source and destination slots,
+    and back up the current save automatically before overwriting it.
+- Tests: a round trip (import then export must give the same slot bytes) with test saves we
+  create ourselves, never with ROM data.
 
-## Archivos clave
-- `config.yml`, `assets/yaml/pal/` (nuevos), `android/app/src/main/java/.../LauncherActivity`
-- `src/msg.c`, `src/filemenu/*`, `port/` (menú y ajustes)
-- `external/libultraship/src/fast/interpreter.cpp` y el shader GL de Fast3D
-- `android/app/`: la interfaz nueva adaptada de `peanuts/android/app/src/main/java/dev/peanuts/`
-  (`ui/`, `settings/`, `CompanionPresentation.java`, `display/RunningDisplayPolicy.java`), el
-  panel del juego y el puente JNI de estado, más un `NOTICE.md` con las licencias
+## Key files
+- `config.yml`, `assets/yaml/pal/` (new), `android/app/src/main/java/.../LauncherActivity`
+- `src/msg.c`, `src/filemenu/*`, `port/` (menu and settings)
+- `external/libultraship/src/fast/interpreter.cpp` and the Fast3D GL shader
+- `android/app/`: the new UI adapted from `peanuts/android/app/src/main/java/dev/peanuts/`
+  (`ui/`, `settings/`, `CompanionPresentation.java`, `display/RunningDisplayPolicy.java`), the
+  in-game panel and the state JNI bridge, plus a `NOTICE.md` with the licences
 
-## Verificación
-- Fase 0: el binario de Linux y el APK se compilan sin modificaciones, y el juego arranca con el
-  dumpeo US.
-- Fase 1: con el dumpeo PAL de Daniel, Torch genera `pm64.o2r` y el juego arranca en Linux y en la Thor
-  (`adb install` + `adb logcat`). Recorrido: título → selección de archivo → Goomba Village →
-  una batalla.
-- Fase 2: cambiar entre los 5 idiomas en caliente. Ningún mensaje se corta ni muestra glifos
-  rotos (con un script que recorre todos los ids).
-- Fase 3: comparar capturas en zonas con degradados mipmap contra un emulador preciso
-  (ares/paraLLEl-RDP) en 1× y 4×. El degradado debe ser el mismo.
-- Fase 6: importar una partida real de Project64, de RetroArch y de M64Plus FZ (US y PAL), seguir
-  jugando en el port, exportarla y abrirla otra vez en el emulador.
-- Fases 4 y 5: probar en la Thor Max el 16:9 a 1080p, 30 y 60 fps estables, la segunda pantalla
-  y el modo de una sola pantalla.
+## Verification
+- Phase 0: the Linux binary and the APK build unmodified, and the game boots with the US dump.
+- Phase 1: with Daniel's PAL dump, Torch generates `pm64.o2r` and the game boots on Linux and on
+  the Thor (`adb install` + `adb logcat`). Route: title → file select → Goomba Village → a
+  battle.
+- Phase 2: switch between the 5 languages live. No message is cut off or shows broken glyphs
+  (checked by a script that walks every id).
+- Phase 3: compare screenshots of mipmap-gradient areas against an accurate emulator
+  (ares/paraLLEl-RDP) at 1× and 4×. The gradient must match.
+- Phase 6: import a real save from Project64, RetroArch and M64Plus FZ (US and PAL), keep
+  playing in the port, export it and open it again in the emulator.
+- Phases 4 and 5: on the Thor Max, a steady 16:9 1080p at 30 and 60 fps, the second screen and
+  single-screen mode.

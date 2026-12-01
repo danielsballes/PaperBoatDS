@@ -1,66 +1,81 @@
-# Cómo contribuir a PaperBoatDS
+# Contributing to PaperBoatDS
 
-## Puesta en marcha
+Everything in the repo and on GitHub is written in English: code, comments, tests, docs,
+commit messages and PRs.
+
+## Setup
 
 ```sh
-npm install                      # commitlint, semantic-release y los hooks de git (husky)
+npm install                      # commitlint, semantic-release and the git hooks (husky)
 pipx install clang-format==21.1.8
-sudo apt install clang-tidy      # o pipx install clang-tidy==21.1.6
+sudo apt install clang-tidy      # or: pipx install clang-tidy==21.1.6
 ```
 
-`npm install` activa dos hooks:
+`npm install` enables two hooks:
 
-- **commit-msg**: rechaza los mensajes que no siguen Conventional Commits.
-- **pre-commit**: comprueba el formato de los ficheros C/C++ que vas a commitear en `src/port`
-  y `tests/`. Si fallan, ejecuta `./run-clang-format.sh` y vuelve a añadirlos.
+- **commit-msg** rejects messages that don't follow Conventional Commits.
+- **pre-commit** checks the formatting of the staged C/C++ files in `src/port` and `tests/`. If
+  it fails, run `./run-clang-format.sh` and stage the result.
 
-## Mensajes de commit: Conventional Commits
+## Commit messages: Conventional Commits
 
 ```
-<tipo>(<ámbito opcional>): <resumen en imperativo, en inglés>
+<type>(<optional scope>): <imperative summary>
 
-<cuerpo opcional: el porqué del cambio>
+<optional body: why the change was made>
 ```
 
-| Tipo | Para qué | Versión |
+| Type | For | Release |
 |---|---|---|
-| `feat` | Funcionalidad nueva | minor (0.1.0 → 0.2.0) |
-| `fix` | Corrección de un fallo | patch (0.1.0 → 0.1.1) |
-| `perf` | Mejora de rendimiento | patch |
-| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | Lo demás | ninguna |
-| `feat!:` o un pie `BREAKING CHANGE:` | Cambio incompatible | major |
+| `feat` | A new feature | minor (0.1.0 → 0.2.0) |
+| `fix` | A bug fix | patch (0.1.0 → 0.1.1) |
+| `perf` | A performance improvement | patch |
+| `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | Everything else | none |
+| `feat!:` or a `BREAKING CHANGE:` footer | An incompatible change | major |
 
-Ámbitos habituales: `android`, `extractor`, `render`, `save`, `lang`, `ui`, `build`, `ci`, `deps`.
+Usual scopes: `android`, `extractor`, `render`, `save`, `lang`, `ui`, `build`, `ci`, `deps`.
 
-Ejemplos: `feat(extractor): accept PAL ROM`, `fix(render): keep LOD fraction at 4x`.
+Examples: `feat(extractor): accept PAL ROM`, `fix(render): keep LOD fraction at 4x`.
 
-> Mientras estemos en 0.x, un cambio incompatible saltaría directamente a **1.0.0**. Reserva
-> `!` y `BREAKING CHANGE` para cuando queramos declarar la primera versión estable.
+> While we are on 0.x, a breaking change jumps straight to **1.0.0**. Keep `!` and
+> `BREAKING CHANGE` for when we want to declare the first stable version.
 
-Los commits que llegan al hacer merge de upstream (PaperBoat) no se validan: siguen sus
-propias convenciones.
+Commits merged in from upstream (PaperBoat) are not linted: they follow its own conventions.
 
-## Versiones y releases (semantic-release)
+## Branches and pull requests
 
-Cada push a `main` ejecuta `.github/workflows/release.yml`:
+Work on a branch and open a PR into `main`. Merge only once every check is green: the repo is
+on GitHub Free, which can't enforce required checks on a private repository.
 
-1. semantic-release revisa los commits desde la última etiqueta `v*` y calcula la versión.
-2. Si hay algo que publicar, compila el APK con esa versión.
-3. Escribe la versión en `CMakeLists.txt` (la única fuente; de ahí salen el nombre de la build y
-   el `versionName`/`versionCode` de Android) y en `CHANGELOG.md`, hace un commit
-   `chore(release): X.Y.Z`, crea la etiqueta `vX.Y.Z` y publica el release en GitHub con el APK.
+## Versions and releases (semantic-release)
 
-Nunca se cambia la versión a mano.
+Every push to `main` runs `.github/workflows/release.yml`:
 
-## Calidad del código
+1. semantic-release reads the commits since the last `v*` tag and works out the version.
+2. If there is something to release, the APK is built with that version.
+3. The version is written to `CMakeLists.txt` (the single source: the build name and Android's
+   `versionName`/`versionCode` come from it) and to `CHANGELOG.md`, committed as
+   `chore(release): X.Y.Z`, tagged `vX.Y.Z` and published as a GitHub release with the APK.
 
-### C y C++ (`src/port`, `tests/`)
+Never change the version by hand.
 
-- **Formato:** clang-format 21.1.8 con el `.clang-format` de upstream (base WebKit, 4
-  espacios, 120 columnas). El C decompilado del juego (`src/*.c`) no se formatea.
-- **Análisis estático:** clang-tidy con `.clang-tidy`, sobre el código que tiene tests.
-- **Tests unitarios:** GoogleTest + CTest en `tests/`, un proyecto CMake independiente que
-  compila en segundos sin el motor:
+### APK signing
+
+Release APKs are signed with the keystore in the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
+`KEY_ALIAS` and `KEY_PASSWORD` repository secrets. Without them, every build gets a different
+debug key and can't be installed over the previous one. Locally, `android/key.properties`
+(gitignored, like `*.jks`) takes `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+Keep a backup of the keystore and its password: losing them means no more updates.
+
+## Code quality
+
+### C and C++ (`src/port`, `tests/`)
+
+- **Formatting:** clang-format 21.1.8 with upstream's `.clang-format` (WebKit-based, 4 spaces,
+  120 columns). The decompiled game C (`src/*.c`) is not formatted.
+- **Static analysis:** clang-tidy with `.clang-tidy`, over the code under test.
+- **Unit tests:** GoogleTest + CTest in `tests/`, a standalone CMake project that builds in
+  seconds without the engine:
 
   ```sh
   cmake -S tests -B build/tests -G Ninja -DPAPERBOAT_TESTS_CLANG_TIDY=ON
@@ -68,42 +83,46 @@ Nunca se cambia la versión a mano.
   ctest --test-dir build/tests --output-on-failure
   ```
 
-  Se compila con `-Werror`, AddressSanitizer y UBSan. La lógica que merezca tests va en
-  módulos pequeños y sin dependencias del motor dentro de `src/port` (por ejemplo,
-  `src/port/rom/RomFormat`), y se añade a `paperboat_testable` en `tests/CMakeLists.txt`.
+  It builds with `-Werror`, AddressSanitizer and UBSan. Logic worth testing goes into small
+  modules under `src/port` with no engine dependencies (e.g. `src/port/rom/RomFormat`) that are
+  listed in `paperboat_testable` in `tests/CMakeLists.txt`.
 
 ### Kotlin (`android/`)
 
 ```sh
 cd android
-./gradlew ktlintFormat                         # corrige el estilo
+./gradlew ktlintFormat                          # fix style
 ./gradlew ktlintCheck detekt testDebugUnitTest
 ```
 
-- **Estilo:** ktlint (`intellij_idea`, 120 columnas; está en `.editorconfig`).
-- **Análisis estático:** detekt (`android/config/detekt/detekt.yml`).
-- **Tests unitarios:** JUnit 4 en `android/app/src/test/`, sobre la JVM.
+- **Style:** ktlint (`intellij_idea`, 120 columns; set in `.editorconfig`).
+- **Static analysis:** detekt (`android/config/detekt/detekt.yml`). `detekt-baseline.xml` only
+  holds findings in the launcher inherited from upstream; never regenerate it to silence new
+  ones.
+- **Unit tests:** JUnit 4 in `android/app/src/test/`, on the JVM.
+- `-Ppaperboat.jvmOnly` leaves the native build out of the configuration, so these checks run
+  without the NDK (CI uses it). Never pass it when building an APK.
 
-### Regla de oro: ningún dato de la ROM
+### Golden rule: no ROM data
 
-Ni en el repo, ni en el APK, ni en los tests. Los tests construyen entradas sintéticas.
+Not in the repo, not in the APK, not in the tests. Tests build synthetic inputs.
 
 ## CI
 
-| Workflow | Cuándo | Qué hace |
+| Workflow | When | What |
 |---|---|---|
-| `quality.yml` | Cada push y cada PR | commitlint, tests de C++ con clang-tidy, ktlint, detekt y tests de Kotlin |
-| `clang-format.yml` | Cada PR | Formato de `src/port` y `tests/` |
-| `build.yml` | Push a `main` y PR | Compila Linux y Android. Para Windows, macOS, iOS y web, lánzalo a mano con «all platforms» |
-| `release.yml` | Push a `main` | semantic-release y el APK |
+| `quality.yml` | Every push and PR | commitlint, C++ tests with clang-tidy, ktlint, detekt and Kotlin tests |
+| `clang-format.yml` | Every PR | Formatting of `src/port` and `tests/` |
+| `build.yml` | Pushes to `main` and PRs | Builds Linux and Android. Run it by hand with "all platforms" for Windows, macOS, iOS and web |
+| `release.yml` | Pushes to `main` | semantic-release and the APK |
 
-El repo es privado y los minutos de Actions cuentan (los de macOS, ×10), así que las
-plataformas que no usamos solo se compilan a mano.
+The repo is private and Actions minutes are metered (macOS ten times over), so the platforms
+we don't target are only built on demand.
 
-## Compilar en esta máquina
+## Building on this machine
 
-La RAM es justa. Compila con `-j4` como mucho y, para compilaciones largas, limita la memoria
-para que un pico no cuelgue el PC:
+RAM is tight. Build with `-j4` at most and cap the memory of long builds so a spike can't
+freeze the PC:
 
 ```sh
 systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 cmake --build --preset ninja-release -j4
