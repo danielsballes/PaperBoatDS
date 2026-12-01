@@ -182,10 +182,12 @@ android {
                     "-DSDL_SHARED=ON",
                     "-DSDL_STATIC=OFF",
                     "-DHAVE_LD_VERSION_SCRIPT=OFF",
-                    // Every variant, debug included. Only the Release flags
-                    // carry -fno-strict-aliasing, and the game's C needs it:
-                    // at -O2 aliasing miscompiles it into graphical glitches.
-                    // The plugin otherwise builds release as RelWithDebInfo.
+                    // Every variant, debug included; the plugin otherwise
+                    // builds release as RelWithDebInfo. (Despite what this
+                    // comment used to say, nothing sets -fno-strict-aliasing:
+                    // the NDK's Release flags are -O3 -DNDEBUG. The striped 2D
+                    // textures on Android were tagged pointers, see
+                    // android/patches/patch_libultraship_android_tbi.py.)
                     "-DCMAKE_BUILD_TYPE=Release",
                 )
                 // -Ppaperboat.compilerLauncher=ccache wraps the NDK compilers, so CI

@@ -60,6 +60,20 @@ endif()
 
 if(ANDROID)
     add_compile_definitions(USE_OPENGLES=1)
+
+    # Android tags heap pointers in the top byte, and libultraship compares some
+    # of them numerically, so every 2D image renders as stripes on the device
+    # (HarbourMasters/PaperBoat#274). Patch its interpreter before it is added
+    # below, on every Android configure, CI and local alike. Idempotent.
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    execute_process(
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/android/patches/patch_libultraship_android_tbi.py
+                ${CMAKE_CURRENT_SOURCE_DIR}/external/libultraship
+        RESULT_VARIABLE PAPERBOAT_TBI_PATCH_RESULT
+    )
+    if(NOT PAPERBOAT_TBI_PATCH_RESULT EQUAL 0)
+        message(FATAL_ERROR "Could not patch libultraship for Android tagged pointers")
+    endif()
 endif()
 
 set(NATO_PHONETIC_ALPHABET
