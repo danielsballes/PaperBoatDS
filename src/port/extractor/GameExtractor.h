@@ -21,8 +21,6 @@ public:
     // Answers through onComplete: the ImGui browser resolves on a later frame.
     void SelectGameFromUI(std::function<void(bool)> onComplete);
     bool LoadRomFromPath(const std::string& romPath);
-    void SetSearchPath(const std::string& path);
-    void GetRoms(std::vector<std::string>& roms);
     // The name config.yml gives this ROM, or nullopt if it has no recipe.
     static std::optional<std::string> DetectVersion(const std::string& romPath, const std::string& configDir = "");
     // Supported ROMs (.z64, .v64 or .n64) as (path, version) pairs, one entry per version.
@@ -43,5 +41,4 @@ public:
 private:
     std::filesystem::path mGamePath;
     std::vector<uint8_t> mGameData;
-    std::string mSearchPath;
 };

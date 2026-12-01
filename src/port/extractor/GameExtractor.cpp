@@ -1,10 +1,3 @@
-#ifdef _WIN32
-#include <Windows.h>
-#include <shlwapi.h>
-#include <winuser.h>
-#pragma comment(lib, "shlwapi.lib")
-#endif
-
 #include "GameExtractor.h"
 #include "build.h"
 
@@ -16,17 +9,11 @@
 #include "spdlog/spdlog.h"
 
 #include "port/FilePicker.h"
+#include "port/rom/RomFiles.h"
 #include "port/rom/RomFormat.h"
 
 #ifdef __EMSCRIPTEN__
 #include "port/web/WebUtils.h"
-#endif
-
-#ifdef unix
-#include <dirent.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
 #endif
 
 // Set by CMake
@@ -148,56 +135,6 @@ void GameExtractor::SelectGameFromUI(std::function<void(bool)> onComplete) {
 #endif
 }
 
-void GameExtractor::SetSearchPath(const std::string& path) {
-    mSearchPath = path;
-}
-
-void GameExtractor::GetRoms(std::vector<std::string>& roms) {
-#ifdef _WIN32
-    WIN32_FIND_DATAA ffd;
-    std::string search = std::string(mSearchPath + "\\*");
-    HANDLE h = FindFirstFileA(search.c_str(), &ffd);
-
-    if (h == INVALID_HANDLE_VALUE) {
-        return;
-    }
-
-    do {
-        if (!(ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-            if (Paperboat::Rom::HasRomExtension(ffd.cFileName)) {
-                roms.push_back((std::filesystem::path(mSearchPath) / ffd.cFileName).generic_string());
-            }
-        }
-    } while (FindNextFileA(h, &ffd) != 0);
-    FindClose(h);
-#elif unix
-    DIR* d = opendir(mSearchPath.c_str());
-    struct dirent* dir;
-
-    if (d != NULL) {
-        while ((dir = readdir(d)) != NULL) {
-            struct stat path;
-            stat(dir->d_name, &path);
-            if (S_ISREG(path.st_mode)) {
-                if (Paperboat::Rom::HasRomExtension(dir->d_name)) {
-                    roms.push_back((std::filesystem::path(mSearchPath) / dir->d_name).generic_string());
-                }
-            }
-        }
-    }
-    closedir(d);
-#else
-    for (const auto& file : std::filesystem::directory_iterator(mSearchPath)) {
-        if (file.is_directory()) {
-            continue;
-        }
-        if (Paperboat::Rom::HasRomExtension(file.path().filename().string())) {
-            roms.push_back(file.path().generic_string());
-        }
-    }
-#endif
-}
-
 std::optional<std::string> GameExtractor::ValidateChecksum() const {
     auto rom = GetSupportedRomNode(this->mGameData);
     if (!rom.has_value()) {
@@ -245,15 +182,8 @@ GameExtractor::FindSupportedRoms(const std::vector<std::string>& searchPaths) {
     std::vector<std::string> seenVersions;
 
     for (const auto& dir : searchPaths) {
-        std::error_code ec;
-        if (dir.empty() || !std::filesystem::is_directory(dir, ec)) {
-            continue;
-        }
-        for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-            if (entry.is_directory() || !Paperboat::Rom::HasRomExtension(entry.path().filename().string())) {
-                continue;
-            }
-            const std::string full = entry.path().generic_string();
+        for (const auto& rom : Paperboat::Rom::ListRomFiles(dir)) {
+            const std::string full = rom.generic_string();
             const auto version = DetectVersion(full);
             if (!version.has_value()) {
                 continue; // Only offer ROMs the recipes actually cover.
