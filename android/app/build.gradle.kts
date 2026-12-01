@@ -7,6 +7,8 @@ import java.util.zip.ZipOutputStream
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jlleitschuh.gradle.ktlint")
+    id("io.gitlab.arturbosch.detekt")
 }
 
 val repositoryRoot: File = rootProject.projectDir.parentFile
@@ -177,7 +179,7 @@ android {
                     // carry -fno-strict-aliasing, and the game's C needs it:
                     // at -O2 aliasing miscompiles it into graphical glitches.
                     // The plugin otherwise builds release as RelWithDebInfo.
-                    "-DCMAKE_BUILD_TYPE=Release"
+                    "-DCMAKE_BUILD_TYPE=Release",
                 )
                 targets += "Paperboat"
             }
@@ -236,6 +238,12 @@ android {
     lint {
         abortOnError = false
     }
+
+    testOptions {
+        // Local unit tests run on the JVM against a stub android.jar. Calls such
+        // as Log.e return defaults instead of throwing "Method ... not mocked".
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {
@@ -247,4 +255,33 @@ kotlin {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
+// Style comes from .editorconfig (ktlint_code_style). Only our Kotlin: the
+// vendored SDL Java sources are not ktlint's business.
+ktlint {
+    version.set("1.8.0")
+    android.set(true)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    source.setFrom("src/main/java/dev", "src/test/java")
+    // Findings in the launcher inherited from upstream, which Phase 5 replaces.
+    // New code gets no such pass: never regenerate this to silence fresh issues.
+    baseline = file("detekt-baseline.xml")
+    parallel = true
+}
+
+// detekt 1.23.8 embeds the Kotlin 2.0.21 compiler and refuses to run against
+// the 2.2.x one the Android build puts on the classpath; pin its own.
+configurations.matching { it.name == "detekt" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") {
+            useVersion("2.0.21")
+        }
+    }
 }

@@ -1,0 +1,28 @@
+# Overrides on top of detekt's default rule set (buildUponDefaultConfig = true).
+# Keep this short: every entry should say why the default doesn't fit.
+
+style:
+  MagicNumber:
+    # The activities build their views in code, so they are full of dp sizes
+    # and paddings that read better inline than as a constant each.
+    excludes: ['**/test/**', '**/*Activity.kt']
+  MaxLineLength:
+    # Same limit as ktlint and clang-format.
+    maxLineLength: 120
+  ReturnCount:
+    # Early returns for guard clauses are the house style.
+    max: 4
+    excludeGuardClauses: true
+
+complexity:
+  TooManyFunctions:
+    # Activities and the *Store singletons group a screen's or a folder's
+    # operations on purpose.
+    thresholdInObjects: 15
+    thresholdInClasses: 15
+
+exceptions:
+  TooGenericExceptionCaught:
+    # File, zip and content-resolver work can fail in many ways; the stores
+    # catch broadly at their boundary and turn it into a message for the user.
+    active: false
