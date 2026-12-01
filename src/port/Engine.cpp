@@ -203,7 +203,9 @@ GameEngine::GameEngine() {
     this->context = Ship::Context::CreateUninitializedInstance("Paperboat", "boat", "paperboat.cfg.json");
     gShipContext = this->context;
 
-    this->context->InitLogging();
+    // libultraship's release default is warn, which dropped every startup info line
+    // (version, archives and mods mounted) before FinishInit raised it.
+    this->context->InitLogging(spdlog::level::debug, spdlog::level::info);
     this->context->InitConfiguration();
     this->context->InitConsoleVariables();
 
@@ -274,7 +276,9 @@ void GameEngine::FinishInit() {
     spdlog::flush_on(spdlog::level::trace);
 #else
     spdlog::set_level(spdlog::level::info);
-    spdlog::flush_on(spdlog::level::warn);
+    // Flush on info, not just warn: Android kills the process without a clean
+    // exit, and Paperboat.log should be current while the game is running.
+    spdlog::flush_on(spdlog::level::info);
 #endif
 
     Ship::Context::GetRawInstance()->InitAudio({ .SampleRate = 32000, .SampleLength = 1024, .DesiredBuffered = 1680 });
