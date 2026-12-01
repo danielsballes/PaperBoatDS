@@ -64,10 +64,17 @@ Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before sta
   follow `.github/pull_request_template.md`.
 - **Debugging: look upstream before investigating.** Most bugs we hit, someone hit first. Before
   forming hypotheses, search the issues and PRs (open *and* closed) of HarbourMasters/PaperBoat,
-  Kenix3/libultraship (and JeodC's `lus-converge` fork we pin) and the Android port
-  YlPorts/PaperBoat-android, by symptom and by platform. Then prefer cheap, decisive experiments
-  (compare data, reproduce on desktop, shader mods in `mods/`) over 15-minute CI round trips.
-  Don't trust comments over code: check that what they claim is actually set.
+  Kenix3/libultraship (and JeodC's `lus-converge` fork we pin) and the Android ports
+  YlPorts/PaperBoat-android and almost-drowned-rat/PaperBoat-Android, by symptom and by
+  platform. Then prefer cheap, decisive experiments (compare data, reproduce on desktop, shader
+  mods in `mods/`) over 15-minute CI round trips. Don't trust comments over code: check that
+  what they claim is actually set.
+- **Instrument, don't guess.** Once a bug is narrowed to a platform or a code path, stop
+  testing hypotheses one APK at a time. Add logging at each step of the failing path (or attach
+  a debugger), reproduce once, and read where it stops: that is the bug. Experiments and global
+  workarounds (a compiler flag, a manifest switch) may confirm the *kind* of bug, but the fix
+  goes where the instrumentation points. Keep useful diagnostics in the code, at `warn` when
+  something is silently skipped.
 - **Validate on the Thor before calling anything done.** CI can't run the device; a phase or a
   release isn't finished until the APK has been installed with `adb` and the title screen, the
   intro and the sound checked on the device.
