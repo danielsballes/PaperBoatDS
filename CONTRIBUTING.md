@@ -140,6 +140,9 @@ Not in the repo, not in the APK, not in the tests. Tests build synthetic inputs.
 | `build.yml` | Pushes to `main` and PRs | Builds Linux and Android. Run it by hand with "all platforms" for Windows, macOS, iOS and web |
 | `release.yml` | Pushes to `main` | semantic-release and the APK |
 | `upstream-watch.yml` | Mondays | Opens an issue listing the week's upstream issues and PRs (PaperBoat, YlPorts' Android port, libultraship on our platforms) |
+| `ndk-update.yml` | 1st of each month | If Google has a newer stable NDK, pushes a `deps/ndk-<version>` branch, starts its build and opens a PR (an issue if Actions may not open PRs). Merge only after `tools/thor-smoke.sh` passes on the device |
+
+Dependabot (`.github/dependabot.yml`) opens one grouped PR a month each for GitHub Actions, Gradle and npm, with `ci(deps)` / `build(deps)` commits that never cut a release. Submodules are left out on purpose: libultraship and Torch are updated by hand.
 
 The repo is private and Actions minutes are metered (macOS ten times over), so the platforms
 we don't target are only built on demand.

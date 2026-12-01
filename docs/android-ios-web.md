@@ -26,7 +26,8 @@ hashes anywhere; adding a ROM version to `config.yml` is enough.
 
 Requires Android Studio (or the command-line SDK) with:
 
-* NDK 30.0.15729638 — set in `android/app/build.gradle.kts`
+* The NDK version set by `ndkVersion` in `android/app/build.gradle.kts` (the only
+  place it is set; CI reads it from there, and `ndk-update.yml` proposes new ones)
 * CMake 3.30.3 or newer, installed through the SDK manager. The NDK's bundled
   3.22.1 is too old for libultraship.
 * JDK 17 or newer. The wrapper is on Gradle 9.4, so anything up to JDK 26 works;

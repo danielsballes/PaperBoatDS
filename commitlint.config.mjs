@@ -8,4 +8,8 @@ export default {
         // android, extractor, render, save, lang, ui, build, ci, deps, release.
         "scope-case": [2, "always", "kebab-case"],
     },
+    // Dependabot writes its own messages: the header follows our types
+    // (.github/dependabot.yml), but the body has release-note lines over 100
+    // characters that we don't control.
+    ignores: [(message) => message.includes("Signed-off-by: dependabot[bot]")],
 };
