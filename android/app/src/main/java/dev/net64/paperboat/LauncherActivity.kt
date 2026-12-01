@@ -59,8 +59,11 @@ class LauncherActivity : ComponentActivity() {
                         setBusy(false, stagingError)
                         chooseButton.isEnabled = false
                     }
+
                     GameAssets.isExtracted(this) -> startGame()
+
                     GameAssets.romFile(this).isFile -> extractRom()
+
                     else -> setBusy(false, romInstructions)
                 }
             }
@@ -92,7 +95,7 @@ class LauncherActivity : ComponentActivity() {
         val scroller = ScrollView(this).apply {
             addView(
                 status,
-                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
         }
 
@@ -143,7 +146,7 @@ class LauncherActivity : ComponentActivity() {
                     onSuccess = { extractRom() },
                     onFailure = {
                         setBusy(false, "${it.message ?: it}\n\n$romInstructions")
-                    }
+                    },
                 )
             }
         }

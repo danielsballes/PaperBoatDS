@@ -47,7 +47,7 @@ class SavesActivity : ComponentActivity() {
 
             runInBackground("Exporting…") {
                 listOfNotNull(
-                    if (save != null) SaveStore.export(this, save, uri) else SaveStore.exportAll(this, uri)
+                    if (save != null) SaveStore.export(this, save, uri) else SaveStore.exportAll(this, uri),
                 )
             }
         }
@@ -66,20 +66,24 @@ class SavesActivity : ComponentActivity() {
             setBackgroundColor(BACKGROUND)
         }
 
-        root.addView(TextView(this).apply {
-            text = "Saves"
-            setTextColor(Color.WHITE)
-            textSize = 22f
-            setTypeface(typeface, Typeface.BOLD)
-        })
+        root.addView(
+            TextView(this).apply {
+                text = "Saves"
+                setTextColor(Color.WHITE)
+                textSize = 22f
+                setTypeface(typeface, Typeface.BOLD)
+            },
+        )
 
-        root.addView(TextView(this).apply {
-            text = "One file per save slot. The game rewrites these as you play, " +
-                "so restart after importing or it will save over what you restored."
-            setTextColor(SUBTLE)
-            textSize = 12f
-            setPadding(0, dp(4), 0, dp(8))
-        })
+        root.addView(
+            TextView(this).apply {
+                text = "One file per save slot. The game rewrites these as you play, " +
+                    "so restart after importing or it will save over what you restored."
+                setTextColor(SUBTLE)
+                textSize = 12f
+                setPadding(0, dp(4), 0, dp(8))
+            },
+        )
 
         emptyLabel = TextView(this).apply {
             text = "Nothing saved yet.\n\nPlay a while, or import a backup."
@@ -92,7 +96,7 @@ class SavesActivity : ComponentActivity() {
         listContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(
             ScrollView(this).apply { addView(listContainer) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
         )
 
         val actions = LinearLayout(this).apply {
@@ -100,10 +104,12 @@ class SavesActivity : ComponentActivity() {
             setPadding(0, dp(8), 0, 0)
         }
         actions.addView(button("Import") { importSaves.launch(arrayOf("*/*")) })
-        actions.addView(button("Back up all") {
-            pendingExport = null
-            exportSave.launch(SaveStore.BUNDLE_NAME)
-        })
+        actions.addView(
+            button("Back up all") {
+                pendingExport = null
+                exportSave.launch(SaveStore.BUNDLE_NAME)
+            },
+        )
         actions.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         actions.addView(button("Restart game") { restartGame() })
         actions.addView(button("Done") { finish() })
@@ -130,22 +136,28 @@ class SavesActivity : ComponentActivity() {
         }
 
         val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        label.addView(TextView(this).apply {
-            text = save.label
-            setTextColor(Color.WHITE)
-            textSize = 15f
-        })
-        label.addView(TextView(this).apply {
-            text = "${save.file.name} · ${save.file.length()} bytes"
-            setTextColor(SUBTLE)
-            textSize = 11f
-        })
+        label.addView(
+            TextView(this).apply {
+                text = save.label
+                setTextColor(Color.WHITE)
+                textSize = 15f
+            },
+        )
+        label.addView(
+            TextView(this).apply {
+                text = "${save.file.name} · ${save.file.length()} bytes"
+                setTextColor(SUBTLE)
+                textSize = 11f
+            },
+        )
         row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        row.addView(button("Export") {
-            pendingExport = save
-            exportSave.launch(save.file.name)
-        })
+        row.addView(
+            button("Export") {
+                pendingExport = save
+                exportSave.launch(save.file.name)
+            },
+        )
         row.addView(button("Delete") { confirmDelete(save) })
 
         return row

@@ -73,19 +73,23 @@ class ModsActivity : ComponentActivity() {
             setBackgroundColor(BACKGROUND)
         }
 
-        root.addView(TextView(this).apply {
-            text = "Mods"
-            setTextColor(Color.WHITE)
-            textSize = 22f
-            setTypeface(typeface, Typeface.BOLD)
-        })
+        root.addView(
+            TextView(this).apply {
+                text = "Mods"
+                setTextColor(Color.WHITE)
+                textSize = 22f
+                setTypeface(typeface, Typeface.BOLD)
+            },
+        )
 
-        root.addView(TextView(this).apply {
-            text = "Loaded top to bottom. A mod lower in the list overrides the ones above it."
-            setTextColor(SUBTLE)
-            textSize = 12f
-            setPadding(0, dp(4), 0, dp(8))
-        })
+        root.addView(
+            TextView(this).apply {
+                text = "Loaded top to bottom. A mod lower in the list overrides the ones above it."
+                setTextColor(SUBTLE)
+                textSize = 12f
+                setPadding(0, dp(4), 0, dp(8))
+            },
+        )
 
         emptyLabel = TextView(this).apply {
             text = "No mods yet.\n\nImport an .o2r or .zip, or a mod folder — or copy files straight into\n" +
@@ -99,7 +103,7 @@ class ModsActivity : ComponentActivity() {
         listContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(
             ScrollView(this).apply { addView(listContainer) },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
         )
 
         val actions = LinearLayout(this).apply {
@@ -138,25 +142,33 @@ class ModsActivity : ComponentActivity() {
         row.addView(button("▼") { move(index, index + 1) }.apply { isEnabled = index < mods.size - 1 })
 
         val label = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        label.addView(TextView(this).apply {
-            text = mod.name
-            setTextColor(if (mod.enabled) Color.WHITE else SUBTLE)
-            textSize = 15f
-        })
-        label.addView(TextView(this).apply {
-            text = if (mod.enabled) mod.kind else "${mod.kind} · disabled"
-            setTextColor(SUBTLE)
-            textSize = 11f
-        })
+        label.addView(
+            TextView(this).apply {
+                text = mod.name
+                setTextColor(if (mod.enabled) Color.WHITE else SUBTLE)
+                textSize = 15f
+            },
+        )
+        label.addView(
+            TextView(this).apply {
+                text = if (mod.enabled) mod.kind else "${mod.kind} · disabled"
+                setTextColor(SUBTLE)
+                textSize = 11f
+            },
+        )
         row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-        row.addView(button(if (mod.enabled) "Disable" else "Enable") {
-            apply(ModStore.setEnabled(mod, !mod.enabled))
-        })
-        row.addView(button("Export") {
-            pendingExport = mod
-            exportMod.launch(ModStore.exportName(mod))
-        })
+        row.addView(
+            button(if (mod.enabled) "Disable" else "Enable") {
+                apply(ModStore.setEnabled(mod, !mod.enabled))
+            },
+        )
+        row.addView(
+            button("Export") {
+                pendingExport = mod
+                exportMod.launch(ModStore.exportName(mod))
+            },
+        )
         row.addView(button("Delete") { confirmDelete(mod) })
 
         return row

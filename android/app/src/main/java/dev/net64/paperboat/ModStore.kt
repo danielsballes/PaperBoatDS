@@ -28,7 +28,7 @@ object ModStore {
         /** Filename with the order prefix and disabled marker stripped off. */
         val name: String,
         val enabled: Boolean,
-        val isFolder: Boolean
+        val isFolder: Boolean,
     ) {
         val kind: String
             get() = when {
@@ -67,8 +67,7 @@ object ModStore {
         return if (mod.file.renameTo(target)) null else "Could not rename ${mod.name}."
     }
 
-    fun delete(mod: Mod): String? =
-        if (mod.file.deleteRecursively()) null else "Could not delete ${mod.name}."
+    fun delete(mod: Mod): String? = if (mod.file.deleteRecursively()) null else "Could not delete ${mod.name}."
 
     /**
      * Rewrites the order prefixes. Two passes through temporary names, because
@@ -140,21 +139,19 @@ object ModStore {
     }
 
     /** Writes a mod back out to a location the user picked. Folders are zipped. */
-    fun export(context: Context, mod: Mod, destination: Uri): String? {
-        return try {
-            context.contentResolver.openOutputStream(destination).use { output ->
-                requireNotNull(output) { "The document provider did not open the destination." }
-                if (mod.isFolder) {
-                    ZipOutputStream(output.buffered()).use { zip -> zipTree(mod.file, mod.file, zip) }
-                } else {
-                    mod.file.inputStream().use { input -> input.copyTo(output, COPY_BUFFER) }
-                }
+    fun export(context: Context, mod: Mod, destination: Uri): String? = try {
+        context.contentResolver.openOutputStream(destination).use { output ->
+            requireNotNull(output) { "The document provider did not open the destination." }
+            if (mod.isFolder) {
+                ZipOutputStream(output.buffered()).use { zip -> zipTree(mod.file, mod.file, zip) }
+            } else {
+                mod.file.inputStream().use { input -> input.copyTo(output, COPY_BUFFER) }
             }
-            null
-        } catch (error: Exception) {
-            Log.e(TAG, "Export of ${mod.name} failed", error)
-            "Could not export ${mod.name}: ${error.message ?: error}"
         }
+        null
+    } catch (error: Exception) {
+        Log.e(TAG, "Export of ${mod.name} failed", error)
+        "Could not export ${mod.name}: ${error.message ?: error}"
     }
 
     /** A folder mod leaves as a .zip, which the engine loads just the same. */
@@ -186,12 +183,12 @@ object ModStore {
 
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             treeUri,
-            DocumentsContract.getDocumentId(documentUri)
+            DocumentsContract.getDocumentId(documentUri),
         )
         val projection = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-            DocumentsContract.Document.COLUMN_MIME_TYPE
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
         )
 
         context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->

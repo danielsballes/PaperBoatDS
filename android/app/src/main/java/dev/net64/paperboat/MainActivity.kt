@@ -123,7 +123,7 @@ class MainActivity : SDLActivity() {
         val layout = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.START
+            Gravity.BOTTOM or Gravity.START,
         ).apply { setMargins(margin, margin, margin, margin) }
 
         findViewById<ViewGroup>(android.R.id.content).addView(modsButton, layout)
