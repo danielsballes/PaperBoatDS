@@ -1,0 +1,125 @@
+name: NDK update
+
+# Dependabot doesn't know the Android NDK. Once a month, compare the ndkVersion
+# in android/app/build.gradle.kts (the only place it is set; build.yml reads it
+# from there) with the newest stable NDK in Google's SDK repository, and if
+# there is a newer one, push a branch that moves to it and propose it.
+#
+# Never merged automatically: a new NDK is a new compiler for all of the game's
+# native code, so it goes through tools/thor-smoke.sh on the device first.
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: ndk-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for a newer NDK
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Compare with the newest stable NDK
+        id: ndk
+        run: |
+          current=$(sed -n 's/^ *ndkVersion = "\([0-9.]*\)".*/\1/p' android/app/build.gradle.kts)
+          test -n "$current" || { echo "::error::ndkVersion not found in android/app/build.gradle.kts"; exit 1; }
+
+          curl -fsSL https://dl.google.com/android/repository/repository2-3.xml -o "$RUNNER_TEMP/repository.xml"
+          latest=$(python3 - "$RUNNER_TEMP/repository.xml" <<'EOF'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          # Stable packages reference only channel-0; beta, dev and canary use 1 to 3.
+          versions = []
+          for package in ET.parse(sys.argv[1]).getroot():
+              path = package.get("path", "")
+              if not (package.tag.endswith("remotePackage") and path.startswith("ndk;")):
+                  continue
+              channels = [c.get("ref") for c in package.iter() if c.tag.endswith("channelRef")]
+              if channels == ["channel-0"]:
+                  versions.append(tuple(int(part) for part in path.split(";", 1)[1].split(".")))
+          print(".".join(map(str, max(versions))))
+          EOF
+          )
+          echo "current=$current latest=$latest"
+
+          newer=$(python3 -c 'import sys; v = lambda s: tuple(map(int, s.split("."))); print(str(v(sys.argv[2]) > v(sys.argv[1])).lower())' "$current" "$latest")
+          {
+            echo "current=$current"
+            echo "latest=$latest"
+            echo "newer=$newer"
+            echo "major=${latest%%.*}"
+            echo "branch=deps/ndk-$latest"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Skip if already proposed
+        id: existing
+        if: steps.ndk.outputs.newer == 'true'
+        env:
+          BRANCH: ${{ steps.ndk.outputs.branch }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "$BRANCH already exists; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push a branch with the new NDK
+        if: steps.ndk.outputs.newer == 'true' && steps.existing.outputs.skip != 'true'
+        env:
+          CURRENT: ${{ steps.ndk.outputs.current }}
+          LATEST: ${{ steps.ndk.outputs.latest }}
+          BRANCH: ${{ steps.ndk.outputs.branch }}
+        run: |
+          git switch -c "$BRANCH"
+          sed -i "s/ndkVersion = \"$CURRENT\"/ndkVersion = \"$LATEST\"/" android/app/build.gradle.kts
+          git diff --quiet && { echo "::error::ndkVersion was not replaced"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "build(android): update the NDK to $LATEST"
+          git push origin "$BRANCH"
+
+      - name: Propose it
+        if: steps.ndk.outputs.newer == 'true' && steps.existing.outputs.skip != 'true'
+        env:
+          CURRENT: ${{ steps.ndk.outputs.current }}
+          LATEST: ${{ steps.ndk.outputs.latest }}
+          MAJOR: ${{ steps.ndk.outputs.major }}
+          BRANCH: ${{ steps.ndk.outputs.branch }}
+        run: |
+          body=$(cat <<EOF
+          A newer stable Android NDK is available: **$LATEST** (current: $CURRENT).
+
+          Release notes: https://github.com/android/ndk/wiki/Changelog-r$MAJOR
+
+          Before merging:
+          - [ ] The Android build passes. The first build with a new NDK misses ccache entirely, as expected.
+          - [ ] \`tools/thor-smoke.sh\` on the Thor with this branch's APK: title screen, intro and sound.
+          - [ ] A few minutes of play, including a battle.
+          - [ ] The NDK mentions in \`CLAUDE.md\` (installed environment) still make sense.
+          EOF
+          )
+          # PRs opened with this token don't trigger other workflows, so start the
+          # build by hand: its APK is the one to try on the device.
+          gh workflow run build.yml --ref "$BRANCH"
+
+          if ! gh pr create --base main --head "$BRANCH" \
+              --title "build(android): update the NDK to $LATEST" --body "$body"; then
+            # Needs "Allow GitHub Actions to create and approve pull requests" in
+            # the repository's Actions settings. Without it, leave an issue instead.
+            gh issue create --title "Update the Android NDK to $LATEST" --body "$body
+
+          The branch \`$BRANCH\` is ready: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH"
+          fi

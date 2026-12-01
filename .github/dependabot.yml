@@ -1,0 +1,44 @@
+# Monthly, one grouped pull request per ecosystem. Commit types never cut a
+# release (ci, build), so updates show up in the next release's notes only.
+#
+# Left out on purpose:
+# - Git submodules: libultraship (JeodC's lus-converge fork, our own fork from
+#   Phase 3) and Torch are pinned and updated by hand.
+# - The Android NDK, which Dependabot doesn't know: see ndk-update.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Android Gradle plugin, Kotlin, AndroidX, ktlint and detekt. detekt pins its
+  # own Kotlin compiler in android/app/build.gradle.kts; keep that in step.
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      gradle:
+        patterns: ["*"]
+
+  # semantic-release, commitlint and husky.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      npm:
+        patterns: ["*"]
