@@ -1,14 +1,25 @@
 name: Build
 
+# PaperBoatDS is a private repo, where Actions minutes are metered (macOS ten
+# times over), so pushes to main and pull requests build Linux and Android only.
+# Run this workflow by hand with "all platforms" for Windows, macOS, iOS and web.
 on:
   push:
-    # All branches, no tags: tag pushes go through release.yml, which calls
-    # this workflow. A lone `tags-ignore` would leave branches undefined.
     branches:
-      - "**"
+      - main
   pull_request:
   workflow_dispatch:
+    inputs:
+      all_platforms:
+        description: Also build Windows, macOS, iOS and web
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      version:
+        description: Release version to stamp into CMakeLists.txt before building (Android only)
+        type: string
+        default: ""
     outputs:
       build-name:
         description: The name CMake gives this version
@@ -21,8 +32,8 @@ concurrency:
 jobs:
   build-linux:
     name: Linux
-    # Same-repo branches fire both push and pull_request; only build once.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    # A release (release.yml passes a version) only ships the APK; skip Linux there.
+    if: inputs.version == ''
     runs-on: ubuntu-latest
     outputs:
       build-name: ${{ steps.build-name.outputs.name }}
@@ -128,7 +139,7 @@ jobs:
 
   build-windows:
     name: Windows
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.all_platforms
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v6
@@ -193,7 +204,7 @@ jobs:
 
   build-macos:
     name: macOS
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.all_platforms
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
@@ -260,7 +271,7 @@ jobs:
 
   build-ios:
     name: iOS
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.all_platforms
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
@@ -318,7 +329,6 @@ jobs:
 
   build-android:
     name: Android
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -327,6 +337,10 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Apply release version
+        if: inputs.version != ''
+        run: tools/release/set-version.sh "${{ inputs.version }}"
 
       - name: Setup JDK
         uses: actions/setup-java@v4
@@ -391,7 +405,7 @@ jobs:
 
   build-web:
     name: Web
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: inputs.all_platforms
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -1,0 +1,105 @@
+name: Quality
+
+# The fast checks, on every branch: commit messages, C++ unit tests with
+# clang-tidy, and Kotlin style, static analysis and unit tests. None of them
+# builds the game, so they finish in minutes. Formatting of src/port is
+# clang-format.yml's job.
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commitlint:
+    name: Conventional commits
+    runs-on: ubuntu-latest
+    # Same-repo branches fire both push and pull_request; check once.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Commits merged in from upstream PaperBoat follow its own conventions,
+      # so anything reachable from its main is left out.
+      - name: Lint new commits
+        env:
+          FROM: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          TO: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git fetch --quiet --no-tags https://github.com/HarbourMasters/PaperBoat.git main
+          if [ -z "$FROM" ] || [ "$FROM" = "0000000000000000000000000000000000000000" ]; then
+            # A new branch: everything not already on main.
+            FROM="$(git merge-base origin/main "$TO" 2>/dev/null || echo "$TO~1")"
+          fi
+          status=0
+          for sha in $(git rev-list --no-merges "$FROM..$TO" --not FETCH_HEAD); do
+            echo "::group::$(git log -1 --format='%h %s' "$sha")"
+            git log -1 --format=%B "$sha" | npx commitlint || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  cpp:
+    name: C++ unit tests + clang-tidy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build > /dev/null
+          pipx install clang-tidy==21.1.6
+          clang-tidy --version
+
+      - name: Configure
+        run: cmake -S tests -B build/tests -G Ninja -DPAPERBOAT_TESTS_CLANG_TIDY=ON
+
+      - name: Build (warnings and clang-tidy findings are errors)
+        run: cmake --build build/tests
+
+      - name: Test (ASan + UBSan)
+        run: ctest --test-dir build/tests --output-on-failure
+
+  kotlin:
+    name: Kotlin ktlint + detekt + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
+
+      # None of these tasks needs the native build, so no NDK or submodules.
+      - name: Check
+        run: android/gradlew -p android ktlintCheck detekt testDebugUnitTest --continue
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kotlin-reports
+          path: android/app/build/reports
