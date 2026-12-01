@@ -1,0 +1,74 @@
+name: Upstream watch
+
+# Once a week, open an issue here listing what changed upstream: every issue and
+# PR updated in PaperBoat, the Android port we borrow from, and the libultraship
+# ones that mention our platforms. The Thor's striped textures were reported and
+# fixed upstream (PaperBoat#274/#275) a month before we hit them; this is so the
+# next one reaches us first. Nothing is created when there is nothing new.
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays, 13:00 UTC
+  workflow_dispatch:
+    inputs:
+      days:
+        description: How many days back to look
+        default: "7"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect upstream activity
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DAYS: ${{ inputs.days || '7' }}
+        run: |
+          since="$(date -u -d "$DAYS days ago" +%Y-%m-%d)"
+          echo "SINCE=$since" >> "$GITHUB_ENV"
+
+          # repo|keywords (empty = everything updated in the window)
+          sources=(
+            "HarbourMasters/PaperBoat|"
+            "YlPorts/PaperBoat-android|"
+            "Kenix3/libultraship|android OR adreno OR gles OR opengles OR arm64 OR aarch64 OR texture OR audio"
+          )
+
+          : > report.md
+          for source in "${sources[@]}"; do
+            repo="${source%%|*}"
+            keywords="${source#*|}"
+            # Search can't see repos with issues disabled; skip those quietly.
+            rows="$(gh search issues $keywords --repo "$repo" --include-prs --updated ">=$since" \
+                      --limit 50 --json number,title,state,isPullRequest,url \
+                      --jq '.[] | "- [\(if .isPullRequest then "PR" else "issue" end) #\(.number)](\(.url)) [\(.state)] \(.title)"' \
+                      2> /dev/null || true)"
+            if [ -n "$rows" ]; then
+              {
+                echo "### [$repo](https://github.com/$repo)${keywords:+ (matching: $keywords)}"
+                echo
+                echo "$rows"
+                echo
+              } >> report.md
+            fi
+          done
+
+          if [ -s report.md ]; then
+            echo "FOUND=true" >> "$GITHUB_ENV"
+            cat report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open the weekly issue
+        if: env.FOUND == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "Upstream issues and PRs updated since $SINCE. Check each one against our known problems and the plan; anything that affects us gets its own issue or PR here, then close this one."
+            echo
+            cat report.md
+          } > body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Upstream watch: since $SINCE" --body-file body.md

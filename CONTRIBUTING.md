@@ -107,6 +107,21 @@ cd android
 - `-Ppaperboat.jvmOnly` leaves the native build out of the configuration, so these checks run
   without the NDK (CI uses it). Never pass it when building an APK.
 
+### On the device (AYN Thor)
+
+CI can't run the game on a device, so nothing Android is done until it has been checked on the
+Thor. With the Thor connected over USB (debugging on) and the game data already generated once
+in the app:
+
+```sh
+tools/thor-smoke.sh path/to/Paperboat.apk   # or no argument to test what is installed
+```
+
+It installs the APK over the current one (same key, so saves survive), runs the game, takes four
+screenshots and collects `logcat` and this run's part of `Paperboat.log` into
+`build/thor-smoke/<timestamp>/`. The report flags a crash, an engine stall, a silent audio
+backend and an unmapped controller. Garbage textures show up in no log: look at the screenshots.
+
 ### Golden rule: no ROM data
 
 Not in the repo, not in the APK, not in the tests. Tests build synthetic inputs.
@@ -119,6 +134,7 @@ Not in the repo, not in the APK, not in the tests. Tests build synthetic inputs.
 | `clang-format.yml` | Every PR | Formatting of `src/port` and `tests/` |
 | `build.yml` | Pushes to `main` and PRs | Builds Linux and Android. Run it by hand with "all platforms" for Windows, macOS, iOS and web |
 | `release.yml` | Pushes to `main` | semantic-release and the APK |
+| `upstream-watch.yml` | Mondays | Opens an issue listing the week's upstream issues and PRs (PaperBoat, YlPorts' Android port, libultraship on our platforms) |
 
 The repo is private and Actions minutes are metered (macOS ten times over), so the platforms
 we don't target are only built on demand.
