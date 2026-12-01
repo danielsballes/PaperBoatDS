@@ -44,8 +44,12 @@ Commits merged in from upstream (PaperBoat) are not linted: they follow its own 
 
 ## Branches and pull requests
 
-Work on a branch and open a PR into `main`. Merge only once every check is green: the repo is
-on GitHub Free, which can't enforce required checks on a private repository.
+Work on a branch and open a PR into `main`; GitHub fills the description from
+`.github/pull_request_template.md`. Merge only once every check is green: the repo is on GitHub
+Free, which can't enforce required checks on a private repository.
+
+Commits carry no AI co-author trailers. A PR description may note that it was generated with
+Claude Code.
 
 ## Versions and releases (semantic-release)
 
