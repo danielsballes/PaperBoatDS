@@ -341,6 +341,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      # Keep in sync with ndkVersion in android/app/build.gradle.kts.
+      NDK_VERSION: 30.0.15729638
+      # The runner image doesn't ship this NDK, so sdkmanager installs it fresh
+      # on every run, and ccache's default compiler check (the compiler's
+      # mtime) saw a new clang each time: 0 hits out of ~3,950 compiles. The
+      # install step keys the compiler on NDK_VERSION instead. Keep the
+      # workspace path and the working directory (hashed by default when -g is
+      # on, which the NDK always passes) out of the hash.
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_NOHASHDIR: "true"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -373,8 +383,10 @@ jobs:
       - name: Install Android SDK components
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "cmake;3.30.3" "ndk;30.0.15729638" \
+            "cmake;3.30.3" "ndk;$NDK_VERSION" \
             "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          # Read by ccache in the build steps below; see NDK_VERSION above.
+          echo "CCACHE_COMPILERCHECK=string:ndk-$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Write release keystore
         if: env.KEYSTORE_BASE64 != ''
