@@ -114,6 +114,11 @@ Already verified (all read-only):
   projects don't break).
 - Disable any automatic GL mipmapping or anisotropic filtering on those textures.
 - First, check whether JeodC's `lus-converge` branch already changed any of this.
+- **Fork libultraship for this phase** (decided 2026-12-01): `danielsballes/libultraship`, based
+  on the commit we pin, with the submodule pointing at it. Move the Android tagged-pointer fix
+  (today applied at configure time by `android/patches/patch_libultraship_android_tbi.py`)
+  into the fork as a regular commit and drop the script, unless upstream has merged
+  HarbourMasters/PaperBoat#275 by then.
 
 ## Phase 4: graphics options
 - Check and expose what LUS/PaperBoat already has: internal resolution (×N scale), 16:9 aspect
@@ -138,7 +143,12 @@ Already verified (all read-only):
 - An option to choose which screen shows the game: on the Thor the primary display is the top
   one; on the Pocket DS and the Retroid Dual it's the other way round. Second-screen modes:
   panel, touch controls or off. Without a second screen, the game plays normally on one.
-- Controls: the built-in gamepad through SDL, with a default mapping for the Thor.
+- Controls: the built-in gamepad through SDL, with a default mapping for the Thor (its GUID
+  `05007e98416e64726f69642000000300` is missing from `gamecontrollerdb.txt` today).
+- **A user-configurable button combination that opens the in-game menu**, set from the app's
+  Settings › Controls. Today the menu only opens from the touch overlay's "=" button, so turning
+  touch controls off leaves no way back into the menu (it happened on the Thor on 2026-12-01).
+  Ship a sensible default for the Thor and keep the "=" button as a fallback.
 
 ## Phase 6: import and export emulator saves
 - Starting point: PaperBoat's `src/port/save/SaveConverter.cpp` (`ImportFromFlash`). It looks
