@@ -16,6 +16,8 @@
 #include "src/Companion.h"
 #include "ui/PaperboatGui.hpp"
 #include "ui/PaperboatModMenuWindow.h"
+
+#include <SDL2/SDL.h>
 #ifdef __EMSCRIPTEN__
 #include "port/web/WebUtils.h"
 #endif
@@ -1033,7 +1035,10 @@ uint32_t GameEngine::GetInterpolationFPS() {
 // Audio
 
 void GameEngine::AudioInit() {
-    SPDLOG_INFO("Initializing audio system...");
+    // Which backend SDL settled on (e.g. AAudio or OpenSL ES on Android);
+    // without it a silent device looks the same as a working one in the log.
+    const char* audioDriver = SDL_GetCurrentAudioDriver();
+    SPDLOG_INFO("Initializing audio system (SDL driver: {})...", audioDriver != nullptr ? audioDriver : "none");
 
     // NTSC: retraceCount=1 → AlFrameSize=552 (3 chunks of 184 samples)
     // Must be set before create_audio_system() which reads nusched.retraceCount
