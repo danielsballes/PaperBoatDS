@@ -1,4 +1,5 @@
 #include "common.h"
+#include "port/DevTools/GameTrace.h"
 #include "vars_access.h"
 #include "dx/config.h"
 #include "dx/debug_menu.h"
@@ -907,6 +908,7 @@ ApiStatus evt_handle_call(Evt* script) {
         ret = func(script, isInitialCall);
     }
 
+    GameTrace_EvtCall(script, (const void*) func, ret, isInitialCall);
     EvtCallingLine = nullptr;
     return ret;
 }
@@ -1734,6 +1736,10 @@ Bytecode evt_get_variable(Evt* script, Bytecode var) {
     s32 bitIdx;
     Bytecode temp;
 
+    if (GAMETRACE_IS_TAGGED(var)) {
+        GameTrace_TaggedValue("evt_get_variable", var, script);
+    }
+
     if (var <= EVT_LIMIT) {
         return var;
     } else if (var <= EVT_IGNORE_ARG) {
@@ -1889,6 +1895,13 @@ s32 evt_get_variable_index_alt(s32 var) {
 Bytecode evt_set_variable(Evt* script, Bytecode var, Bytecode value) {
     s32 flagBitPos;
     s32 oldValue;
+
+    if (GAMETRACE_IS_TAGGED(var)) {
+        GameTrace_TaggedValue("evt_set_variable (var)", var, script);
+    }
+    if (GAMETRACE_IS_TAGGED(value)) {
+        GameTrace_TaggedValue("evt_set_variable (value)", value, script);
+    }
 
     if (var <= EVT_LIMIT) {
         return value;
