@@ -109,3 +109,9 @@ CMakeSettings.json
 CMakeUserPresets.json
 *.exe
 /.vs
+
+# pm64-thor: ROM dumps provided by the user (never commit)
+/roms/
+*.z64
+*.v64
+*.n64
