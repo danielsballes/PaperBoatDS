@@ -19,6 +19,7 @@
 // Redefines main() to SDL_main(), which SDLActivity calls into. The game data
 // is unpacked before this process starts, by GameAssets.kt.
 #include <SDL2/SDL_main.h>
+#include <SDL2/SDL_hints.h>
 #endif
 
 MtxF sInterpolationMatrixStack[0x1000];
@@ -127,6 +128,15 @@ extern "C"
     // Both calls must precede anything that looks for a file there.
     WebCache_Mount("/storage");
     WebCache_Load();
+#endif
+
+#ifdef __ANDROID__
+    // SDL 2 tries OpenSL ES before AAudio on Android. On the AYN Thor the
+    // OpenSL ES track opens, stops at once and never plays, without SDL
+    // reporting an error, so it never moves on. Prefer AAudio (Android 8+,
+    // and SDL 3's default) and keep OpenSL ES as the fallback. Must be set
+    // before GameEngine::Create opens the audio device.
+    SDL_SetHint(SDL_HINT_AUDIODRIVER, "aaudio,openslES");
 #endif
 
     Graphics_EnableNusysThreads();
