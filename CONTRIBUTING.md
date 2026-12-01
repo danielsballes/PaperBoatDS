@@ -59,6 +59,11 @@ Every push to `main` runs `.github/workflows/release.yml`:
 
 Never change the version by hand.
 
+The release notes and `CHANGELOG.md` list every commit since the previous release, grouped by
+type (Features, Bug Fixes, Documentation, Tests, Build System, CI…), so write commit subjects
+that make sense to someone reading the changelog. Only `feat`, `fix`, `perf` and breaking
+changes trigger a release; the other types are listed in the next one.
+
 ### APK signing
 
 Release APKs are signed with the keystore in the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
