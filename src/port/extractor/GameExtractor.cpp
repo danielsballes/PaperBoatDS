@@ -16,6 +16,7 @@
 #include "spdlog/spdlog.h"
 
 #include "port/FilePicker.h"
+#include "port/rom/RomFormat.h"
 
 #ifdef __EMSCRIPTEN__
 #include "port/web/WebUtils.h"
@@ -68,6 +69,16 @@ std::vector<uint8_t> ReadWholeFile(const std::filesystem::path& path) {
     }
     return std::vector<uint8_t>(std::istreambuf_iterator<char>(inFile), {});
 }
+
+// Reads a dump in whatever byte order it came in (.z64, .v64 or .n64, whatever
+// the extension claims) and hands it back big-endian, the order config.yml's
+// hashes and Torch's offsets assume. Unrecognised data comes back as read, and
+// simply fails the hash lookup later.
+std::vector<uint8_t> ReadRom(const std::filesystem::path& path) {
+    std::vector<uint8_t> data = ReadWholeFile(path);
+    Paperboat::Rom::NormalizeToBigEndian(data);
+    return data;
+}
 } // namespace
 
 bool GameExtractor::RunStandalone(std::string rom, const std::string& configDir) {
@@ -76,7 +87,7 @@ bool GameExtractor::RunStandalone(std::string rom, const std::string& configDir)
         return false;
     }
 
-    std::vector<uint8_t> data = ReadWholeFile(rom);
+    std::vector<uint8_t> data = ReadRom(rom);
     if (data.empty()) {
         SPDLOG_INFO("Failed to read ROM at path: {}, continuing", rom);
         return false;
@@ -99,7 +110,7 @@ bool GameExtractor::LoadRomFromPath(const std::string& romPath) {
         return false;
     }
 
-    std::vector<uint8_t> romData = ReadWholeFile(romPath);
+    std::vector<uint8_t> romData = ReadRom(romPath);
     if (romData.empty()) {
         return false;
     }
@@ -153,8 +164,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
 
     do {
         if (!(ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-            char* ext = PathFindExtensionA(ffd.cFileName);
-            if (ext != NULL && strcmp(ext, ".z64") == 0) {
+            if (Paperboat::Rom::HasRomExtension(ffd.cFileName)) {
                 roms.push_back((std::filesystem::path(mSearchPath) / ffd.cFileName).generic_string());
             }
         }
@@ -169,8 +179,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
             struct stat path;
             stat(dir->d_name, &path);
             if (S_ISREG(path.st_mode)) {
-                char* ext = strrchr(dir->d_name, '.');
-                if (ext != NULL && strcmp(ext, ".z64") == 0) {
+                if (Paperboat::Rom::HasRomExtension(dir->d_name)) {
                     roms.push_back((std::filesystem::path(mSearchPath) / dir->d_name).generic_string());
                 }
             }
@@ -182,7 +191,7 @@ void GameExtractor::GetRoms(std::vector<std::string>& roms) {
         if (file.is_directory()) {
             continue;
         }
-        if (file.path().extension() == ".z64") {
+        if (Paperboat::Rom::HasRomExtension(file.path().filename().string())) {
             roms.push_back(file.path().generic_string());
         }
     }
@@ -211,7 +220,7 @@ std::optional<std::string> GameExtractor::DetectVersion(const std::string& romPa
         return std::nullopt;
     }
 
-    const std::vector<uint8_t> data = ReadWholeFile(romPath);
+    const std::vector<uint8_t> data = ReadRom(romPath);
     if (data.empty()) {
         return std::nullopt;
     }
@@ -241,7 +250,7 @@ GameExtractor::FindSupportedRoms(const std::vector<std::string>& searchPaths) {
             continue;
         }
         for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-            if (entry.is_directory() || entry.path().extension() != ".z64") {
+            if (entry.is_directory() || !Paperboat::Rom::HasRomExtension(entry.path().filename().string())) {
                 continue;
             }
             const std::string full = entry.path().generic_string();
