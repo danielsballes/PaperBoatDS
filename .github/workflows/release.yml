@@ -63,13 +63,25 @@ jobs:
     needs: [plan, build]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: read
     steps:
+      # main is protected by a ruleset (pull requests and checks only), and the
+      # Actions token can't bypass it, so pushing the release commit
+      # (CHANGELOG.md and the version in CMakeLists.txt) failed with GH013.
+      # The PaperBoatDS Release app is on the ruleset's bypass list and only has
+      # Contents: read and write; its token lasts an hour and is revoked when
+      # the job ends.
+      - name: Get the release app's token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       # semantic-release 26 needs Node >= 26.13; .nvmrc stays on the local LTS
       # that the commit hooks use.
@@ -96,5 +108,5 @@ jobs:
       # since the plan and the APK would carry the wrong version.
       - run: npx semantic-release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           EXPECTED_VERSION: ${{ needs.plan.outputs.version }}
