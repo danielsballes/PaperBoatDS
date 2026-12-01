@@ -1,0 +1,31 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/exec",
+      {
+        "verifyReleaseCmd": "tools/release/verify-version.sh ${nextRelease.version}",
+        "prepareCmd": "tools/release/set-version.sh ${nextRelease.version}"
+      }
+    ],
+    ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["CMakeLists.txt", "CHANGELOG.md"],
+        "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [{ "path": "dist/*.apk", "label": "Android APK (arm64)" }],
+        "successComment": false,
+        "failComment": false
+      }
+    ]
+  ]
+}

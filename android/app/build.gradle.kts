@@ -18,6 +18,13 @@ val projectVersion: String =
         ?.groupValues?.get(1)
         ?: "0.0.0"
 
+// Grows with every release so an update installs over the previous build:
+// MAJOR * 1_000_000 + MINOR * 1_000 + PATCH. Never 0, which Android rejects.
+val projectVersionCode: Int =
+    projectVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+        maxOf(1, major * 1_000_000 + minor * 1_000 + patch)
+    }
+
 // Release signing: android/key.properties locally, the environment on CI. The
 // file holds passwords, so it is gitignored.
 val keystoreProperties = Properties().apply {
@@ -149,7 +156,7 @@ android {
         applicationId = "dev.net64.paperboat"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        versionCode = projectVersionCode
         versionName = projectVersion
 
         ndk {
