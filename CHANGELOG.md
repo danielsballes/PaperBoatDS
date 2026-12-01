@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.1.1...v0.2.0) (2026-12-01)
+
+### Features
+
+* **devtools:** game-flow trace, debug overlay, heap pointer tagging back on ([#12](https://github.com/danielsballes/PaperBoatDS/issues/12)) ([cc114cb](https://github.com/danielsballes/PaperBoatDS/commit/cc114cbde51024cb5afa03a59006f82a2847f548)), references [HarbourMasters/PaperBoat#275](https://github.com/HarbourMasters/PaperBoat/issues/275) [#274](https://github.com/danielsballes/PaperBoatDS/issues/274) [#11](https://github.com/danielsballes/PaperBoatDS/issues/11)
+
+### Documentation
+
+* close Phase 0, plan debug jump tools, record what's known about [#15](https://github.com/danielsballes/PaperBoatDS/issues/15) ([#16](https://github.com/danielsballes/PaperBoatDS/issues/16)) ([497ce12](https://github.com/danielsballes/PaperBoatDS/commit/497ce12ab1c0e5538664a69bab43b33b76e1a7ad)), closes [#10](https://github.com/danielsballes/PaperBoatDS/issues/10)
+
+### Continuous Integration
+
+* make ccache hit on Android builds ([#14](https://github.com/danielsballes/PaperBoatDS/issues/14)) ([7b1675b](https://github.com/danielsballes/PaperBoatDS/commit/7b1675b50f2309bff2e5fb3bdca5309db05340f5))
+* propose NDK updates and enable Dependabot ([#17](https://github.com/danielsballes/PaperBoatDS/issues/17)) ([a534844](https://github.com/danielsballes/PaperBoatDS/commit/a534844d80e0356c03f2c32520aaffd4c585595e))
+* publish releases with the release app's token ([#22](https://github.com/danielsballes/PaperBoatDS/issues/22)) ([e6dc1c7](https://github.com/danielsballes/PaperBoatDS/commit/e6dc1c78ea9be81c969b57febe0aac02b2883cdc))
+
+### Chores
+
+* add a Thor smoke test, a weekly upstream watch and a complete Paperboat.log ([#10](https://github.com/danielsballes/PaperBoatDS/issues/10)) ([620bcfe](https://github.com/danielsballes/PaperBoatDS/commit/620bcfe3bab6b6f765d1e8a1a8fe064cec0c6b23)), closes [#275](https://github.com/danielsballes/PaperBoatDS/issues/275), references [PaperBoat#274](https://github.com/PaperBoat/issues/274)
+
 ## [0.1.1](https://github.com/danielsballes/PaperBoatDS/compare/v0.1.0...v0.1.1) (2026-12-01)
 
 ### Bug Fixes
