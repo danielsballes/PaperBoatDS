@@ -64,6 +64,8 @@ Already verified (all read-only):
   future phase (below).
 
 ## Phase 0: environment
+**Done 2026-12-01** (v0.1.1 plays on the Thor; the open black-screen report is #15).
+
 1. `git clone --recursive https://github.com/HarbourMasters/PaperBoat ~/proyectos/pm64-thor`.
    Rename `origin` to `paperboat` and add `peanuts`
    (`https://github.com/igawa6/peanuts-native`, fetch only). Then
@@ -87,6 +89,20 @@ Already verified (all read-only):
   with a `gRomRegion`/`gGameLanguage` flag **at runtime**, not with `#ifdef VERSION_PAL`.
   StarHaven's EU→US table is the guide.
 - Bonus: the game runs at US speed (30/60) rather than PAL's 50 Hz logic.
+- **Debug jump tools** (decided 2026-12-01). Checking PAL assets and reproducing bugs means
+  reaching specific scenes fast: per-language graphics (title, chapter cards) and battles such
+  as the prologue Bowser fight, which went black on Android. Add a Dev Tools window and an
+  optional on-screen button to warp to a map and entry, or start a given battle, through the
+  game's own map-change and battle-start functions. Much cheaper than save states and enough
+  for most reproductions. Until then, back up a save made right before the scene
+  (`files/saves/file0.json`) with `adb` and restore it.
+- **Save states (optional, later)**, only if the jump tools fall short. A native port has no
+  single RAM block to dump: the game state is spread over the decompiled code's globals, its
+  heaps, the audio engine and the script engine, mixed with engine state that must not be
+  copied. Ship of Harkinian (HarbourMasters/Shipwright, `soh/soh/Enhancements/savestates.*`)
+  does it by copying the heaps and every static marked with a macro, and its states only live
+  for one session (they hold absolute pointers). Expect days of work and silent corruption if
+  a variable is missed.
 
 ## Phase 2: language system
 - A "Game text" selector in the LUS menu that stores the choice in `paperboat.cfg.json`. It is
