@@ -347,12 +347,21 @@ std::string BuildDump(const bool* stalled, Clock::time_point now, const std::str
         nu.rspQ, nu.rdpQ, nu.waitQ, nu.taskMgrQ, curFb == nextFb ? "==" : "!=", OS_ViBlackActive() ? " viBlack" : "",
         nu.areaID, nu.mapID
     );
-    out += fmt::format("Audio queue: buffered={} desired={}", AudioPlayerBuffered(), AudioPlayerGetDesiredBuffered());
 
     if (!stack.empty()) {
         out += "\n" + stack;
     }
     return out;
+}
+
+// Separate from the dump: asking SDL for the queue size takes the audio device
+// lock, so a thread stalled while holding it would hang the watcher before the
+// dump reached the log (seen on the Thor: "collecting state" and nothing more).
+// Logged after the dump, a missing line now points at that lock.
+void LogAudioQueue(spdlog::level::level_enum level) {
+    const int32_t buffered = AudioPlayerBuffered();
+    const int32_t desired = AudioPlayerGetDesiredBuffered();
+    spdlog::log(level, "[Watchdog] Audio queue: buffered={} desired={}", buffered, desired);
 }
 
 void Watcher() {
@@ -428,6 +437,7 @@ void Watcher() {
             stack = CaptureStalledStack(root);
         }
         SPDLOG_ERROR("{}", BuildDump(stalled, now, stack));
+        LogAudioQueue(spdlog::level::err);
     }
 }
 
@@ -470,6 +480,7 @@ extern "C" void ThreadWatchdog_Stop(void) {
 
 extern "C" void ThreadWatchdog_DumpNow(void) {
     SPDLOG_INFO("{}", BuildDump(nullptr, Clock::now(), std::string()));
+    LogAudioQueue(spdlog::level::info);
 }
 
 extern "C" int ThreadWatchdog_IsStalled(WatchdogThread id) {

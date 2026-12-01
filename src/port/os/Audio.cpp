@@ -5,7 +5,11 @@
 #include <mutex>
 #include <vector>
 
+#include "port/DevTools/GameTrace.h"
+#include "port/audio/AudioQueueMonitor.h"
 #include "port/audio/AudioVolume.h"
+
+#include <spdlog/spdlog.h>
 
 extern "C" {
 extern int32_t AlFrameSize;
@@ -30,6 +34,32 @@ bool BackendGone() {
 std::recursive_mutex& BgmMutex() {
     static std::recursive_mutex* m = new std::recursive_mutex();
     return *m;
+}
+
+// Audio thread only.
+Paperboat::Audio::QueueMonitor sQueueMonitor;
+
+// Logs when the backend queue runs low (a likely audible stutter) and when it
+// recovers, with where the game was, so a rare stutter leaves a trace.
+void WatchQueue() {
+    const int32_t desired = AudioPlayerGetDesiredBuffered();
+    const Paperboat::Audio::QueueMonitor::Event event = sQueueMonitor.Update(AudioPlayerBuffered(), desired);
+    if (!event.low && !event.recovered) {
+        return;
+    }
+    GameTraceStats stats {};
+    GameTrace_GetStats(&stats);
+    if (event.low) {
+        SPDLOG_WARN(
+            "[Audio] queue low: {} / {} frames (game mode {}, battle {}/{}, game frame {})", event.low->buffered,
+            event.low->desired, stats.gameMode, stats.battleState, stats.battleSubState, stats.gameFrames
+        );
+    } else {
+        SPDLOG_INFO(
+            "[Audio] queue recovered after {} buffers, minimum {} (episode {}, game frame {})", event.recovered->feeds,
+            event.recovered->minimum, event.recovered->episodes, stats.gameFrames
+        );
+    }
 }
 
 } // namespace
@@ -66,6 +96,8 @@ extern "C" int32_t port_aiSetNextBuffer(void* buf, uint32_t size) {
     if (BackendGone()) {
         return 0;
     }
+
+    WatchQueue();
 
     const float master = AudioVolume_GetMaster();
 
