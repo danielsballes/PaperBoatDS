@@ -32,15 +32,14 @@
     <!-- No storage permissions: the ROM comes through the document picker, and
          everything else lives in the app's own external files directory. -->
 
-    <!-- Android 11+ tags arm64 heap pointers in their top byte. Parts of the engine compare
-         pointers as numbers or carry them through 32-bit values, which drops or trips over the
-         tag: the prologue Bowser battle stays black with it on, and 2D textures turned to
-         stripes before the libultraship patch. Turning tagging off is the safety net while
-         each site is found and fixed; see android/patches/patch_libultraship_android_tbi.py
-         and CLAUDE.md. -->
+    <!-- Heap pointer tagging stays on (no allowNativeHeapPointerTagging="false"). The 2D
+         texture stripes it caused are fixed in libultraship by
+         android/patches/patch_libultraship_android_tbi.py. The prologue Bowser battle went
+         black once with tagging on, but it then started fine twice with tagging on, so the
+         black screen is intermittent and its cause unknown. Opting out could hide it; with
+         tagging on, GameTrace logs where the flow stops if it happens again. -->
     <application
         android:allowBackup="false"
-        android:allowNativeHeapPointerTagging="false"
         android:appCategory="game"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
