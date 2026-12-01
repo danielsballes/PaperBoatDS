@@ -44,6 +44,7 @@ endif()
 
 # The production sources under test, compiled exactly as the game sees them.
 add_library(paperboat_testable STATIC
+    ${PAPERBOAT_ROOT}/src/port/DevTools/JumpLogic.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFiles.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFormat.cpp
 )
@@ -62,6 +63,7 @@ if(PAPERBOAT_TESTS_CLANG_TIDY)
 endif()
 
 add_executable(paperboat_tests
+    port/DevTools/JumpLogicTest.cpp
     port/rom/RomFilesTest.cpp
     port/rom/RomFormatTest.cpp
 )

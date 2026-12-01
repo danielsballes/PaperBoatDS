@@ -103,6 +103,19 @@ void PaperboatMenu::AddMenuDevTools() {
         .WindowName("Value Viewer Settings")
         .HideInSearch(true);
 
+    path.sidebarName = "Jump";
+    AddSidebarEntry("Dev Tools", path.sidebarName, 1);
+    AddWidget(path, "Popout Jump", WIDGET_WINDOW_BUTTON)
+        .CVar(CVAR_WINDOW("Jump"))
+        .WindowName("Jump")
+        .HideInSearch(true)
+        .Options(
+            WindowButtonOptions().Tooltip(
+                "Warp to any map entrance or start any battle, to reach a scene fast when checking assets or "
+                "reproducing a bug. Needs a loaded save and the overworld."
+            )
+        );
+
     path.sidebarName = "Save Editor";
     AddSidebarEntry("Dev Tools", path.sidebarName, 1);
     AddWidget(path, "Popout Save Editor", WIDGET_WINDOW_BUTTON)

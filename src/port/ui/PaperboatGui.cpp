@@ -19,6 +19,7 @@
 #include "port/ui/devtools/valueviewer/ValueViewer.h"
 #include "port/ui/devtools/saveeditor/SaveEditor.h"
 #include "port/ui/ActorBlueprintEditor.h"
+#include "port/ui/devtools/jump/JumpWindow.h"
 
 namespace PaperboatGui {
 // MARK: - Delegates
@@ -36,6 +37,8 @@ std::shared_ptr<ValueViewerSettingsWindow> mValueViewerSettingsWindow;
 std::shared_ptr<SaveEditorWindow> mSaveEditorWindow;
 std::shared_ptr<ActorBlueprintEditorWindow> mActorBlueprintEditorWindow;
 std::shared_ptr<PaperboatModMenuWindow> mModMenuWindow;
+std::shared_ptr<JumpWindow> mJumpWindow;
+std::shared_ptr<JumpButtonOverlay> mJumpButtonOverlay;
 std::shared_ptr<TouchControlsOverlay> mTouchControlsOverlay;
 std::shared_ptr<DebugOverlay> mDebugOverlay;
 
@@ -82,6 +85,9 @@ void SetupGuiElements() {
         std::make_shared<ActorBlueprintEditorWindow>(CVAR_WINDOW("ActorBlueprintEditor"), "Blueprint Editor");
     gui->AddGuiWindow(mActorBlueprintEditorWindow);
 
+    mJumpWindow = std::make_shared<JumpWindow>(CVAR_WINDOW("Jump"), "Jump");
+    gui->AddGuiWindow(mJumpWindow);
+
     mModMenuWindow = std::make_shared<PaperboatModMenuWindow>(CVAR_WINDOW("ModMenu"), "Mod Menu");
     gui->AddGuiWindow(mModMenuWindow);
 
@@ -116,6 +122,11 @@ void SetupGuiElements() {
     mDebugOverlay = std::make_shared<DebugOverlay>(CVAR_WINDOW("DebugOverlay"), "##DebugOverlay");
     gui->AddGuiWindow(mDebugOverlay);
     mDebugOverlay->Show();
+
+    // Draws nothing unless Dev Tools > Jump > On-screen button is on.
+    mJumpButtonOverlay = std::make_shared<JumpButtonOverlay>(CVAR_WINDOW("JumpButton"), "##JumpButton");
+    gui->AddGuiWindow(mJumpButtonOverlay);
+    mJumpButtonOverlay->Show();
 }
 
 void Destroy() {
@@ -137,6 +148,8 @@ void Destroy() {
     mModMenuWindow = nullptr;
     mTouchControlsOverlay = nullptr;
     mDebugOverlay = nullptr;
+    mJumpWindow = nullptr;
+    mJumpButtonOverlay = nullptr;
 }
 
 void RegisterPopup(
