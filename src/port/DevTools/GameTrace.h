@@ -31,6 +31,19 @@ void GameTrace_EvtCall(const void* script, const void* func, int32_t status, int
 // A tagged pointer seen where scripts handle values; `where` names the caller.
 void GameTrace_TaggedValue(const char* where, intptr_t value, const void* script);
 
+// Snapshot for the debug overlay. Written on the game thread, read on the render
+// thread: every field is copied from atomics.
+typedef struct GameTraceStats {
+    uint64_t gameFrames;      // step_game_loop calls since start
+    int32_t gameMode;
+    int32_t battleState;
+    int32_t battleSubState;
+    uint32_t blockedReports;  // "script blocked" warnings logged
+    uint32_t taggedValues;    // tagged pointers seen by the script engine
+} GameTraceStats;
+
+void GameTrace_GetStats(GameTraceStats* out);
+
 #ifdef __cplusplus
 }
 #endif

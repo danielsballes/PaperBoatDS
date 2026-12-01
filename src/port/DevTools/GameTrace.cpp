@@ -1,5 +1,6 @@
 #include "GameTrace.h"
 
+#include <atomic>
 #include <cinttypes>
 #include <cstdio>
 #include <string>
@@ -36,6 +37,14 @@ struct BlockedCall {
 
 std::unordered_map<const void*, BlockedCall> sBlockedCalls;
 uint32_t sTaggedValuesSeen = 0;
+
+// Mirrors for GameTrace_GetStats, read from the render thread.
+std::atomic<uint64_t> sStatGameFrames { 0 };
+std::atomic<int32_t> sStatGameMode { 0 };
+std::atomic<int32_t> sStatBattleState { 0 };
+std::atomic<int32_t> sStatBattleSubState { 0 };
+std::atomic<uint32_t> sStatBlockedReports { 0 };
+std::atomic<uint32_t> sStatTaggedValues { 0 };
 
 bool sHaveFrameState = false;
 int32_t sGameMode = 0;
@@ -87,6 +96,11 @@ extern "C" void GameTrace_Frame(void) {
         sBattleSubState = gBattleSubState;
     }
     sHaveFrameState = true;
+
+    sStatGameFrames.fetch_add(1, std::memory_order_relaxed);
+    sStatGameMode.store(CurGameModeID, std::memory_order_relaxed);
+    sStatBattleState.store(gBattleState, std::memory_order_relaxed);
+    sStatBattleSubState.store(gBattleSubState, std::memory_order_relaxed);
 }
 
 extern "C" void GameTrace_EvtCall(const void* script, const void* func, int32_t status, int32_t initialCall) {
@@ -105,6 +119,7 @@ extern "C" void GameTrace_EvtCall(const void* script, const void* func, int32_t 
     if (call.frames == kFirstBlockReport
         || (call.frames > kFirstBlockReport && (call.frames - kFirstBlockReport) % kRepeatBlockReport == 0))
     {
+        sStatBlockedReports.fetch_add(1, std::memory_order_relaxed);
         SPDLOG_WARN(
             "[GameTrace] script {} blocked in {} for {} frames (game mode {}, battle state {}/{})", script,
             DescribeAddress(func), call.frames, CurGameModeID, gBattleState, gBattleSubState
@@ -114,6 +129,7 @@ extern "C" void GameTrace_EvtCall(const void* script, const void* func, int32_t 
 
 extern "C" void GameTrace_TaggedValue(const char* where, intptr_t value, const void* script) {
     sTaggedValuesSeen++;
+    sStatTaggedValues.store(sTaggedValuesSeen, std::memory_order_relaxed);
     if (sTaggedValuesSeen <= kTaggedReportsInFull || sTaggedValuesSeen % kTaggedReportEvery == 0) {
         SPDLOG_WARN(
             "[GameTrace] tagged pointer 0x{:016x} in {} (script {}, game mode {}, battle state {}/{}, "
@@ -122,4 +138,13 @@ extern "C" void GameTrace_TaggedValue(const char* where, intptr_t value, const v
             sTaggedValuesSeen
         );
     }
+}
+
+extern "C" void GameTrace_GetStats(GameTraceStats* out) {
+    out->gameFrames = sStatGameFrames.load(std::memory_order_relaxed);
+    out->gameMode = sStatGameMode.load(std::memory_order_relaxed);
+    out->battleState = sStatBattleState.load(std::memory_order_relaxed);
+    out->battleSubState = sStatBattleSubState.load(std::memory_order_relaxed);
+    out->blockedReports = sStatBlockedReports.load(std::memory_order_relaxed);
+    out->taggedValues = sStatTaggedValues.load(std::memory_order_relaxed);
 }
