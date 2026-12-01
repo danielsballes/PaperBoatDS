@@ -60,11 +60,11 @@ endif()
 
 if(ANDROID)
     add_compile_definitions(USE_OPENGLES=1)
-    # AArch64 Linux/Android makes plain `char` unsigned; every other target the
-    # game, libultraship and Torch are developed on (x86-64, Apple arm64, MSVC)
-    # makes it signed. Match them, before the subprojects below are added, so
-    # code that relies on it (decoders, audio) behaves the same on the device.
-    add_compile_options(-fsigned-char)
+    # The decompiled C type-puns pointers freely (it was written for IDO, which
+    # never relied on strict aliasing). Clang at -O3 does, and miscompiles it
+    # into garbage textures on the device. The NDK's Release flags are only
+    # `-O3 -DNDEBUG`, so ask for it explicitly, before the subprojects below.
+    add_compile_options(-fno-strict-aliasing)
 endif()
 
 set(NATO_PHONETIC_ALPHABET
