@@ -34,12 +34,12 @@ void GameTrace_TaggedValue(const char* where, intptr_t value, const void* script
 // Snapshot for the debug overlay. Written on the game thread, read on the render
 // thread: every field is copied from atomics.
 typedef struct GameTraceStats {
-    uint64_t gameFrames;      // step_game_loop calls since start
+    uint64_t gameFrames; // step_game_loop calls since start
     int32_t gameMode;
     int32_t battleState;
     int32_t battleSubState;
-    uint32_t blockedReports;  // "script blocked" warnings logged
-    uint32_t taggedValues;    // tagged pointers seen by the script engine
+    uint32_t flowStalls;   // "battle stalled" reports logged
+    uint32_t taggedValues; // tagged pointers seen by the script engine
 } GameTraceStats;
 
 void GameTrace_GetStats(GameTraceStats* out);
@@ -50,7 +50,6 @@ void GameTrace_GetStats(GameTraceStats* out);
 
 // True for an Android heap pointer tag in the top byte. 0x00 and 0xFF are plain
 // positive and negative values (script variables are large negative numbers).
-#define GAMETRACE_IS_TAGGED(value) \
-    ((((uintptr_t) (value)) >> 56) != 0 && (((uintptr_t) (value)) >> 56) != 0xFF)
+#define GAMETRACE_IS_TAGGED(value) ((((uintptr_t) (value)) >> 56) != 0 && (((uintptr_t) (value)) >> 56) != 0xFF)
 
 #endif // PORT_GAME_TRACE_H

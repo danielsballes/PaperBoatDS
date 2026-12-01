@@ -24,26 +24,37 @@ namespace {
 // All of this runs on the game thread (step_game_loop and the script engine),
 // so no locking.
 
-constexpr int32_t kApiStatusBlock = 0;       // ApiStatus_BLOCK in include/evt.h
-constexpr uint32_t kFirstBlockReport = 300;  // ~10 s at the game's 30 Hz logic rate
-constexpr uint32_t kRepeatBlockReport = 900; // then every ~30 s while it stays blocked
+constexpr int32_t kApiStatusBlock = 0; // ApiStatus_BLOCK in include/evt.h
+constexpr int32_t kGameModeBattle = 8; // GAME_MODE_BATTLE in include/game_modes.h
+constexpr uint32_t kGameRate = 30;     // the game's logic runs at 30 Hz
+// Many script calls block on purpose for as long as their owner exists (enemy AI,
+// texture scrolling, dialogue), so a blocked call alone means nothing. A battle
+// whose state hasn't changed for this long is stuck: the longest healthy one seen
+// is the prologue Bowser intro, ~24 s.
+constexpr uint32_t kBattleStallFrames = 60 * kGameRate;
+constexpr uint32_t kBattleStallRepeatFrames = 120 * kGameRate;
+constexpr uint32_t kBlockedCallReportFrames = 10 * kGameRate; // listed in a stall report from here
+constexpr size_t kMaxCallsPerReport = 16;
 constexpr uint32_t kTaggedReportsInFull = 20;
 constexpr uint32_t kTaggedReportEvery = 1000;
 
 struct BlockedCall {
     const void* func = nullptr;
-    uint32_t frames = 0;
+    uint32_t frames = 0;    // consecutive calls returning BLOCK
+    uint64_t lastFrame = 0; // game frame of the last call, to skip scripts that ended
 };
 
 std::unordered_map<const void*, BlockedCall> sBlockedCalls;
 uint32_t sTaggedValuesSeen = 0;
+uint64_t sGameFrame = 0;
+uint64_t sFramesSinceFlowChange = 0;
 
 // Mirrors for GameTrace_GetStats, read from the render thread.
 std::atomic<uint64_t> sStatGameFrames { 0 };
 std::atomic<int32_t> sStatGameMode { 0 };
 std::atomic<int32_t> sStatBattleState { 0 };
 std::atomic<int32_t> sStatBattleSubState { 0 };
-std::atomic<uint32_t> sStatBlockedReports { 0 };
+std::atomic<uint32_t> sStatFlowStalls { 0 };
 std::atomic<uint32_t> sStatTaggedValues { 0 };
 
 bool sHaveFrameState = false;
@@ -81,12 +92,54 @@ std::string DescribeAddress(const void* addr) {
     return buf;
 }
 
+// One warning for a battle that stopped advancing, listing the script calls that
+// have been blocked for a while and were still being called last frame.
+void ReportBattleStall() {
+    sStatFlowStalls.fetch_add(1, std::memory_order_relaxed);
+    SPDLOG_WARN(
+        "[GameTrace] battle stalled: state {}/{} unchanged for {} s", gBattleState, gBattleSubState,
+        sFramesSinceFlowChange / kGameRate
+    );
+    size_t listed = 0;
+    size_t skipped = 0;
+    for (auto it = sBlockedCalls.begin(); it != sBlockedCalls.end();) {
+        const BlockedCall& call = it->second;
+        if (sGameFrame - call.lastFrame > 1) {
+            // The script ended while blocked; forget it.
+            it = sBlockedCalls.erase(it);
+            continue;
+        }
+        if (call.frames >= kBlockedCallReportFrames) {
+            if (listed < kMaxCallsPerReport) {
+                SPDLOG_WARN(
+                    "[GameTrace]   script {} blocked in {} for {} s", it->first, DescribeAddress(call.func),
+                    call.frames / kGameRate
+                );
+                listed++;
+            } else {
+                skipped++;
+            }
+        }
+        ++it;
+    }
+    if (listed == 0) {
+        SPDLOG_WARN(
+            "[GameTrace]   no script call has been blocked for {} s or more", kBlockedCallReportFrames / kGameRate
+        );
+    } else if (skipped > 0) {
+        SPDLOG_WARN("[GameTrace]   ... and {} more", skipped);
+    }
+}
+
 } // namespace
 
 extern "C" void GameTrace_Frame(void) {
+    sGameFrame++;
+    sFramesSinceFlowChange++;
     if (!sHaveFrameState || CurGameModeID != sGameMode) {
         SPDLOG_INFO("[GameTrace] game mode {} -> {}", sHaveFrameState ? sGameMode : -1, CurGameModeID);
         sGameMode = CurGameModeID;
+        sFramesSinceFlowChange = 0;
     }
     if (!sHaveFrameState || gBattleState != sBattleState || gBattleSubState != sBattleSubState) {
         SPDLOG_INFO(
@@ -94,8 +147,17 @@ extern "C" void GameTrace_Frame(void) {
         );
         sBattleState = gBattleState;
         sBattleSubState = gBattleSubState;
+        sFramesSinceFlowChange = 0;
     }
     sHaveFrameState = true;
+
+    if (CurGameModeID == kGameModeBattle
+        && (sFramesSinceFlowChange == kBattleStallFrames
+            || (sFramesSinceFlowChange > kBattleStallFrames
+                && (sFramesSinceFlowChange - kBattleStallFrames) % kBattleStallRepeatFrames == 0)))
+    {
+        ReportBattleStall();
+    }
 
     sStatGameFrames.fetch_add(1, std::memory_order_relaxed);
     sStatGameMode.store(CurGameModeID, std::memory_order_relaxed);
@@ -115,16 +177,9 @@ extern "C" void GameTrace_EvtCall(const void* script, const void* func, int32_t 
         call.frames = 0;
     }
     call.frames++;
-
-    if (call.frames == kFirstBlockReport
-        || (call.frames > kFirstBlockReport && (call.frames - kFirstBlockReport) % kRepeatBlockReport == 0))
-    {
-        sStatBlockedReports.fetch_add(1, std::memory_order_relaxed);
-        SPDLOG_WARN(
-            "[GameTrace] script {} blocked in {} for {} frames (game mode {}, battle state {}/{})", script,
-            DescribeAddress(func), call.frames, CurGameModeID, gBattleState, gBattleSubState
-        );
-    }
+    call.lastFrame = sGameFrame;
+    // Reported only when a battle stalls (ReportBattleStall); on its own a blocked
+    // call is usually an AI or animation loop doing its job.
 }
 
 extern "C" void GameTrace_TaggedValue(const char* where, intptr_t value, const void* script) {
@@ -145,6 +200,6 @@ extern "C" void GameTrace_GetStats(GameTraceStats* out) {
     out->gameMode = sStatGameMode.load(std::memory_order_relaxed);
     out->battleState = sStatBattleState.load(std::memory_order_relaxed);
     out->battleSubState = sStatBattleSubState.load(std::memory_order_relaxed);
-    out->blockedReports = sStatBlockedReports.load(std::memory_order_relaxed);
+    out->flowStalls = sStatFlowStalls.load(std::memory_order_relaxed);
     out->taggedValues = sStatTaggedValues.load(std::memory_order_relaxed);
 }

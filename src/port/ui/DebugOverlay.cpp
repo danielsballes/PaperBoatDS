@@ -127,10 +127,10 @@ void DebugOverlay::Draw() {
     lines[3].color = kInfo;
 
     std::snprintf(
-        lines[4].text, sizeof(lines[4].text), "Blocked scripts %u   tagged ptrs %u   log %.0f KB", stats.blockedReports,
+        lines[4].text, sizeof(lines[4].text), "Battle stalls %u   tagged ptrs %u   log %.0f KB", stats.flowStalls,
         stats.taggedValues, sShown.logBytes / 1024.0
     );
-    lines[4].color = (stats.blockedReports == 0 && stats.taggedValues == 0) ? kInfo : kWarn;
+    lines[4].color = (stats.flowStalls == 0 && stats.taggedValues == 0) ? kInfo : kWarn;
 
     // Top centre: the touch overlay owns the corners.
     ImDrawList* drawList = ImGui::GetForegroundDrawList();
