@@ -62,6 +62,34 @@ Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before sta
 - **No AI attribution in commits**: no `Co-Authored-By` trailer or similar. A PR description
   may end with a "Generated with Claude Code" line; that is the only attribution allowed. PRs
   follow `.github/pull_request_template.md`.
+- **Debugging: look upstream before investigating.** Most bugs we hit, someone hit first. Before
+  forming hypotheses, search the issues and PRs (open *and* closed) of HarbourMasters/PaperBoat,
+  Kenix3/libultraship (and JeodC's `lus-converge` fork we pin) and the Android port
+  YlPorts/PaperBoat-android, by symptom and by platform. Then prefer cheap, decisive experiments
+  (compare data, reproduce on desktop, shader mods in `mods/`) over 15-minute CI round trips.
+  Don't trust comments over code: check that what they claim is actually set.
+- **Validate on the Thor before calling anything done.** CI can't run the device; a phase or a
+  release isn't finished until the APK has been installed with `adb` and the title screen, the
+  intro and the sound checked on the device.
+
+## Android pitfalls
+Things that work on desktop and break on the device, all hit on 2026-12-01:
+- **Tagged heap pointers.** Android 11+ (Scudo) puts a tag in the top byte of heap pointers
+  (`0xb4000070…`). Dereferencing works (Top Byte Ignore), but any numeric comparison or range
+  check on a pointer fails, silently. libultraship's interpreter does this; it is patched by
+  `android/patches/patch_libultraship_android_tbi.py` (PaperBoat#274/#275). Quick diagnosis:
+  `android:allowNativeHeapPointerTagging="false"` in the manifest disables tagging; if a bug
+  disappears with it, a pointer is being compared as a number.
+- **Audio backend.** SDL 2 tries OpenSL ES before AAudio; on the Thor OpenSL ES opens and never
+  plays, with no error. We ask for `aaudio,openslES`. `Paperboat.log` names the driver in use.
+- **GL errors are invisible.** Nothing calls `glGetError` and Adreno logs nothing, so "no GL
+  errors in logcat" proves nothing.
+- **`mediump` is real on Adreno**: fp16 in the fragment shader (desktop GL ignores precision).
+  Not the cause of the v0.1.0 glitches (tested), but suspect it for banding or wobbly UVs.
+- **`char` is unsigned on AArch64** (signed on x86-64, Apple arm64 and MSVC). Not the cause of
+  the v0.1.0 glitches either, but keep it in mind for byte-twiddling code.
+- **`Paperboat.log` misses the startup lines** (version, archives and mods loaded); the file
+  only starts logging around audio init. Use `adb logcat` for anything earlier.
 
 ## Installed environment
 - System packages: cmake 4.2, ninja, gcc 15, JDK 17, SDL2, GLEW, libpng, spdlog, fmt 10,
