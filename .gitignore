@@ -115,3 +115,7 @@ CMakeUserPresets.json
 *.z64
 *.v64
 *.n64
+
+# Repository tooling (commitlint, semantic-release)
+node_modules/
+/dist/

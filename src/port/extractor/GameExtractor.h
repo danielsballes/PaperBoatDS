@@ -25,7 +25,7 @@ public:
     void GetRoms(std::vector<std::string>& roms);
     // The name config.yml gives this ROM, or nullopt if it has no recipe.
     static std::optional<std::string> DetectVersion(const std::string& romPath, const std::string& configDir = "");
-    // Supported .z64 ROMs as (path, version) pairs, one entry per version.
+    // Supported ROMs (.z64, .v64 or .n64) as (path, version) pairs, one entry per version.
     static std::vector<std::pair<std::string, std::string>>
     FindSupportedRoms(const std::vector<std::string>& searchPaths);
     std::string GetRomPath();

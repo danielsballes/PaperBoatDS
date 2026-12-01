@@ -33,17 +33,14 @@ object SaveStore {
                 ?: file.name
     }
 
-    fun savesDir(context: Context): File =
-        File(GameAssets.gameDir(context), "saves").also { it.mkdirs() }
+    fun savesDir(context: Context): File = File(GameAssets.gameDir(context), "saves").also { it.mkdirs() }
 
-    fun list(context: Context): List<Save> =
-        (savesDir(context).listFiles() ?: emptyArray())
-            .filter { it.isFile && it.name.endsWith(".json", ignoreCase = true) }
-            .sortedBy { it.name }
-            .map { Save(it) }
+    fun list(context: Context): List<Save> = (savesDir(context).listFiles() ?: emptyArray())
+        .filter { it.isFile && it.name.endsWith(".json", ignoreCase = true) }
+        .sortedBy { it.name }
+        .map { Save(it) }
 
-    fun delete(save: Save): String? =
-        if (save.file.delete()) null else "Could not delete ${save.label}."
+    fun delete(save: Save): String? = if (save.file.delete()) null else "Could not delete ${save.label}."
 
     fun export(context: Context, save: Save, destination: Uri): String? = runOrReport("export") {
         context.contentResolver.openOutputStream(destination).use { output ->
@@ -77,6 +74,7 @@ object SaveStore {
 
         return when {
             displayName.endsWith(".zip", true) -> importBundle(context, uri)
+
             displayName.endsWith(".json", true) -> runOrReport("import") {
                 context.contentResolver.openInputStream(uri).use { input ->
                     requireNotNull(input) { "The document provider did not open $displayName." }
@@ -85,6 +83,7 @@ object SaveStore {
                     }
                 }
             }
+
             else -> "$displayName is not a save. Saves are .json files, or a .zip of them."
         }
     }

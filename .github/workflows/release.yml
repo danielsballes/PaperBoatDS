@@ -1,68 +1,100 @@
 name: Release
 
+# Every push to main asks semantic-release whether the commits since the last
+# v* tag warrant a release (fix -> patch, feat -> minor, breaking -> major).
+# If so: build the APK stamped with that version, then let semantic-release
+# commit CMakeLists.txt + CHANGELOG.md, tag vX.Y.Z and publish the GitHub
+# release with the APK attached. Configuration lives in .releaserc.json.
 on:
   push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
-      - "[0-9]+.[0-9]+.[0-9]+-*"
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two releases at once, and never cancel one half-way.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
+  plan:
+    name: Next version
+    runs-on: ubuntu-latest
+    permissions:
+      # semantic-release checks it could push, even on a dry run.
+      contents: write
+    outputs:
+      version: ${{ steps.dry-run.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # semantic-release 26 needs Node >= 26.13; .nvmrc stays on the local LTS
+      # that the commit hooks use.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      # tools/release/verify-version.sh writes `version` to this step's output.
+      # It stays empty when there is nothing to release.
+      - id: dry-run
+        run: npx semantic-release --dry-run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    name: Build
+    needs: plan
+    if: needs.plan.outputs.version != ''
     uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit
 
   release:
-    name: Draft release
-    needs: build
+    name: Publish v${{ needs.plan.outputs.version }}
+    needs: [plan, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      TAG: ${{ github.ref_name }}
-      BUILD_NAME: ${{ needs.build.outputs.build-name }}
+      issues: write
+      pull-requests: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # semantic-release 26 needs Node >= 26.13; .nvmrc stays on the local LTS
+      # that the commit hooks use.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
       - uses: actions/download-artifact@v8
         with:
+          name: Paperboat-android
           path: artifacts
 
-      - name: Package and write notes
+      - name: Stage the APK
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          test -n "$BUILD_NAME"
-          prefix="Paperboat-${BUILD_NAME// /-}"
-          (cd artifacts/Paperboat-windows && zip -qr "../../$prefix-Win64.zip" .)
-          (cd artifacts/Paperboat-linux && zip -qr "../../$prefix-Linux.zip" .)
-          (cd artifacts/Paperboat-mac && zip -qr "../../$prefix-Mac.zip" .)
-          url="https://github.com/${{ github.repository }}/releases/download/$TAG/$prefix"
-          cat > notes.md <<EOF
-          # Download
-          <a href="$url-Win64.zip">
-            <picture>
-              <source media="(prefers-color-scheme: dark)" srcset="https://github.com/HarbourMasters/Shipwright/assets/70942617/8e99955a-03a6-4663-97f2-39704f50a57f">
-              <img alt="Windows" src="https://github.com/HarbourMasters/Shipwright/assets/70942617/57cdd3c0-ac25-4909-ac40-edaa68c2c698">
-            </picture>
-          </a>
-          <a href="$url-Linux.zip">
-            <picture>
-              <source media="(prefers-color-scheme: dark)" srcset="https://github.com/HarbourMasters/Shipwright/assets/70942617/32dad2f8-2669-406f-afb4-7264d7257f79">
-              <img alt="Linux / Steam Deck" src="https://github.com/HarbourMasters/Shipwright/assets/70942617/74c2ec80-f769-4f54-a1b8-c9bc27e2473a">
-            </picture>
-          </a>
-          <a href="$url-Mac.zip">
-            <picture>
-              <source media="(prefers-color-scheme: dark)" srcset="https://github.com/HarbourMasters/Shipwright/assets/70942617/adacf7bf-19fd-4bdc-b7eb-59a69c52d8b5">
-              <img alt="macOS" src="https://github.com/HarbourMasters/Shipwright/assets/70942617/73759976-597b-46c8-8d71-9dc9a2b0e1e3">
-            </picture>
-          </a>
+          mkdir -p dist
+          cp artifacts/Paperboat.apk "dist/PaperBoatDS-v${VERSION}-arm64.apk"
 
-          ## Biggest Changes:
-          <!-- Write these before publishing -->
-
-          EOF
-
-      - uses: softprops/action-gh-release@v3
-        with:
-          name: ${{ env.BUILD_NAME }} ${{ env.TAG }}
-          body_path: notes.md
-          files: Paperboat-*.zip
-          draft: true
-          generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+      # EXPECTED_VERSION makes verify-version.sh refuse to publish if main moved
+      # since the plan and the APK would carry the wrong version.
+      - run: npx semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_VERSION: ${{ needs.plan.outputs.version }}

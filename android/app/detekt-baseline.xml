@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GameAssets.kt$GameAssets$fun stageBundledAssets(context: Context): String?</ID>
+    <ID>LoopWithTooManyJumpStatements:GameAssets.kt$GameAssets$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SaveStore.kt$SaveStore$while</ID>
+    <ID>NestedBlockDepth:GameAssets.kt$GameAssets$fun stageBundledAssets(context: Context): String?</ID>
+    <ID>NestedBlockDepth:ModStore.kt$ModStore$fun export(context: Context, mod: Mod, destination: Uri): String?</ID>
+    <ID>NestedBlockDepth:ModStore.kt$ModStore$private fun copyTree(context: Context, documentUri: Uri, treeUri: Uri, target: File)</ID>
+  </CurrentIssues>
+</SmellBaseline>

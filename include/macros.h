@@ -3,6 +3,14 @@
 
 #include "types.h"
 
+// fmt >= 10 (through spdlog) names template parameters PACKED, which the PACKED
+// macro below would break. Parse fmt first in C++ files so the macro can't reach it.
+#if defined(__cplusplus) && defined(__has_include)
+#if __has_include(<spdlog/fmt/fmt.h>)
+#include <spdlog/fmt/fmt.h>
+#endif
+#endif
+
 #define SHIFT_BSS
 #define BSS
 

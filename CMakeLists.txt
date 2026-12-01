@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(Paperboat
-    VERSION 1.0.3
+    VERSION 0.0.0
     LANGUAGES C CXX
     DESCRIPTION "PM64"
 )
@@ -69,8 +69,9 @@ set(NATO_PHONETIC_ALPHABET
   "Xray" "Yankee" "Zulu"
 )
 
-# Get the patch version number from the project version
-math(EXPR PATCH_INDEX "${PROJECT_VERSION_PATCH}")
+# Get the patch version number from the project version. Wrap around: releases
+# are cut automatically, so the patch number can outgrow the 26 words.
+math(EXPR PATCH_INDEX "${PROJECT_VERSION_PATCH} % 26")
 
 # Use the patch number to select the correct word
 list(GET NATO_PHONETIC_ALPHABET ${PATCH_INDEX} PROJECT_PATCH_WORD)

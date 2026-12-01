@@ -14,3 +14,8 @@ indent_style = tab
 
 [*.msg]
 indent_style = tab
+
+[*.{kt,kts}]
+max_line_length = 120
+# The closest ktlint style to kotlin.code.style=official (gradle.properties).
+ktlint_code_style = intellij_idea

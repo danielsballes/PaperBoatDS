@@ -7,6 +7,8 @@ import java.util.zip.ZipOutputStream
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jlleitschuh.gradle.ktlint")
+    id("io.gitlab.arturbosch.detekt")
 }
 
 val repositoryRoot: File = rootProject.projectDir.parentFile
@@ -17,6 +19,13 @@ val projectVersion: String =
         .find(File(repositoryRoot, "CMakeLists.txt").readText())
         ?.groupValues?.get(1)
         ?: "0.0.0"
+
+// Grows with every release so an update installs over the previous build:
+// MAJOR * 1_000_000 + MINOR * 1_000 + PATCH. Never 0, which Android rejects.
+val projectVersionCode: Int =
+    projectVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+        maxOf(1, major * 1_000_000 + minor * 1_000 + patch)
+    }
 
 // Release signing: android/key.properties locally, the environment on CI. The
 // file holds passwords, so it is gitignored.
@@ -140,16 +149,23 @@ androidComponents {
     }
 }
 
+// -Ppaperboat.jvmOnly leaves the native build out of the configuration, so
+// ktlint, detekt and the JVM unit tests run without the NDK (CI's quality job).
+// Never pass it to build an APK: it would ship without libmain.so.
+val jvmOnly = providers.gradleProperty("paperboat.jvmOnly").isPresent
+
 android {
     namespace = "dev.net64.paperboat"
     compileSdk = 36
-    ndkVersion = "30.0.15729638"
+    if (!jvmOnly) {
+        ndkVersion = "30.0.15729638"
+    }
 
     defaultConfig {
         applicationId = "dev.net64.paperboat"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        versionCode = projectVersionCode
         versionName = projectVersion
 
         ndk {
@@ -170,7 +186,7 @@ android {
                     // carry -fno-strict-aliasing, and the game's C needs it:
                     // at -O2 aliasing miscompiles it into graphical glitches.
                     // The plugin otherwise builds release as RelWithDebInfo.
-                    "-DCMAKE_BUILD_TYPE=Release"
+                    "-DCMAKE_BUILD_TYPE=Release",
                 )
                 targets += "Paperboat"
             }
@@ -213,11 +229,13 @@ android {
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = File(repositoryRoot, "CMakeLists.txt")
-            // libultraship needs CMake >= 3.24; the NDK-bundled 3.22.1 is too old.
-            version = "3.30.3+"
+    if (!jvmOnly) {
+        externalNativeBuild {
+            cmake {
+                path = File(repositoryRoot, "CMakeLists.txt")
+                // libultraship needs CMake >= 3.24; the NDK-bundled 3.22.1 is too old.
+                version = "3.30.3+"
+            }
         }
     }
 
@@ -228,6 +246,12 @@ android {
 
     lint {
         abortOnError = false
+    }
+
+    testOptions {
+        // Local unit tests run on the JVM against a stub android.jar. Calls such
+        // as Log.e return defaults instead of throwing "Method ... not mocked".
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -240,4 +264,33 @@ kotlin {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-ktx:1.9.3")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
+// Style comes from .editorconfig (ktlint_code_style). Only our Kotlin: the
+// vendored SDL Java sources are not ktlint's business.
+ktlint {
+    version.set("1.8.0")
+    android.set(true)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    source.setFrom("src/main/java/dev", "src/test/java")
+    // Findings in the launcher inherited from upstream, which Phase 5 replaces.
+    // New code gets no such pass: never regenerate this to silence fresh issues.
+    baseline = file("detekt-baseline.xml")
+    parallel = true
+}
+
+// detekt 1.23.8 embeds the Kotlin 2.0.21 compiler and refuses to run against
+// the 2.2.x one the Android build puts on the classpath; pin its own.
+configurations.matching { it.name == "detekt" }.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") {
+            useVersion("2.0.21")
+        }
+    }
 }

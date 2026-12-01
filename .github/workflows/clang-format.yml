@@ -20,7 +20,7 @@ jobs:
         run: |
           pipx install clang-format==21.1.8
           clang-format --version
-      # run-clang-format.sh only touches src/port, so decomp sources are left alone.
+      # run-clang-format.sh only touches src/port and tests/, so decomp sources are left alone.
       - name: Run clang-format
         env:
           CLANG_FORMAT: clang-format

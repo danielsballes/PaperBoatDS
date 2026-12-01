@@ -39,8 +39,7 @@ object GameAssets {
     private const val GAMEDATA_VERSION = "gamedata.version"
     private const val STAMP = ".gamedata.version"
 
-    fun gameDir(context: Context): File =
-        (context.getExternalFilesDir(null) ?: context.filesDir).also { it.mkdirs() }
+    fun gameDir(context: Context): File = (context.getExternalFilesDir(null) ?: context.filesDir).also { it.mkdirs() }
 
     fun romFile(context: Context) = File(gameDir(context), ROM_NAME)
 

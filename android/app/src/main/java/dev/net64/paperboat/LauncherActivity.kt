@@ -59,8 +59,11 @@ class LauncherActivity : ComponentActivity() {
                         setBusy(false, stagingError)
                         chooseButton.isEnabled = false
                     }
+
                     GameAssets.isExtracted(this) -> startGame()
+
                     GameAssets.romFile(this).isFile -> extractRom()
+
                     else -> setBusy(false, romInstructions)
                 }
             }
@@ -92,7 +95,7 @@ class LauncherActivity : ComponentActivity() {
         val scroller = ScrollView(this).apply {
             addView(
                 status,
-                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
             )
         }
 
@@ -143,7 +146,7 @@ class LauncherActivity : ComponentActivity() {
                     onSuccess = { extractRom() },
                     onFailure = {
                         setBusy(false, "${it.message ?: it}\n\n$romInstructions")
-                    }
+                    },
                 )
             }
         }
@@ -194,7 +197,7 @@ class LauncherActivity : ComponentActivity() {
 
     /** Spelled out from the real path so debug builds don't point at the release one. */
     private val romInstructions: String
-        get() = "Select your own Paper Mario (N64) .z64 ROM. It is verified, kept in this app's " +
+        get() = "Select your own Paper Mario (N64) ROM (.z64, .v64 or .n64). It is verified, kept in this app's " +
             "private storage and converted into the game's asset archive on this device — no " +
             "game data ships with the app.\n\n" +
             "Mods go in ${GameAssets.modsDir(this)}."
