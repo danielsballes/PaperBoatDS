@@ -1,4 +1,5 @@
 #include "common.h"
+#include "port/DevTools/GameTrace.h"
 #include "nu/nusys.h"
 #include "ld_addrs.h"
 #include "hud_element.h"
@@ -55,6 +56,7 @@ void gfx_draw_background(void);
 
 void step_game_loop(void) {
     profiler_frame_setup();
+    GameTrace_Frame();
 
     PlayerData* playerData = &gPlayerData;
     const int MAX_GAME_TIME = (1000*60*60*60) - 1; // 1000 hours minus one frame at 60 fps

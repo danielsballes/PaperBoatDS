@@ -86,7 +86,12 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   check on a pointer fails, silently. libultraship's interpreter does this; it is patched by
   `android/patches/patch_libultraship_android_tbi.py` (PaperBoat#274/#275). Quick diagnosis:
   `android:allowNativeHeapPointerTagging="false"` in the manifest disables tagging; if a bug
-  disappears with it, a pointer is being compared as a number.
+  disappears with it, a pointer is being compared as a number, provided the bug reproduces
+  reliably with tagging on (see the next point).
+- **One run each way proves nothing for an intermittent bug.** The prologue Bowser battle went
+  black once with tagging on and started once with it off, which looked conclusive; then it
+  started fine twice with tagging on (#15). Before blaming a cause, reproduce the failure
+  several times, and record only what was observed: times, APK, how the scene was reached.
 - **Audio backend.** SDL 2 tries OpenSL ES before AAudio; on the Thor OpenSL ES opens and never
   plays, with no error. We ask for `aaudio,openslES`. `Paperboat.log` names the driver in use.
 - **GL errors are invisible.** Nothing calls `glGetError` and Adreno logs nothing, so "no GL
@@ -95,8 +100,8 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   Not the cause of the v0.1.0 glitches (tested), but suspect it for banding or wobbly UVs.
 - **`char` is unsigned on AArch64** (signed on x86-64, Apple arm64 and MSVC). Not the cause of
   the v0.1.0 glitches either, but keep it in mind for byte-twiddling code.
-- **`Paperboat.log` misses the startup lines** (version, archives and mods loaded); the file
-  only starts logging around audio init. Use `adb logcat` for anything earlier.
+- **`Paperboat.log` used to miss the startup lines and lag behind**: libultraship started it at
+  `warn` and it only flushed on warnings. Fixed in #10 (starts at `info`, flushes on `info`).
 
 ## Installed environment
 - System packages: cmake 4.2, ninja, gcc 15, JDK 17, SDL2, GLEW, libpng, spdlog, fmt 10,
@@ -106,19 +111,26 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   `platforms;android-36`, `build-tools;36.1.0`, `ndk;30.0.15729638` and `cmake;3.31.6`. For
   Gradle, create `android/local.properties` with `sdk.dir=/home/daniel/Android`, or export
   `ANDROID_HOME`.
+- Daniel also works from a **Windows PC**. There the repo is cloned without submodules at
+  `C:\Users\danie\proyectos\pm64-thor` (enough for CI, docs and Kotlin; the game can't be built
+  there). `adb` comes from winget (`Google.PlatformTools`), clang-format 21.1.8 from
+  `pip install --user clang-format==21.1.8`. In Git Bash, prefix `adb shell` paths with
+  `MSYS_NO_PATHCONV=1`, or `/sdcard/...` turns into a Windows path. The global git email there
+  is a work one: the repo-local `user.email` is the GitHub noreply address.
 
-## Status (2026-11-30)
-- Phase 0 almost done:
-  - Done: clone, remotes, private repo with push, Delta, ROMs verified, SDK installed.
-  - `cmake --preset ninja-release` configures. The build goes to `build/ninja-release/`.
-  - The Linux build finishes cleanly with the fmt ≥ 10 fix in `include/macros.h` (fmt names
-    template parameters `PACKED`, so it is included before the macro is defined). It produces
-    `build/ninja-release/Paperboat` (44 MB) and `paperboat.o2r`.
-  - Tooling (PR #1): Conventional Commits, semantic-release, C++/Kotlin quality checks and CI.
-  - Phase 1 started: `.v64`/`.n64` dumps are accepted (PR #1); the ROM folder scan no longer
-    throws (PR #2).
-- Next: start PaperBoat on Linux with `roms/baserom.us.z64`, build the APK
-  (`cd android && ./gradlew assembleDebug`) and test it on the Thor (`adb install`).
+## Status (2026-12-01)
+- **Phase 0 done.** v0.1.1 plays on the Thor: graphics (tagged-pointer patch, #8), audio
+  (AAudio), menus and battles. Linux builds and plays. Signed release APKs come from CI;
+  Android CI builds take ~3 min with a warm ccache (#14).
+- Tooling: Conventional Commits, semantic-release with a full changelog, C++/Kotlin quality
+  checks, `tools/thor-smoke.sh` and a weekly upstream watch.
+- Diagnostics: GameTrace and the debug overlay (#12) are on in every build, with heap pointer
+  tagging on, to catch #15 (the intermittent black screen entering the prologue Bowser battle).
+- Phase 1 started: `.v64`/`.n64` dumps are accepted; the ROM folder scan no longer throws.
+- Open, for later phases: the Thor controller missing from `gamecontrollerdb.txt` and an
+  in-game menu shortcut (Phase 5); `dramLoc` truncated to 32 bits in
+  `src/audio/core/pull_voice.c` (YlPorts fixed it in their port); moving the libultraship
+  patch into a fork (Phase 3).
 
 ## Technical findings
 - ~~The ROM hash isn't normalised.~~ **Solved** by `src/port/rom/RomFormat`, which detects the
