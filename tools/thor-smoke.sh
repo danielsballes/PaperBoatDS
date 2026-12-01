@@ -22,6 +22,15 @@ if ! command -v "$ADB" > /dev/null 2>&1 && [ -x "$HOME/Android/platform-tools/ad
     ADB="$HOME/Android/platform-tools/adb"
 fi
 
+# Git Bash on Windows rewrites arguments that look like POSIX paths, turning
+# /sdcard/... into C:/Program Files/Git/sdcard/... before adb.exe sees it. Turn
+# that off, and hand adb.exe Windows paths for local files instead.
+host_path() { printf '%s' "$1"; }
+if command -v cygpath > /dev/null 2>&1; then
+    export MSYS_NO_PATHCONV=1
+    host_path() { cygpath -w "$1"; }
+fi
+
 APK="${1:-}"
 SECONDS_TO_RUN="${2:-45}"
 
@@ -37,7 +46,24 @@ echo "Device: $("$ADB" shell getprop ro.product.model | tr -d '\r'), Android $("
 
 if [ -n "$APK" ]; then
     echo "Installing $APK"
-    "$ADB" install -r "$APK" | tail -n 1
+    "$ADB" install -r "$(host_path "$APK")" | tail -n 1
+fi
+
+# With the screen off, Android pauses the app before the engine starts: the
+# screenshots come out black and the engine logs nothing. Wake the device, and
+# stop if it is still asleep or locked.
+if "$ADB" shell dumpsys power | grep -q "mWakefulness=Asleep"; then
+    echo "Waking the screen"
+    "$ADB" shell input keyevent KEYCODE_WAKEUP
+    sleep 2
+fi
+if ! "$ADB" shell dumpsys power | grep -q "mWakefulness=Awake"; then
+    echo "error: the screen is still off; turn it on and run again." >&2
+    exit 2
+fi
+if "$ADB" shell dumpsys window | grep -q "isKeyguardShowing=true"; then
+    echo "error: the device is locked; unlock it and run again." >&2
+    exit 2
 fi
 
 "$ADB" shell am force-stop "$PACKAGE"
@@ -57,7 +83,10 @@ for i in $(seq 1 "$shots"); do
 done
 
 pid="$("$ADB" shell pidof "$PACKAGE" 2> /dev/null | tr -d '\r' || true)"
-"$ADB" pull "$DATA_DIR/logs/Paperboat.log" "$out/Paperboat-full.log" > /dev/null 2>&1 || : > "$out/Paperboat-full.log"
+if ! "$ADB" pull "$DATA_DIR/logs/Paperboat.log" "$(host_path "$out/Paperboat-full.log")" > /dev/null 2>&1; then
+    echo "warning: could not pull Paperboat.log; the engine checks below have nothing to read" >&2
+    : > "$out/Paperboat-full.log"
+fi
 kill "$logcat_pid" 2> /dev/null || true
 
 engine_log="$out/Paperboat.log"
@@ -70,6 +99,11 @@ if [ -n "$pid" ]; then
     echo "OK    app still running (pid $pid)"
 else
     echo "FAIL  app is not running: it crashed or exited"
+    status=1
+fi
+
+if [ ! -s "$engine_log" ]; then
+    echo "FAIL  the engine wrote nothing to Paperboat.log in this run: the game didn't start"
     status=1
 fi
 
@@ -89,9 +123,14 @@ if grep -q "STALL DETECTED" "$engine_log"; then
     status=1
 fi
 
-if grep -qE "FATAL|Fatal signal|SIGSEGV|SIGABRT" "$out/logcat.txt"; then
-    echo "FAIL  native crash in logcat"
-    grep -E "Fatal signal|SIGSEGV|SIGABRT" "$out/logcat.txt" | head -n 3
+# Only our process counts: Android's own services crash now and then too
+# (dex2oat aborted while optimising another app during a run on 2026-12-01).
+# Native crashes name the process in "Fatal signal ... pid N (name)" and in
+# debuggerd's ">>> name <<<"; Java ones in "Process: name"; hangs in "ANR in name".
+crash_pattern="Fatal signal .*\($PACKAGE\)|>>> $PACKAGE <<<|Process: $PACKAGE|ANR in $PACKAGE"
+if grep -qE "$crash_pattern" "$out/logcat.txt"; then
+    echo "FAIL  the app crashed or hung (logcat)"
+    grep -E "$crash_pattern" "$out/logcat.txt" | head -n 3
     status=1
 fi
 
