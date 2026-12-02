@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+### Features
+
+* **devtools:** jump to any map entrance or battle from Dev Tools ([#26](https://github.com/danielsballes/PaperBoatDS/issues/26)) ([552202f](https://github.com/danielsballes/PaperBoatDS/commit/552202fe8a575ddea3f6cdf19bb50cbb3c7ffd4f)), references [#15](https://github.com/danielsballes/PaperBoatDS/issues/15) [#1](https://github.com/danielsballes/PaperBoatDS/issues/1)
+
+### Tests
+
+* make the Thor smoke test work from Windows and only flag our own crashes ([#25](https://github.com/danielsballes/PaperBoatDS/issues/25)) ([b2162c1](https://github.com/danielsballes/PaperBoatDS/commit/b2162c16c6c63246116ab07cf55bc61fee69c086))
+
+### Build System
+
+* **android:** update the NDK to 30.0.16248370 ([#19](https://github.com/danielsballes/PaperBoatDS/issues/19)) ([7de2df7](https://github.com/danielsballes/PaperBoatDS/commit/7de2df7dbbbb5bfab6ca5660abba7b4ba0bf8edf))
+* retry the AppImage downloads ([#23](https://github.com/danielsballes/PaperBoatDS/issues/23)) ([2229dcb](https://github.com/danielsballes/PaperBoatDS/commit/2229dcb4364f76f6e9c5eb2d50926d229f8151b9))
+
 ## [0.2.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.1.1...v0.2.0) (2026-12-01)
 
 ### Features
