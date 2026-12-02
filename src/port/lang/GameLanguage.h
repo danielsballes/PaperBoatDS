@@ -1,0 +1,31 @@
+#pragma once
+
+#ifdef __cplusplus
+#include <cstdint>
+extern "C" {
+#else
+#include <stdint.h>
+#endif
+
+// The game text's language (Settings > General > Language), applied at the
+// start of each game frame. See port/lang/Language.h.
+
+// Message `msgID` (section << 16 | index, US numbering) in the current
+// language, or NULL for English, a ROM without the language, or a message the
+// language lacks: the caller then loads the English asset.
+uint8_t* GameLanguage_LoadMessage(uint32_t msgID);
+
+#ifdef __cplusplus
+}
+
+#include "port/lang/Language.h"
+#include <optional>
+
+namespace Paperboat::GameLanguage {
+
+// The ROM the game archive was extracted from; nullopt until the game has
+// started (the archive is checked on the first game frame).
+std::optional<Language::Region> GetRegion();
+
+} // namespace Paperboat::GameLanguage
+#endif

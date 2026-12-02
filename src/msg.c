@@ -6,6 +6,7 @@
 
 #include "port/Engine.h"
 #include "port/patches/Patches.h"
+#include "port/lang/GameLanguage.h"
 #include "assets/charset.h"
 #include "assets/messages.h"
 #include "assets/ui.h"
@@ -43,8 +44,9 @@ u8 MessagePlural_de[] = { MSG_CHAR_LOWER_N, MSG_CHAR_READ_END };
 u8 MessageSingular[] = { MSG_CHAR_READ_ENDL, MSG_CHAR_READ_END };
 #endif
 
-#if VERSION_PAL
 s32 gCurrentLanguage = 0;
+
+#if VERSION_PAL
 
 void* D_PAL_8014AE50[] = {
     [LANGUAGE_EN] = msg_pal_en_ROM_START,
@@ -1376,7 +1378,10 @@ void initialize_printer(MessagePrintState* printer, s32 arg1, s32 arg2) {
 static u8* load_msg_asset(u32 msgID) {
     u32 section = msgID >> 16;
     u32 index = msgID & 0xFFFF;
-    return (u8*)LOAD_ASSET(gMsgSectionPaths[section][index]);
+    // The message in the chosen language (Settings > General > Language), or
+    // the English one.
+    u8* message = GameLanguage_LoadMessage(msgID);
+    return message != NULL ? message : (u8*)LOAD_ASSET(gMsgSectionPaths[section][index]);
 }
 
 s8* load_message_to_buffer(s32 msgID) {

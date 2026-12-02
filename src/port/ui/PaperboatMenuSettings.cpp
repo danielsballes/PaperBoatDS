@@ -6,6 +6,7 @@
 #include "UIWidgets.hpp"
 #include "port/Engine.h"
 #include "port/TextureCache.h"
+#include "port/lang/GameLanguage.h"
 #include "port/save/SaveConverter.h"
 #include <spdlog/fmt/fmt.h>
 
@@ -61,6 +62,14 @@ static const std::unordered_map<int32_t, const char*> texture2DFilteringMap = {
     { 1, "Sharp" },
 };
 
+static const std::unordered_map<int32_t, const char*> languageOptions = [] {
+    std::unordered_map<int32_t, const char*> options;
+    for (int32_t language : Paperboat::Language::Available(Paperboat::Language::Region::Pal)) {
+        options[language] = Paperboat::Language::Name(language);
+    }
+    return options;
+}();
+
 static const std::unordered_map<int32_t, const char*> notificationPosition = {
     { 0, "Top Left" }, { 1, "Top Right" }, { 2, "Bottom Left" }, { 3, "Bottom Right" }, { 4, "Hidden" },
 };
@@ -105,6 +114,23 @@ void PaperboatMenu::AddMenuSettings() {
         );
 
     AddWidget(path, "General Settings", WIDGET_SEPARATOR_TEXT);
+    AddWidget(path, "Language", WIDGET_CVAR_COMBOBOX)
+        .CVar(CVAR_SETTING("Language"))
+        .RaceDisable(false)
+        .PreFunc([](WidgetInfo& info) {
+            // Only the PAL ROM has text in other languages.
+            const auto region = Paperboat::GameLanguage::GetRegion();
+            info.options->disabled = region != Paperboat::Language::Region::Pal;
+            info.options->disabledTooltip = region.has_value()
+                ? "The US ROM's text is English only. German, French and Spanish need the PAL ROM."
+                : "Start the game first.";
+        })
+        .Options(
+            ComboboxOptions()
+                .Tooltip("The language of the game's text. Takes effect from the next message.")
+                .ComboMap(languageOptions)
+                .DefaultIndex(Paperboat::Language::kEnglish)
+        );
     AddWidget(path, "Cursor Always Visible", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_SETTING("CursorVisibility"))
         .RaceDisable(false)

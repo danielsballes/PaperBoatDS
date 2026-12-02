@@ -47,6 +47,9 @@ add_library(paperboat_testable STATIC
     ${PAPERBOAT_ROOT}/src/port/DevTools/JumpLogic.cpp
     ${PAPERBOAT_ROOT}/src/port/audio/AudioQueueMonitor.cpp
     ${PAPERBOAT_ROOT}/src/port/patches/MapTextureFormat.cpp
+    ${PAPERBOAT_ROOT}/src/port/lang/Language.cpp
+    ${PAPERBOAT_ROOT}/src/port/lang/MessageArchive.cpp
+    ${PAPERBOAT_ROOT}/src/port/lang/PalMessageIndex.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFiles.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFormat.cpp
 )
@@ -68,6 +71,8 @@ add_executable(paperboat_tests
     port/DevTools/JumpLogicTest.cpp
     port/audio/AudioQueueMonitorTest.cpp
     port/patches/MapTextureFormatTest.cpp
+    port/lang/LanguageTest.cpp
+    port/lang/MessageArchiveTest.cpp
     port/rom/RomFilesTest.cpp
     port/rom/RomFormatTest.cpp
 )

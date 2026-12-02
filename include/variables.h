@@ -115,11 +115,12 @@ extern PlayerStatus gPlayerStatus;
 extern PlayerSpinState gPlayerSpinState;
 extern PlayerData gPlayerData;
 
-#if VERSION_PAL
+// The port picks the text language at runtime, whatever the ROM (port/lang/GameLanguage.cpp).
 extern s32 gCurrentLanguage;
-#else
-#define gCurrentLanguage 0
-#endif
+// The row of a per-language table for the current language. A table built
+// only with the LANGUAGE_DEFAULT row (the US build's) falls back to it.
+#define LANGUAGE_ROW(table) \
+    ((u32) gCurrentLanguage < (u32) ARRAY_COUNT(table) ? gCurrentLanguage : LANGUAGE_DEFAULT)
 
 #ifdef _LANGUAGE_C_PLUS_PLUS
 } // extern "C"

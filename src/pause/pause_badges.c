@@ -924,7 +924,7 @@ void pause_badges_init(MenuPanel* panel) {
     }
 
     for (i = 0; i < ARRAY_COUNT(gPauseBadgesIconIDs); i++) {
-        gPauseBadgesIconIDs[i] = hud_element_create(gPauseBadgesElements[gCurrentLanguage][i]);
+        gPauseBadgesIconIDs[i] = hud_element_create(gPauseBadgesElements[LANGUAGE_ROW(gPauseBadgesElements)][i]);
         hud_element_set_flags(gPauseBadgesIconIDs[i], HUD_ELEMENT_FLAG_MANUAL_RENDER);
     }
 
