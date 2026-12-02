@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.5.0...v0.6.0) (2026-12-02)
+
+### Features
+
+* **lang:** choose the game text language with the PAL ROM ([#30](https://github.com/danielsballes/PaperBoatDS/issues/30)) ([3d37e3b](https://github.com/danielsballes/PaperBoatDS/commit/3d37e3b050b6c690f64c157c8116ad6643a30635))
+
 ## [0.5.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 ### Features
