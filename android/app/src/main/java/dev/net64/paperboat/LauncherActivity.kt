@@ -117,7 +117,7 @@ class LauncherActivity : ComponentActivity() {
         thread(name = "pm64-rom-import") {
             val result = runCatching {
                 val target = GameAssets.romFile(this)
-                val partial = File(target.parentFile, "${GameAssets.ROM_NAME}.part")
+                val partial = File(target.parentFile, "${RomFile.NAME}.part")
                 partial.delete()
 
                 contentResolver.openInputStream(uri).use { input ->

@@ -122,8 +122,13 @@ void GameExtractor::SelectGameFromUI(std::function<void(bool)> onComplete) {
     const std::string romPath = WebFilePicker_PickROM();
     finish(!romPath.empty() && LoadRomFromPath(romPath));
 #elif defined(__IOS__) || defined(__ANDROID__)
-    // Mobile has no file dialog: the ROM is put in place beforehand.
-    finish(LoadRomFromPath(Ship::Context::GetPathRelativeToAppDirectory("baserom.us.z64")));
+    // Mobile has no file dialog: the ROM is put in place beforehand (RomFile.kt
+    // on Android). Earlier builds named it baserom.us.z64.
+    std::string romPath = Ship::Context::GetPathRelativeToAppDirectory("baserom.z64");
+    if (!std::filesystem::exists(romPath)) {
+        romPath = Ship::Context::GetPathRelativeToAppDirectory("baserom.us.z64");
+    }
+    finish(LoadRomFromPath(romPath));
 #else
     Ship::FileBrowserRequest req;
     req.Title = "Select a Paper Mario ROM";
