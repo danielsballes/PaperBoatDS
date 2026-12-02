@@ -34,7 +34,13 @@ asset went, the script looks for it:
 
 Messages come from the PAL English archive, matched to US message ids section
 by section (`messages.py`): five sections gained messages in PAL and are
-aligned by content.
+aligned by content. English keeps one asset per message (`messages.yml`, as for
+the US ROM). German, French and Spanish are one asset each, the whole archive
+(`messages_de.yml`...): one asset per message would take the game archive past
+the 65,535 entries its zip format holds. The port reads a message out of an
+archive with its own tables (`src/port/lang/MessageArchive`), after mapping the
+US id to its PAL index with `src/port/lang/PalMessageIndex.inc`, which the
+script also writes (`--index-table`).
 
 The report lists every asset whose bytes changed, what `overrides.yml` set, and
 any display list pointer that lands on no asset (it should be empty). Changed

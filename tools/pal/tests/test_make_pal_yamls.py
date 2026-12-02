@@ -8,7 +8,15 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from make_pal_yamls import FileRelocation, dangling_pointers, read_rom, relocate_files  # noqa: E402
+from make_pal_yamls import (  # noqa: E402
+    FileRelocation,
+    dangling_pointers,
+    make_messages,
+    message_file_name,
+    read_rom,
+    relocate_files,
+)
+from test_messages import archive  # noqa: E402
 from relocate import Asset, Status  # noqa: E402
 from yamlfile import AssetFile, Config  # noqa: E402
 
@@ -137,6 +145,52 @@ class RelocateFilesTest(unittest.TestCase):
         file = AssetFile.load("t.yml", "a:\n  { type: BLOB, offset: 0x1000, size: 0x40 }\n")
         result = relocate_files([file], bytes(0x4000), bytes(0x4000), {"t.yml": {"a": None}}, by_name=False)
         self.assertNotIn("a:", result["files"]["t.yml"])
+
+
+class MessagesTest(unittest.TestCase):
+    """Message YAMLs and the index table, on synthetic archives."""
+
+    def setUp(self):
+        self.us = archive([[b"\x10\xfd", b"Hello\xfd", b"Bye\xfd"]], base=0x100)
+        # PAL English gained a message in the middle; German has the same layout.
+        en = archive([[b"\x10\xfd", b"Hello\xfd", b"New\xfd", b"Bye\xfd"]], base=0x1000, rom_size=0x2000)
+        de = archive([[b"\x10\xfd", b"Hallo\xfd", b"Neu\xfd", b"Tschuess\xfd"]], base=0x1000, rom_size=0x2000)
+        pal = bytearray(0x4000)
+        pal[0x1000:0x2000] = en[0x1000:0x2000]
+        pal[0x3000:0x4000] = de[0x1000:0x2000]
+        self.pal = bytes(pal)
+        self.us_file = AssetFile.load(
+            "messages.yml",
+            ":config:\n  segments:\n    - [1, 0x100]\n  no_compression: true\n\n"
+            "MSG_A:\n  { type: BLOB, offset: 0x8, size: 0x4 }\n"
+            "MSG_B:\n  { type: BLOB, offset: 0xC, size: 0x8 }\n"
+            "MSG_C:\n  { type: BLOB, offset: 0x14, size: 0x4 }\n",
+        )
+        self.messages = make_messages(self.us_file, self.us, self.pal, {"en": 0x1000, "de": 0x3000})
+
+    def test_english_keeps_one_asset_per_message(self):
+        english = self.messages.files["messages.yml"]
+        self.assertIn("- [1, 0x1000]", english)
+        # MSG_C is "Bye", the PAL archive's fourth message (offset 0x18).
+        self.assertIn("MSG_C:\n  { type: BLOB, offset: 0x18, size: 0x4 }", english)
+        self.assertEqual(self.messages.unmatched, [])
+
+    def test_other_languages_are_one_archive_asset(self):
+        german = self.messages.files["messages_de.yml"]
+        # Header (8 bytes: one section, end marker), 4 messages up to 0x24,
+        # then the section table: 4 offsets and its end marker.
+        self.assertIn("- [1, 0x3000]", german)
+        self.assertIn("{ type: BLOB, offset: 0x0, size: 0x38, symbol: gMessageArchive_de }", german)
+        self.assertEqual(sorted(self.messages.files), ["messages.yml", "messages_de.yml"])
+
+    def test_the_index_table_lists_sections_that_moved(self):
+        table = self.messages.index_table
+        self.assertIn("constexpr int16_t kSection00[] = {\n    0, 1, 3,\n};", table)
+        self.assertIn("{ 0x00, kSection00, std::size(kSection00) },", table)
+
+    def test_file_names(self):
+        self.assertEqual(message_file_name("en"), "messages.yml")
+        self.assertEqual(message_file_name("fr"), "messages_fr.yml")
 
 
 if __name__ == "__main__":

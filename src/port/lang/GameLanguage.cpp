@@ -1,0 +1,89 @@
+#include "port/lang/GameLanguage.h"
+
+#include "port/lang/MessageArchive.h"
+#include "port/lang/PalMessageIndex.h"
+
+#include "port/Engine.h"
+#include "port/ShipInit.hpp"
+#include "port/hooks/Events.h"
+#include "port/ui/cvar_prefixes.h"
+#include <libultraship/bridge/consolevariablebridge.h>
+#include <spdlog/spdlog.h>
+#include <atomic>
+#include "common.h"
+
+extern "C" s32 gCurrentLanguage;
+
+namespace Paperboat::GameLanguage {
+
+namespace Language = Paperboat::Language;
+
+static_assert(Language::kEnglish == LANGUAGE_EN && Language::kGerman == LANGUAGE_DE);
+static_assert(Language::kFrench == LANGUAGE_FR && Language::kSpanish == LANGUAGE_ES);
+
+namespace {
+
+    constexpr int kUnknown = -1;
+    // Language::Region as an int, or kUnknown before the first game frame.
+    std::atomic<int> sRegion { kUnknown };
+
+    Language::Region DetectRegion() {
+        const bool pal = GameEngine_GetDataExact(Language::kPalProbePath) != nullptr;
+        const Language::Region region = pal ? Language::Region::Pal : Language::Region::Us;
+        SPDLOG_INFO("[Language] Game archive from the {} ROM", pal ? "PAL" : "US");
+        return region;
+    }
+
+    // Game thread, at the start of each frame: a language changed in the menu
+    // takes effect from the next message the game loads.
+    void ApplyLanguage() {
+        if (sRegion.load() == kUnknown) {
+            sRegion.store(static_cast<int>(DetectRegion()));
+        }
+        const auto region = static_cast<Language::Region>(sRegion.load());
+        const int32_t requested = CVarGetInteger(CVAR_SETTING("Language"), Language::kEnglish);
+        const int32_t language = Language::Resolve(region, requested);
+        if (language != gCurrentLanguage) {
+            SPDLOG_INFO("[Language] Text language: {}", Language::Name(language));
+            gCurrentLanguage = language;
+        }
+    }
+
+    void RegisterGameLanguage() {
+        REGISTER_LISTENER(GameFrameUpdate, EVENT_PRIORITY_NORMAL, [](IEvent*) { ApplyLanguage(); });
+    }
+
+    RegisterShipInitFunc sInitGameLanguage(RegisterGameLanguage);
+
+} // namespace
+
+std::optional<Language::Region> GetRegion() {
+    const int region = sRegion.load();
+    if (region == kUnknown) {
+        return std::nullopt;
+    }
+    return static_cast<Language::Region>(region);
+}
+
+} // namespace Paperboat::GameLanguage
+
+extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
+    namespace Language = Paperboat::Language;
+    const char* archivePath = Language::ArchivePath(gCurrentLanguage);
+    if (archivePath == nullptr) {
+        return nullptr;
+    }
+    auto* archive = static_cast<uint8_t*>(GameEngine_GetDataExact(archivePath));
+    const size_t size = GameEngine_GetSizeExact(archivePath);
+    const int32_t section = static_cast<int32_t>(msgID >> 16);
+    const std::optional<int32_t> index = Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF));
+    if (archive == nullptr || !index) {
+        return nullptr;
+    }
+    const std::optional<size_t> offset = Language::FindMessage(archive, size, section, *index);
+    if (!offset) {
+        SPDLOG_WARN("[Language] Message {:#x} missing from {}; showing English", msgID, archivePath);
+        return nullptr;
+    }
+    return archive + *offset;
+}

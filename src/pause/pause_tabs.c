@@ -313,7 +313,7 @@ void pause_tabs_init(MenuPanel* tab) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(gPauseTabsHudScripts[0]); i++) {
-        gPauseTabsHIDs[i] = hud_element_create(gPauseTabsHudScripts[gCurrentLanguage][i]);
+        gPauseTabsHIDs[i] = hud_element_create(gPauseTabsHudScripts[LANGUAGE_ROW(gPauseTabsHudScripts)][i]);
         hud_element_set_flags(gPauseTabsHIDs[i], HUD_ELEMENT_FLAG_MANUAL_RENDER);
     }
 
