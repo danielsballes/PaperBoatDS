@@ -3,10 +3,10 @@
 # asset out of the PAL YAML. Addresses only: never ROM data.
 
 textures/iwa_tex.yaml:
-  # PAL redrew Mt. Rugged's road as IA4 without a palette (US: CI4 with one).
-  # The raster follows its header ("iwa_roadtif", PAL 0x2D8CFDE).
-  # TODO(phase 1, step 3): MapTextureMeta.inc.c describes the US texture; the
-  # PAL build needs this entry's format there too.
+  # PAL redrew Mt. Rugged's road (iwa_10) as IA4 without a palette (US: CI4
+  # with one). The raster follows its header ("iwa_roadtif", PAL 0x2D8CFDE).
+  # The map texture loader takes the format from the extracted texture
+  # (MapTexturePatches.cpp), not from the US-only MapTextureMeta.inc.c.
   iwa_roadtif: { format: IA4, offset: 0x2D8D00E, tlut: null }
   iwa_roadtif_tlut: null
 

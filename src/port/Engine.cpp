@@ -1228,6 +1228,11 @@ extern "C" uint16_t GameEngine_GetTexHeightExact(const char* name) {
     return tex != nullptr ? tex->Height : 0;
 }
 
+extern "C" uint32_t GameEngine_GetTexTypeExact(const char* name) {
+    auto tex = GetTextureExact(name);
+    return tex != nullptr ? static_cast<uint32_t>(tex->Type) : 0;
+}
+
 extern "C" uint8_t GameEngine_OTRSigCheck(const char* data) {
     if (data == nullptr) {
         return 0;

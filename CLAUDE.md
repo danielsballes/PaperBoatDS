@@ -147,10 +147,10 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   `tools/pal/make_pal_yamls.py` (needs both ROMs; regenerate whenever `assets/yaml/us` changes,
   CI can't). It finds each asset by name or by its bytes; `tools/pal/README.md` explains it.
   Messages come from the English archive (`msg_pal_en`, 0x2030000); sections 08, 1D, 1E, 1F and
-  2E gained messages in PAL and are aligned by content. Runtime gaps left for step 3: the
-  other languages' archives, per-language graphics (star point labels, title, chapter cards),
-  and `MapTextureMeta.inc.c`, which describes the US map textures (PAL redrew `iwa_roadtif` as
-  IA4). StarHaven (SecondaryLifer/StarHaven, Apache-2.0) already maps EU→US messages and has
+  2E gained messages in PAL and are aligned by content. `MapTextureMeta.inc.c` describes the US
+  map textures; the loader takes each texture's format from the extracted file instead (PAL
+  redrew `iwa_roadtif` as IA4). Left for step 3: the other languages' archives and
+  per-language graphics (star point labels, title, chapter cards). StarHaven (SecondaryLifer/StarHaven, Apache-2.0) already maps EU→US messages and has
   language packs (`port/3ds/tools/make_langpack.py`, `docs/language_packs.md`).
 - **Saves:** `src/port/save/SaveConverter.cpp` already imports FlashRAM saves by looking for
   the `"Mario Story 006"` signature in both byte orders. Android already has
