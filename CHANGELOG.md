@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+### Features
+
+* **pal:** extract and play the PAL ROM ([#28](https://github.com/danielsballes/PaperBoatDS/issues/28)) ([9021479](https://github.com/danielsballes/PaperBoatDS/commit/902147905031c9759f8bcd2671f74b615e8a510e))
+
 ## [0.3.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 ### Features
