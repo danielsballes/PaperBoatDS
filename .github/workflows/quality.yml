@@ -1,7 +1,8 @@
 name: Quality
 
 # The fast checks, on every branch: commit messages, C++ unit tests with
-# clang-tidy, and Kotlin style, static analysis and unit tests. None of them
+# clang-tidy, the Python tools' format and tests, and Kotlin style, static
+# analysis and unit tests. None of them
 # builds the game, so they finish in minutes. Formatting of src/port is
 # clang-format.yml's job.
 on:
@@ -76,6 +77,21 @@ jobs:
 
       - name: Test (ASan + UBSan)
         run: ctest --test-dir build/tests --output-on-failure
+
+  python:
+    name: Python tools (black + unit tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: pipx install black==25.11.0 && pip install --user pyyaml
+
+      - name: Format (tools/pal)
+        run: black --check --diff tools/pal
+
+      - name: Test (synthetic ROMs, no game data)
+        run: python3 -m unittest discover -s tools/pal/tests -v
 
   kotlin:
     name: Kotlin ktlint + detekt + unit tests

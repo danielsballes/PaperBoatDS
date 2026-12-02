@@ -1,0 +1,18 @@
+# Assets the byte search can't place, keyed by YAML file and asset key.
+# A mapping sets those fields (numbers are written in hex); null leaves the
+# asset out of the PAL YAML. Addresses only: never ROM data.
+
+textures/iwa_tex.yaml:
+  # PAL redrew Mt. Rugged's road as IA4 without a palette (US: CI4 with one).
+  # The raster follows its header ("iwa_roadtif", PAL 0x2D8CFDE).
+  # TODO(phase 1, step 3): MapTextureMeta.inc.c describes the US texture; the
+  # PAL build needs this entry's format there too.
+  iwa_roadtif: { format: IA4, offset: 0x2D8D00E, tlut: null }
+  iwa_roadtif_tlut: null
+
+entities/SaveBlock.yml:
+  # PAL's save block has an "S" and a "G" letter texture, each with its own
+  # display lists; the US-only letter texture and the list that loads it are
+  # gone. The port draws the block through the named lists, which PAL has.
+  tex_1170: null
+  dlist_2170: null
