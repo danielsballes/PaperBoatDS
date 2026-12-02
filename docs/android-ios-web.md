@@ -60,7 +60,7 @@ Everything then lives in one directory the user can reach with a file manager:
 
 ```
 Android/data/dev.net64.paperboat/files/
-  baserom.us.z64   config.yml   assets/   paperboat.o2r   pm64.o2r
+  baserom.z64      config.yml   assets/   paperboat.o2r   pm64.o2r
   mods/            saves/       gamecontrollerdb.txt
 ```
 
@@ -119,7 +119,8 @@ in the app's Documents folder instead, which `UIFileSharingEnabled` and
 `LSSupportsOpeningDocumentsInPlace` expose in the Files app. That is the only
 way things get in and out:
 
-* put `baserom.us.z64` there and launch; the game extracts it on first run
+* put the ROM there as `baserom.z64` (US or PAL; earlier builds used `baserom.us.z64`) and
+  launch; the game extracts it on first run
 * mods go in `Documents/mods/`, saves come out of `Documents/saves/`
 
 ## Web

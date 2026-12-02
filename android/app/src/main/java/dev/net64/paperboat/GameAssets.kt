@@ -15,7 +15,7 @@ import java.util.zip.ZipInputStream
  * file manager can also reach, so mods can be dropped in. Everything lives there:
  *
  *     Android/data/dev.net64.paperboat/files/
- *       baserom.us.z64       the user's ROM, copied in by the launcher
+ *       baserom.z64          the user's ROM (US or PAL), copied in by the launcher
  *       config.yml, assets/  Torch's extraction recipes, unpacked from the APK
  *       paperboat.o2r        engine assets, built from port/ into the APK
  *       pm64.o2r             generated on-device from the ROM
@@ -27,10 +27,6 @@ import java.util.zip.ZipInputStream
  */
 object GameAssets {
 
-    // Matches the engine's mobile fallback (GameExtractor.cpp), so an
-    // in-game re-extraction finds it too. Torch hashes contents, not the name.
-    const val ROM_NAME = "baserom.us.z64"
-
     private const val TAG = "GameAssets"
     private const val GAME_ARCHIVE = "pm64.o2r"
     private const val CONTROLLER_DB = "gamecontrollerdb.txt"
@@ -41,7 +37,8 @@ object GameAssets {
 
     fun gameDir(context: Context): File = (context.getExternalFilesDir(null) ?: context.filesDir).also { it.mkdirs() }
 
-    fun romFile(context: Context) = File(gameDir(context), ROM_NAME)
+    // Torch identifies the ROM by its contents, not its name; see RomFile.
+    fun romFile(context: Context) = RomFile.migrate(gameDir(context))
 
     fun gameArchive(context: Context) = File(gameDir(context), GAME_ARCHIVE)
 
