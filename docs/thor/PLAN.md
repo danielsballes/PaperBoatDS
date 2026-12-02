@@ -82,8 +82,11 @@ Already verified (all read-only):
 ## Phase 1: PAL ROM support
 - The launcher accepts `.z64`, `.v64` and `.n64`, and normalises the ROM to z64 before hashing.
 - Add `2111d39…` to `config.yml` with `path: ./assets/yaml/pal`. Generate `assets/yaml/pal/*`
-  from the US YAMLs, moving the offsets with the segments in pmret's `ver/pal/splat.yaml` and
-  the symbols in `ver/pal/symbol_addrs.txt`. Check every asset against the US binary.
+  from the US YAMLs with `tools/pal/make_pal_yamls.py`. Moving offsets with the splat segments
+  turned out not to work (PAL recompiled the code, so data inside a code segment moves by
+  different amounts), so the script finds each US asset in the PAL ROM: by name for mapfs files
+  and map textures, by its bytes for the rest, which also checks it. Done 2026-12-01: 9,797 of
+  9,981 assets identical, the rest placed and listed in its report (see `tools/pal/README.md`).
 - The game code stays the US code. PAL differences (per-language messages, the language menu in
   file select, graphics with per-language text such as the title or chapter cards) are handled
   with a `gRomRegion`/`gGameLanguage` flag **at runtime**, not with `#ifdef VERSION_PAL`.

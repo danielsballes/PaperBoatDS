@@ -21,6 +21,8 @@ void* GameEngine_GetDataExact(const char* name);
 size_t GameEngine_GetSizeExact(const char* name);
 uint16_t GameEngine_GetTexWidthExact(const char* name);
 uint16_t GameEngine_GetTexHeightExact(const char* name);
+// The extracted texture's Fast::TextureType, or 0 if there is no such texture.
+uint32_t GameEngine_GetTexTypeExact(const char* name);
 
 // --- Widescreen helpers ---
 float GameEngine_GetAspectRatio(void);

@@ -1,0 +1,44 @@
+# PAL asset YAMLs
+
+`assets/yaml/pal` is generated from `assets/yaml/us` by `make_pal_yamls.py`.
+It is the same set of assets with the PAL ROM's addresses (Paper Mario
+(Europe) (En,Fr,De,Es), SHA1 `2111d39265a317414d359e35a7d971c4dfa5f9e1`).
+
+```sh
+python3 tools/pal/make_pal_yamls.py \
+    --us-rom roms/baserom.us.z64 --pal-rom roms/baserom.pal.z64 \
+    --report build/pal-report.md
+```
+
+Both ROMs are needed (any byte order). The script writes addresses only, never
+ROM data, and CI can't run it, so **regenerate it whenever `assets/yaml/us`
+changes** and commit both together.
+
+## How assets are found
+
+The PAL release recompiled the code, so data inside code segments moved by
+amounts that change from one place to the next. Instead of computing where an
+asset went, the script looks for it:
+
+1. **By name**: whole mapfs files (map shapes, collisions, backgrounds, party
+   portraits) and each texture in the map texture archives, by the name in its
+   header (`mapfs.py`, `textures.py`).
+2. **By bytes**: everything else is searched for in the PAL ROM near where the
+   previous asset of its file landed (`relocate.py`). Display lists are matched
+   with their addresses masked out. Bytes that repeat nearby (zeros, a shared
+   palette) are placed where their neighbours in the file say.
+3. **By neighbours**: an asset whose bytes changed keeps its place between
+   neighbours that moved together, if it fits there.
+4. **By hand**: `overrides.yml`, for what the above can't do (a texture PAL
+   redrew in another format, assets PAL doesn't have).
+
+Messages come from the PAL English archive, matched to US message ids section
+by section (`messages.py`): five sections gained messages in PAL and are
+aligned by content.
+
+The report lists every asset whose bytes changed, what `overrides.yml` set, and
+any display list pointer that lands on no asset (it should be empty). Changed
+assets are mostly map texture palettes whose unused entries hold leftover
+bytes, and a few redrawn textures.
+
+Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`.

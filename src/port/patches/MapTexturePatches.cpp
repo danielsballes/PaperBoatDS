@@ -6,9 +6,39 @@
 #include "model.h"
 #include <stdio.h>
 #include <string.h>
+#include <spdlog/spdlog.h>
 #include "port/patches/Patches.h"
 
 #include "MapTextureMeta.inc.c"
+#include "port/patches/MapTextureFormat.h"
+
+namespace MapTexture = Paperboat::MapTexture;
+
+static_assert(
+    MapTexture::Fmt::kRgba == G_IM_FMT_RGBA && MapTexture::Fmt::kCi == G_IM_FMT_CI
+    && MapTexture::Fmt::kIa == G_IM_FMT_IA && MapTexture::Fmt::kI == G_IM_FMT_I
+);
+static_assert(
+    MapTexture::Siz::k4b == G_IM_SIZ_4b && MapTexture::Siz::k8b == G_IM_SIZ_8b && MapTexture::Siz::k16b == G_IM_SIZ_16b
+    && MapTexture::Siz::k32b == G_IM_SIZ_32b
+);
+
+// MapTextureMeta.inc.c describes the US textures; another ROM may store one in
+// another format (PAL's iwa_roadtif is IA4 without a palette, CI4 in US). Take
+// the format of the texture that was actually extracted, so a CI palette is
+// only asked for when there is one.
+static MapTexture::Format port_extracted_format(const char* otrPath, const char* name, u8 fmt, u8 siz) {
+    const MapTexture::Format table { fmt, siz };
+    const auto extracted = MapTexture::FormatOfTextureType(GameEngine_GetTexTypeExact(otrPath));
+    const MapTexture::Format format = MapTexture::ResolveFormat(table, extracted);
+    if (!(format == table)) {
+        SPDLOG_WARN(
+            "[maptex] {}: extracted as {}, the US table says {}; using {}", name, MapTexture::FormatName(format),
+            MapTexture::FormatName(table), MapTexture::FormatName(format)
+        );
+    }
+    return format;
+}
 
 extern "C" {
 
@@ -204,8 +234,19 @@ static void port_load_one_texture(const char* archive, const MapTexMeta* meta, s
 
     port_build_texture_header(&header, m);
 
-    mainIsCI = (m->mainFmt == G_IM_FMT_CI);
-    auxIsCI = (m->auxFmt == G_IM_FMT_CI);
+    {
+        const MapTexture::Format main = port_extracted_format(m->otrPath, m->name, m->mainFmt, m->mainDepth);
+        header.mainFmt = main.fmt;
+        header.mainBitDepth = main.siz;
+        if (m->extraTiles == EXTRA_TILE_AUX_INDEPENDENT && m->auxOtrPath != NULL) {
+            const MapTexture::Format aux = port_extracted_format(m->auxOtrPath, m->name, m->auxFmt, m->auxDepth);
+            header.auxFmt = aux.fmt;
+            header.auxBitDepth = aux.siz;
+        }
+    }
+
+    mainIsCI = (header.mainFmt == G_IM_FMT_CI);
+    auxIsCI = (header.auxFmt == G_IM_FMT_CI);
 
     raster = (IMG_PTR) m->otrPath;
     GameEngine_PrefetchTexture(m->otrPath);
@@ -213,7 +254,7 @@ static void port_load_one_texture(const char* archive, const MapTexMeta* meta, s
     if (m->extraTiles == EXTRA_TILE_MIPMAPS) {
         // Same mip levels make_texture_gfx loads
         s32 lod, d;
-        for (lod = 1, d = 2; m->mainW / d * (4 << m->mainDepth) >= 64 && m->mainH / d != 0; lod++, d *= 2) {
+        for (lod = 1, d = 2; m->mainW / d * (4 << header.mainBitDepth) >= 64 && m->mainH / d != 0; lod++, d *= 2) {
             GameEngine_PrefetchTexture((const char*) port_mip_raster(raster, NULL, lod));
         }
     }
