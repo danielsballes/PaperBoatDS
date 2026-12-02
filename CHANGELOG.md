@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+### Features
+
+* **android:** keep the ROM as baserom.z64, US or PAL ([#29](https://github.com/danielsballes/PaperBoatDS/issues/29)) ([a97798a](https://github.com/danielsballes/PaperBoatDS/commit/a97798a75fdf97ae95a38fcdb03e9345938c9e02))
+
 ## [0.4.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 ### Features

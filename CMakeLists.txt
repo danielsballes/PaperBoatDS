@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(Paperboat
-    VERSION 0.4.0
+    VERSION 0.5.0
     LANGUAGES C CXX
     DESCRIPTION "PM64"
 )
