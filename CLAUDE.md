@@ -143,10 +143,15 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   `G_CCMUX_LOD_FRACTION` with `G_TL_LOD` uses a distance hack meant for Super Mario 64. We need
   a real per-pixel LOD in the shader (`dFdx`/`dFdy`) scaled to the native 320×240 space. The
   game uses `extraTiles = 1` (mipmap) in `include/common_structs.h`.
-- **PAL:** `config.yml` only has the US SHA1. PAL needs its own entry and `assets/yaml/pal/`,
-  with offsets from pmret/papermario's `ver/pal/splat.yaml`. StarHaven
-  (SecondaryLifer/StarHaven, Apache-2.0) already maps EU→US messages (sections 08 and 2E) and
-  has language packs (`port/3ds/tools/make_langpack.py`, `docs/language_packs.md`).
+- **PAL:** `config.yml` has the PAL SHA1 with `assets/yaml/pal/`, generated from the US YAMLs by
+  `tools/pal/make_pal_yamls.py` (needs both ROMs; regenerate whenever `assets/yaml/us` changes,
+  CI can't). It finds each asset by name or by its bytes; `tools/pal/README.md` explains it.
+  Messages come from the English archive (`msg_pal_en`, 0x2030000); sections 08, 1D, 1E, 1F and
+  2E gained messages in PAL and are aligned by content. Runtime gaps left for step 3: the
+  other languages' archives, per-language graphics (star point labels, title, chapter cards),
+  and `MapTextureMeta.inc.c`, which describes the US map textures (PAL redrew `iwa_roadtif` as
+  IA4). StarHaven (SecondaryLifer/StarHaven, Apache-2.0) already maps EU→US messages and has
+  language packs (`port/3ds/tools/make_langpack.py`, `docs/language_packs.md`).
 - **Saves:** `src/port/save/SaveConverter.cpp` already imports FlashRAM saves by looking for
   the `"Mario Story 006"` signature in both byte orders. Android already has
   `SavesActivity.kt` and `SaveStore.kt`. Export, PAL and the UI are missing.
