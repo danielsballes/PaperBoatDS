@@ -85,7 +85,7 @@ class RewriteTest(unittest.TestCase):
         file = AssetFile.load("entities/SaveBlock.yml", ENTITY)
         text = file.rewrite(file.config, {"tex_900": {"offset": 0x0A000880, "tlut": 0x0A000A80}})
         self.assertIn(
-            "{ type: TEXTURE, format: CI4, offset: 0x0A000880, width: 32, height: 32, tlut: 0x0A000A80, symbol: tex_900 }",
+            "{ type: TEXTURE, format: CI4, offset: 0x0A000880, width: 32, height: 32, tlut: 0x0A000A80, symbol: tex_900 }",  # noqa: E501
             text,
         )
 
