@@ -102,7 +102,7 @@ jobs:
             libvulkan-dev libshaderc-dev glslang-dev spirv-tools
 
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.26
         with:
           key: linux-ccache-${{ github.ref }}
           restore-keys: |
@@ -190,7 +190,7 @@ jobs:
     if: inputs.all_platforms
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -257,7 +257,7 @@ jobs:
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -289,7 +289,7 @@ jobs:
             .github/macports.yml | xargs sudo port -N install
 
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.26
         with:
           key: macos-ccache-${{ github.ref }}
           restore-keys: |
@@ -322,7 +322,7 @@ jobs:
     if: inputs.all_platforms
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -392,7 +392,7 @@ jobs:
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_NOHASHDIR: "true"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -402,18 +402,18 @@ jobs:
         run: tools/release/set-version.sh "${{ inputs.version }}"
 
       - name: Setup JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # Same idea as the Linux job: objects from the last run on this branch (or
       # main's, for a new branch) so a small change doesn't rebuild the engine.
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.26
         with:
           key: android-ccache-${{ github.ref }}
           restore-keys: |
@@ -493,14 +493,14 @@ jobs:
           sudo apt-get install -y cmake ninja-build
 
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.26
         with:
           key: web-ccache-${{ github.ref }}
           restore-keys: |
             web-ccache-
 
       - name: Setup Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: mymindstorm/setup-emsdk@v16
         with:
           version: 4.0.12
           actions-cache-folder: emsdk-cache
