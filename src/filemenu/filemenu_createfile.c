@@ -12,19 +12,29 @@ HudScript* filemenu_createfile_hudScripts[] = {
 
 s32 D_8024A18C = -4;
 
-#if VERSION_PAL
-#define WINDOW_1_Y (0)
-#define WINDOW_2_Y (55)
-#define WINDOW_2_HEIGHT (133)
-#define ROWS (8)
-extern u8 D_filemenu_80250958[];
-extern u8 D_filemenu_80250960[];
-#else
+// The US layout. The PAL one (8 rows with accented letters, other window
+// positions) is applied by filemenu_choose_name_apply_layout() when the name
+// entry opens with FILEMENU_PAL.
 #define WINDOW_1_Y (10)
 #define WINDOW_2_Y (67)
 #define WINDOW_2_HEIGHT (113)
 #define ROWS (6)
-#endif
+#define PAL_WINDOW_1_Y (0)
+#define PAL_WINDOW_2_Y (55)
+#define PAL_WINDOW_2_HEIGHT (133)
+#define PAL_ROWS (8)
+// The PAL file select's per-language layout (filemenu_pal_msg.c).
+extern u8 D_filemenu_80250958[];
+extern u8 D_filemenu_8025095C[];
+extern u8 D_filemenu_80250960[];
+
+// Whether the name entry was opened with the PAL layout. Fixed on entry, so a
+// language change while it is open can't put the cursor outside the grid.
+static s32 filemenu_createfile_pal = false;
+
+static void filemenu_draw_keyboard(MenuPanel* menu, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity,
+                                   s32 darkening);
+#define CREATEFILE_PAL (filemenu_createfile_pal)
 
 MenuWindowBP filemenu_createfile_windowBPs[] = {
     {
@@ -96,80 +106,74 @@ void filemenu_draw_contents_file_create_header(
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
-#if VERSION_PAL
-    s32 temp_s2 = D_filemenu_8025095C[gCurrentLanguage]; // 36
-    s32 yOffset;
-    s32 xOffset;
-    s32 i;
+    if (CREATEFILE_PAL) {
+        s32 temp_s2 = D_filemenu_8025095C[gCurrentLanguage]; // 36
+        s32 yOffset;
+        s32 xOffset;
+        s32 i;
 
-    filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_ENTER_A_FILE_NAME), baseX + 10, baseY + 6, 255, 0, 0);
-    filemenu_draw_file_name(filemenu_filename, 8, baseX + temp_s2 + 2, baseY + 22, 255, 0, 0, 11);
-    yOffset = 41;
+        filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_ENTER_A_FILE_NAME), baseX + 10, baseY + 6, 255, 0, 0);
+        filemenu_draw_file_name(filemenu_filename, 8, baseX + temp_s2 + 2, baseY + 22, 255, 0, 0, 11);
+        yOffset = 41;
 
-    for (i = 0; i < ARRAY_COUNT(filemenu_filename); i++) {
-        xOffset = temp_s2 + 6 + i * 11;
-        hud_element_set_render_pos(filemenu_createfile_HIDs[1], baseX + xOffset, baseY + yOffset);
-        if (i == 0) {
-            hud_element_draw_without_clipping(filemenu_createfile_HIDs[1]);
-        } else {
-            hud_element_draw_next(filemenu_createfile_HIDs[1]);
+        for (i = 0; i < ARRAY_COUNT(filemenu_filename); i++) {
+            xOffset = temp_s2 + 6 + i * 11;
+            hud_element_set_render_pos(filemenu_createfile_HIDs[1], baseX + xOffset, baseY + yOffset);
+            if (i == 0) {
+                hud_element_draw_without_clipping(filemenu_createfile_HIDs[1]);
+            } else {
+                hud_element_draw_next(filemenu_createfile_HIDs[1]);
+            }
+        }
+
+        if (filemenu_currentMenu == FILE_MENU_INPUT_NAME) {
+            if (filemenu_filename_pos == 8) {
+                xOffset = temp_s2 + 86;
+            } else {
+                xOffset = temp_s2 + 9 + filemenu_filename_pos * 11;
+            }
+            yOffset = 45;
+            hud_element_set_render_pos(filemenu_createfile_HIDs[0], baseX + xOffset, baseY + yOffset);
+            hud_element_draw_next(filemenu_createfile_HIDs[0]);
+        }
+        return;
+    }
+    {
+        s32 xOffset;
+        s32 i;
+
+        filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_ENTER_A_FILE_NAME), baseX + 10, baseY + 6, 255, 0, 0);
+        filemenu_draw_file_name(filemenu_filename, 8, baseX + 36, baseY + 22, 255, 0, 0, 11);
+        xOffset = 41;
+
+        for (i = 0; i < ARRAY_COUNT(filemenu_filename); i++) {
+            hud_element_set_render_pos(filemenu_createfile_HIDs[1], baseX + 42 + (i * 11), baseY + xOffset);
+            if (i == 0) {
+                hud_element_draw_without_clipping(filemenu_createfile_HIDs[1]);
+            } else {
+                hud_element_draw_next(filemenu_createfile_HIDs[1]);
+            }
+        }
+
+        if (filemenu_currentMenu == FILE_MENU_INPUT_NAME) {
+            s32 phi_v0 = 122;
+
+            if (filemenu_filename_pos != 8) {
+                phi_v0 = (filemenu_filename_pos * 11) + 45;
+            }
+            hud_element_set_render_pos(filemenu_createfile_HIDs[0], baseX + phi_v0, baseY + 45);
+            hud_element_draw_next(filemenu_createfile_HIDs[0]);
         }
     }
-
-    if (filemenu_currentMenu == FILE_MENU_INPUT_NAME) {
-        if (filemenu_filename_pos == 8) {
-            xOffset = temp_s2 + 86;
-        } else {
-            xOffset = temp_s2 + 9 + filemenu_filename_pos * 11;
-        }
-        yOffset = 45;
-        hud_element_set_render_pos(filemenu_createfile_HIDs[0], baseX + xOffset, baseY + yOffset);
-        hud_element_draw_next(filemenu_createfile_HIDs[0]);
-    }
-#else
-    s32 xOffset;
-    s32 i;
-
-    filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_ENTER_A_FILE_NAME), baseX + 10, baseY + 6, 255, 0, 0);
-    filemenu_draw_file_name(filemenu_filename, 8, baseX + 36, baseY + 22, 255, 0, 0, 11);
-    xOffset = 41;
-
-    for (i = 0; i < ARRAY_COUNT(filemenu_filename); i++) {
-        hud_element_set_render_pos(filemenu_createfile_HIDs[1], baseX + 42 + (i * 11), baseY + xOffset);
-        if (i == 0) {
-            hud_element_draw_without_clipping(filemenu_createfile_HIDs[1]);
-        } else {
-            hud_element_draw_next(filemenu_createfile_HIDs[1]);
-        }
-    }
-
-    if (filemenu_currentMenu == FILE_MENU_INPUT_NAME) {
-        s32 phi_v0 = 122;
-
-        if (filemenu_filename_pos != 8) {
-            phi_v0 = (filemenu_filename_pos * 11) + 45;
-        }
-        hud_element_set_render_pos(filemenu_createfile_HIDs[0], baseX + phi_v0, baseY + 45);
-        hud_element_draw_next(filemenu_createfile_HIDs[0]);
-    }
-#endif
 }
 
-#if VERSION_PAL
-INCLUDE_ASM(void, "filemenu/filemenu_createfile", filemenu_draw_contents_choose_name);
-#else
 s32 msg_get_print_char_width(s32 character, s32 charset, s32 variation, f32 msgScale, s32 overrideCharWidth, u8 flags);
 
-#if VERSION_PAL
-#define KEYBOARD_ROW_HEIGHT 15
-#define FILEMENU_C9_OFFSET  16
-#else
-#define KEYBOARD_ROW_HEIGHT 17
-#define FILEMENU_C9_OFFSET  5
-#endif
+#define KEYBOARD_ROW_HEIGHT (CREATEFILE_PAL ? 15 : 17)
+#define FILEMENU_C9_OFFSET  (CREATEFILE_PAL ? 16 : 5)
 #define KEYBOARD_COL_WIDTH 19
 
-void filemenu_draw_contents_choose_name(
+static void filemenu_draw_keyboard(
     MenuPanel* menu,
     s32 baseX, s32 baseY,
     s32 width, s32 height,
@@ -227,9 +231,7 @@ void filemenu_draw_contents_choose_name(
                         }
                         xOffset = KEYBOARD_COL_WIDTH * col + 12;
                         yOffset = KEYBOARD_ROW_HEIGHT * row + 5;
-#if VERSION_PAL
-                        xNudge = msg_get_print_char_width(c, 0, 0, 1.0f, 0, 1);
-#endif
+                        xNudge = CREATEFILE_PAL ? msg_get_print_char_width(c, 0, 0, 1.0f, 0, 1) : 8;
                         specialChar = c;
                         if (c >= 0xA2 && c < 0xF0) {
                             if (c >= MSG_CHAR_MENU_SPACE) {
@@ -242,32 +244,17 @@ void filemenu_draw_contents_choose_name(
                             xOffset--;
                         }
                         if (specialChar == MSG_CHAR_MENU_BACK) {
-#if VERSION_PAL
-                            xOffset += 16;
-#else
-                            xOffset += 5;
-#endif
+                            xOffset += CREATEFILE_PAL ? 16 : 5;
                         }
                         if (specialChar == MSG_CHAR_MENU_END) {
-#if VERSION_PAL
-                            if (gCurrentLanguage == LANGUAGE_DE) {
-                                xOffset += 4;
-                            } else {
-                                xOffset += 8;
-                            }
-#else
-                            xOffset += 8;
-#endif
+                            xOffset += (CREATEFILE_PAL && gCurrentLanguage == LANGUAGE_DE) ? 4 : 8;
                         }
                         if (specialChar == MSG_CHAR_MENU_SPACE || specialChar == MSG_CHAR_MENU_BACK || specialChar == MSG_CHAR_MENU_END) {
                             yOffset--;
                             xNudge = 9;
                         }
-#if VERSION_PAL
+                        // xNudge stays 8 (no nudge) for the US layout.
                         filemenu_draw_message((u8*)c, baseX + xOffset + ((8 - xNudge) / 2), baseY + yOffset, 255, color, flags);
-#else
-                        filemenu_draw_message((u8*)c, baseX + xOffset, baseY + yOffset, 255, color, flags);
-#endif
                     }
                 }
             }
@@ -287,9 +274,7 @@ void filemenu_draw_contents_choose_name(
                     }
                     xOffset = col * KEYBOARD_COL_WIDTH + 12;
                     yOffset = row * KEYBOARD_ROW_HEIGHT + 5;
-#if VERSION_PAL
-                    xNudge = msg_get_print_char_width(c, 0, 0, 1.0f, 0, 1);
-#endif
+                    xNudge = CREATEFILE_PAL ? msg_get_print_char_width(c, 0, 0, 1.0f, 0, 1) : 8;
                     specialChar = c;
                     if (c >= 0xA2 && c < 0xF0) {
                         if (c >= MSG_CHAR_MENU_SPACE) {
@@ -305,25 +290,14 @@ void filemenu_draw_contents_choose_name(
                         xOffset += FILEMENU_C9_OFFSET;
                     }
                     if (specialChar == MSG_CHAR_MENU_END) {
-#if VERSION_PAL
-                        if (gCurrentLanguage == LANGUAGE_DE) {
-                            xOffset += 4;
-                        } else {
-                            xOffset += 8;
-                        }
-#else
-                        xOffset += 8;
-#endif
+                        xOffset += (CREATEFILE_PAL && gCurrentLanguage == LANGUAGE_DE) ? 4 : 8;
                     }
                     if (specialChar == MSG_CHAR_MENU_SPACE || specialChar == MSG_CHAR_MENU_BACK || specialChar == MSG_CHAR_MENU_END) {
                         yOffset--;
                         xNudge = 9;
                     }
-#if VERSION_PAL
+                    // xNudge stays 8 (no nudge) for the US layout.
                     filemenu_draw_message((u8*)c, baseX + xOffset + ((8 - xNudge) / 2), baseY + yOffset, 255, color, flags);
-#else
-                    filemenu_draw_message((u8*)c, baseX + xOffset, baseY + yOffset, 255, color, flags);
-#endif
                 }
             }
         }
@@ -339,7 +313,36 @@ void filemenu_draw_contents_choose_name(
                                      baseY + 13 + menu->row * KEYBOARD_ROW_HEIGHT);
     }
 }
-#endif
+
+void filemenu_draw_contents_choose_name(
+    MenuPanel* menu,
+    s32 baseX, s32 baseY,
+    s32 width, s32 height,
+    s32 opacity, s32 darkening
+) {
+    // The keyboard's special symbols (Back, End) follow its layout, not the
+    // current language: the US ones are words, the PAL ones an arrow and a
+    // shorter word, each placed for its own layout.
+    filemenu_symbolsLayout = CREATEFILE_PAL ? FILEMENU_SYMBOLS_PAL : FILEMENU_SYMBOLS_US;
+    filemenu_draw_keyboard(menu, baseX, baseY, width, height, opacity, darkening);
+    filemenu_symbolsLayout = FILEMENU_SYMBOLS_FOLLOW_LANGUAGE;
+}
+
+void filemenu_choose_name_apply_layout(void) {
+    MenuPanel* menu = filemenu_menus[FILE_MENU_INPUT_NAME];
+
+    filemenu_createfile_pal = FILEMENU_PAL;
+    menu->numRows = CREATEFILE_PAL ? PAL_ROWS : ROWS;
+    menu->gridData = CREATEFILE_PAL ? filemenu_createfile_gridData_pal : filemenu_createfile_gridData;
+    if (menu->row >= menu->numRows) {
+        menu->row = menu->numRows - 1;
+    }
+    gWindows[WIN_FILES_INPUT_FIELD].pos.y = CREATEFILE_PAL ? PAL_WINDOW_1_Y : WINDOW_1_Y;
+    gWindows[WIN_FILES_INPUT_FIELD].width = CREATEFILE_PAL ? D_filemenu_80250958[gCurrentLanguage] : 164;
+    gWindows[WIN_FILES_INPUT_FIELD].pos.x = CENTER_WINDOW_X(WIN_FILES_INPUT_FIELD);
+    gWindows[WIN_FILES_INPUT_KEYBOARD].pos.y = CREATEFILE_PAL ? PAL_WINDOW_2_Y : WINDOW_2_Y;
+    gWindows[WIN_FILES_INPUT_KEYBOARD].height = CREATEFILE_PAL ? PAL_WINDOW_2_HEIGHT : WINDOW_2_HEIGHT;
+}
 
 void filemenu_choose_name_init(MenuPanel* menu) {
     s32 i;
@@ -357,6 +360,7 @@ void filemenu_choose_name_init(MenuPanel* menu) {
 
     gWindows[WIN_FILES_INPUT_FIELD].pos.x = CENTER_WINDOW_X(WIN_FILES_INPUT_FIELD);
     gWindows[WIN_FILES_INPUT_KEYBOARD].pos.x = CENTER_WINDOW_X(WIN_FILES_INPUT_KEYBOARD);
+    filemenu_choose_name_apply_layout();
 
     menu->initialized = true;
 }
@@ -365,10 +369,10 @@ void filemenu_choose_name_handle_input(MenuPanel* menu) {
     s32 prevSelected = menu->selected;
     s32 i;
 
-#if VERSION_PAL
-    gWindows[WIN_FILES_INPUT_FIELD].width = D_filemenu_80250958[gCurrentLanguage];
-    gWindows[WIN_FILES_INPUT_FIELD].pos.x = CENTER_WINDOW_X(WIN_FILES_INPUT_FIELD);
-#endif
+    if (CREATEFILE_PAL) {
+        gWindows[WIN_FILES_INPUT_FIELD].width = D_filemenu_80250958[gCurrentLanguage];
+        gWindows[WIN_FILES_INPUT_FIELD].pos.x = CENTER_WINDOW_X(WIN_FILES_INPUT_FIELD);
+    }
 
     if (filemenu_heldButtons & BUTTON_STICK_LEFT) {
         menu->col--;
@@ -386,11 +390,9 @@ void filemenu_choose_name_handle_input(MenuPanel* menu) {
             } else if (menu->col == 8 || menu->col == 9) {
                 menu->col = 10;
             }
-#if !VERSION_PAL
-            else if (menu->col == 5 || menu->col == 6) {
+            else if (!CREATEFILE_PAL && (menu->col == 5 || menu->col == 6)) {
                 menu->col = 7;
             }
-#endif
         }
     }
 
@@ -412,11 +414,9 @@ void filemenu_choose_name_handle_input(MenuPanel* menu) {
         } else if (menu->col == 8 || menu->col == 9) {
             menu->col = 7;
         }
-#if !VERSION_PAL
-        else if (menu->col == 5 || menu->col == 6) {
+        else if (!CREATEFILE_PAL && (menu->col == 5 || menu->col == 6)) {
             menu->col = 4;
         }
-#endif
     }
 
     menu->selected = MENU_PANEL_SELECTED_GRID_DATA(menu);
@@ -474,11 +474,7 @@ void filemenu_choose_name_handle_input(MenuPanel* menu) {
                 gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_OPTIONS);
                 gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.y = 121;
 
-#if VERSION_PAL
-                gWindows[WIN_FILES_CONFIRM_PROMPT].width = D_filemenu_80250960[gCurrentLanguage];
-#else
-                gWindows[WIN_FILES_CONFIRM_PROMPT].width = 164;
-#endif
+                gWindows[WIN_FILES_CONFIRM_PROMPT].width = CREATEFILE_PAL ? D_filemenu_80250960[gCurrentLanguage] : 164;
                 gWindows[WIN_FILES_CONFIRM_PROMPT].height = 62;
                 gWindows[WIN_FILES_CONFIRM_PROMPT].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_PROMPT);
                 gWindows[WIN_FILES_CONFIRM_PROMPT].pos.y = -70;
@@ -557,11 +553,7 @@ void filemenu_choose_name_handle_input(MenuPanel* menu) {
         gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_OPTIONS);
         gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.y = 121;
 
-#if VERSION_PAL
-        gWindows[WIN_FILES_CONFIRM_PROMPT].width = D_filemenu_80250960[gCurrentLanguage];
-#else
-        gWindows[WIN_FILES_CONFIRM_PROMPT].width = 164;
-#endif
+        gWindows[WIN_FILES_CONFIRM_PROMPT].width = CREATEFILE_PAL ? D_filemenu_80250960[gCurrentLanguage] : 164;
         gWindows[WIN_FILES_CONFIRM_PROMPT].height = 62;
         gWindows[WIN_FILES_CONFIRM_PROMPT].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_PROMPT);
         gWindows[WIN_FILES_CONFIRM_PROMPT].pos.y = -70;

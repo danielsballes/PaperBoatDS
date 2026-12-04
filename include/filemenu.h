@@ -77,6 +77,16 @@ extern u8 D_filemenu_8025095C[4];
 // other than English. English keeps the US file select.
 #define FILEMENU_PAL GameLanguage_UsesPalFileMenu()
 
+// Which special symbols (Back, End...) filemenu_draw_message() shows. They
+// follow the language, except while a screen with a fixed layout draws (the
+// name entry keyboard).
+enum {
+    FILEMENU_SYMBOLS_FOLLOW_LANGUAGE,
+    FILEMENU_SYMBOLS_US,
+    FILEMENU_SYMBOLS_PAL,
+};
+extern s32 filemenu_symbolsLayout;
+
 // The PAL file select's data, compiled in every build (filemenu_pal_msg.c):
 // messages by language (PAL numbering, see port/lang/FileMenuMessages.h),
 // special symbols by language and the name entry grid.
@@ -151,6 +161,8 @@ void filemenu_info_init(MenuPanel*);
 void filemenu_info_handle_input(MenuPanel*);
 void filemenu_info_update(MenuPanel*);
 void filemenu_info_cleanup(MenuPanel*);
+// Picks the US or PAL name entry layout (FILEMENU_PAL) as the screen opens.
+void filemenu_choose_name_apply_layout(void);
 void filemenu_choose_name_init(MenuPanel*);
 void filemenu_choose_name_handle_input(MenuPanel*);
 void filemenu_choose_name_update(MenuPanel*);
