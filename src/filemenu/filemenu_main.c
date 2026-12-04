@@ -927,6 +927,7 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                     set_window_update(WIN_FILES_SLOT4_BODY, (intptr_t)filemenu_update_hidden_with_rotation);
                     sfx_play_sound(SOUND_MENU_NEXT);
                     filemenu_currentMenu = FILE_MENU_INPUT_NAME;
+                    filemenu_choose_name_apply_layout();
                     filemenu_menus[FILE_MENU_INPUT_NAME]->state = FM_INPUT_CHARSET_A;
                     filemenu_set_selected(filemenu_menus[FILE_MENU_INPUT_NAME], 0, 0);
                     break;

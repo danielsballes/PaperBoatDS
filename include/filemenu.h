@@ -151,6 +151,8 @@ void filemenu_info_init(MenuPanel*);
 void filemenu_info_handle_input(MenuPanel*);
 void filemenu_info_update(MenuPanel*);
 void filemenu_info_cleanup(MenuPanel*);
+// Picks the US or PAL name entry layout (FILEMENU_PAL) as the screen opens.
+void filemenu_choose_name_apply_layout(void);
 void filemenu_choose_name_init(MenuPanel*);
 void filemenu_choose_name_handle_input(MenuPanel*);
 void filemenu_choose_name_update(MenuPanel*);
