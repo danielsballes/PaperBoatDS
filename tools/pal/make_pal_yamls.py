@@ -23,7 +23,6 @@ import os
 import sys
 from collections import Counter
 from dataclasses import dataclass
-from typing import Optional
 
 import yaml
 
@@ -101,7 +100,7 @@ def place_by_name(assets: list[Asset], us_rom: bytes, pal_rom: bytes) -> None:
     for asset in assets:
         us_file = us_by_address.get(asset.us)
         pal_file = pal_mapfs.get(us_file.name) if us_file else None
-        if pal_file is None:
+        if us_file is None or pal_file is None:
             continue
         asset.pal = pal_file.address
         asset.size_used = us_file.size
@@ -129,7 +128,7 @@ class FileRelocation:
         self.starts = [a.us for a in self.placed]
         self.exact = {a.us: a.pal for a in self.placed}
 
-    def move(self, us: int) -> Optional[int]:
+    def move(self, us: int) -> int | None:
         """An asset start maps to where the asset went; any other address moves
         with the closest asset before it (or after it, if there is none)."""
         if us in self.exact:
@@ -138,7 +137,7 @@ class FileRelocation:
             return None
         index = bisect.bisect_right(self.starts, us) - 1
         anchor = self.placed[max(index, 0)]
-        return us + (anchor.pal - anchor.us)
+        return us + (anchor.at - anchor.us)
 
 
 def new_config(file: AssetFile, moved: FileRelocation, pal_rom: bytes, us_rom: bytes, assets: list[Asset]) -> Config:
@@ -170,14 +169,16 @@ def _moved_vram_window(
     window starts at the file's lowest PAL address: the star point digits,
     for one, sit before its labels in PAL (two overlays, one VRAM-to-ROM shift)."""
     new_rom = moved.move(rom)
+    # move() is None only when none of the file's assets was placed.
+    assert new_rom is not None, "no placed asset to move the window with"
     if moved.placed:
-        new_rom = min(new_rom, min(a.pal for a in moved.placed))
-    shifts = Counter()
+        new_rom = min(new_rom, min(a.at for a in moved.placed))
+    shifts: Counter[int] = Counter()
     for asset in assets:
         if asset.entry.get("type") != "GFX" or asset.status != Status.FOUND:
             continue
         us_list = us_rom[asset.us : asset.us + asset.size_used]
-        pal_list = pal_rom[asset.pal : asset.pal + asset.size_used]
+        pal_list = pal_rom[asset.at : asset.at + asset.size_used]
         for us_pointer, pal_pointer in address_words(us_list, pal_list):
             if us_pointer < vram or us_pointer >= vram + 0x400000:
                 continue
@@ -263,7 +264,7 @@ WINDOW_REACH = 0x400000
 BELOW_WINDOW = -1
 
 
-def _resolve(pointer: int, config: Config) -> Optional[int]:
+def _resolve(pointer: int, config: Config) -> int | None:
     """The ROM address a display list pointer names in this file, if it is
     one of its own; BELOW_WINDOW if it falls just under the VRAM window,
     where Torch would read it as a segment number."""
@@ -349,7 +350,7 @@ class Messages:
     index_table: str  # C++ source of the US -> PAL index table
 
 
-def make_messages(file: AssetFile, us_rom: bytes, pal_rom: bytes, bases: Optional[dict[str, int]] = None) -> Messages:
+def make_messages(file: AssetFile, us_rom: bytes, pal_rom: bytes, bases: dict[str, int] | None = None) -> Messages:
     """The PAL message YAMLs and the US -> PAL index table.
 
     English keeps one asset per message (messages.yml, as for the US ROM),
@@ -370,28 +371,31 @@ def make_messages(file: AssetFile, us_rom: bytes, pal_rom: bytes, bases: Optiona
 
     by_offset = {}
     for section, messages in enumerate(us_sections):
-        for index, message in enumerate(messages):
-            by_offset[message.offset] = (section, index)
+        for index, us_message in enumerate(messages):
+            by_offset[us_message.offset] = (section, index)
 
     # A US message with no counterpart (an empty placeholder, say) can still
     # use any PAL message with the same English bytes.
     pal_by_text: dict[bytes, Message] = {}
     for messages in english:
-        for message in messages:
-            pal_by_text.setdefault(message_bytes(pal_rom, en_base, message), message)
+        for pal_message in messages:
+            pal_by_text.setdefault(message_bytes(pal_rom, en_base, pal_message), pal_message)
 
-    fields, dropped, unmatched = {}, set(), []
+    fields: dict = {}
+    dropped: set[str] = set()
+    unmatched: list[str] = []
     for key, entry in file.entries.items():
         section, index = by_offset[entry["offset"]]
         pal_index = matches[section].indexes[index]
+        message: Message | None
         if pal_index is not None:
             message = english[section][pal_index]
         else:
             message = pal_by_text.get(message_bytes(us_rom, us_base, us_sections[section][index]))
             unmatched.append(key if message is None else f"{key} (same text elsewhere)")
-            if message is None:
-                dropped.add(key)
-                continue
+        if message is None:
+            dropped.add(key)
+            continue
         fields[key] = {"offset": message.offset, "size": message.size}
 
     files = {MESSAGES_FILE: file.rewrite(Config({1: en_base}, None), fields, dropped)}
@@ -507,7 +511,7 @@ def main() -> None:
     check_rom(args.us_rom, us_rom, US_SHA1)
     check_rom(args.pal_rom, pal_rom, PAL_SHA1)
 
-    overrides = {}
+    overrides: dict = {}
     if os.path.exists(args.overrides):
         with open(args.overrides) as text:
             overrides = yaml.safe_load(text) or {}

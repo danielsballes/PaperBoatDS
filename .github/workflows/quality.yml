@@ -1,7 +1,7 @@
 name: Quality
 
 # The fast checks, on every branch: commit messages, C++ unit tests with
-# clang-tidy, the Python tools' format and tests, and Kotlin style, static
+# clang-tidy, the Python tools' format, lint, types and tests, and Kotlin style, static
 # analysis and unit tests. None of them
 # builds the game, so they finish in minutes. Formatting of src/port is
 # clang-format.yml's job.
@@ -79,16 +79,26 @@ jobs:
         run: ctest --test-dir build/tests --output-on-failure
 
   python:
-    name: Python tools (black + unit tests)
+    name: Python tools (ruff + mypy + unit tests)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
+      # Settings in tools/pal/pyproject.toml.
       - name: Install tools
-        run: pipx install black==25.11.0 && pip install --user pyyaml
+        run: pip install --user ruff==0.17.6 mypy==2.4.1 types-PyYAML==6.0.12.20261122 pyyaml==6.0.4
 
       - name: Format (tools/pal)
-        run: black --check --diff tools/pal
+        working-directory: tools/pal
+        run: ruff format --check --diff .
+
+      - name: Lint (tools/pal)
+        working-directory: tools/pal
+        run: ruff check --output-format github .
+
+      - name: Types (tools/pal)
+        working-directory: tools/pal
+        run: mypy
 
       - name: Test (synthetic ROMs, no game data)
         run: python3 -m unittest discover -s tools/pal/tests -v

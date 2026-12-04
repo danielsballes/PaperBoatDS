@@ -66,4 +66,5 @@ It covers the parts of the game already ported (`DEFAULT_PREFIXES`; pass
 them for the game code. Only a PAL extraction has these assets, so the code
 uses them only with a language other than English.
 
-Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`.
+Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
+lint and types: ruff and mypy (see `CONTRIBUTING.md`).

@@ -13,8 +13,6 @@ changed (another size or format) is left to the byte search.
 
 from __future__ import annotations
 
-from typing import Optional
-
 from mapfs import MapfsFile
 from relocate import Asset, Status
 
@@ -22,7 +20,7 @@ HEADER_SIZE = 0x30
 NAME_SIZE = 0x20
 
 
-def header_name(rom: bytes, raster: int) -> Optional[str]:
+def header_name(rom: bytes, raster: int) -> str | None:
     """The name in the header right before `raster`, if there is one."""
     if raster < HEADER_SIZE:
         return None
@@ -32,7 +30,7 @@ def header_name(rom: bytes, raster: int) -> Optional[str]:
     return name.decode("ascii")
 
 
-def find_header(rom: bytes, archive: MapfsFile, header: bytes) -> Optional[int]:
+def find_header(rom: bytes, archive: MapfsFile, header: bytes) -> int | None:
     """Where a header with this name and these attributes is in the archive."""
     pos = rom.find(header, archive.address, archive.address + archive.size)
     return pos if pos >= 0 else None
@@ -42,8 +40,8 @@ def place_texture_assets(
     group: list[Asset], us_rom: bytes, pal_rom: bytes, us_archive: MapfsFile, pal_archive: MapfsFile
 ) -> None:
     """Place the assets of one texture YAML (sorted by US address) by name."""
-    owner: Optional[Asset] = None
-    owner_shift: Optional[int] = None  # PAL header - US header of the current texture
+    owner: Asset | None = None
+    owner_shift: int | None = None  # PAL header - US header of the current texture
     for asset in sorted(group, key=lambda a: a.us):
         if not us_archive.address <= asset.us < us_archive.address + us_archive.size:
             continue
