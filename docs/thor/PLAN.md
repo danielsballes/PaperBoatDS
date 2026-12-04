@@ -91,6 +91,12 @@ Already verified (all read-only):
   file select, graphics with per-language text such as the title or chapter cards) are handled
   with a `gRomRegion`/`gGameLanguage` flag **at runtime**, not with `#ifdef VERSION_PAL`.
   StarHaven's EU→US table is the guide.
+  - The language is picked in Settings > General > Language (done in step 3a). PAL per-language
+    graphics and layouts are ported section by section in step 3b, starting with the file
+    select: with the PAL ROM and a language other than English the PAL code runs, otherwise the
+    US code, unchanged.
+  - **Optional, last** (decided 2026-12-03): the PAL language selection screen at boot. The menu
+    setting already covers choosing the language.
 - Bonus: the game runs at US speed (30/60) rather than PAL's 50 Hz logic.
 - **Debug jump tools** (decided 2026-12-01). Checking PAL assets and reproducing bugs means
   reaching specific scenes fast: per-language graphics (title, chapter cards) and battles such
