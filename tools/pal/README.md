@@ -47,5 +47,24 @@ any display list pointer that lands on no asset (it should be empty). Changed
 assets are mostly map texture palettes whose unused entries hold leftover
 bytes, and a few redrawn textures.
 
+## Per-language images
+
+Some PAL images come in one version per language (menu options, labels and
+other graphics with words on them). The US ROM only has the English one, so
+the search above can't find the others. `language_assets.yml` lists them: name,
+format, size and PAL address of each image and its palette, taken once from
+pmret/papermario's PAL splat by `language_assets.py`:
+
+```sh
+python3 tools/pal/language_assets.py --splat path/to/papermario/ver/pal/splat.yaml
+```
+
+It covers the parts of the game already ported (`DEFAULT_PREFIXES`; pass
+`--prefix` to add more). `make_pal_yamls.py` turns the table into
+`assets/yaml/pal/<language>/<folder>.yml` (asset paths such as
+`de/ui/files/option_mono_on`) and `include/assets/pal_languages.h`, which names
+them for the game code. Only a PAL extraction has these assets, so the code
+uses them only with a language other than English.
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).
