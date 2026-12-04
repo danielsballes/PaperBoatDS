@@ -29,13 +29,13 @@ jobs:
     outputs:
       version: ${{ steps.dry-run.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       # semantic-release 26 needs Node >= 26.13; .nvmrc stays on the local LTS
       # that the commit hooks use.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 26
           cache: npm
@@ -78,14 +78,14 @@ jobs:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
       # semantic-release 26 needs Node >= 26.13; .nvmrc stays on the local LTS
       # that the commit hooks use.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 26
           cache: npm
