@@ -50,12 +50,18 @@ jobs:
               run_id: context.payload.workflow_run.id,
             });
 
+            // A docs-only pull request builds nothing: leave its description alone.
+            if (allArtifacts.data.artifacts.length === 0) {
+              return '';
+            }
+
             return allArtifacts.data.artifacts.reduce((acc, item) => {
               acc += `
               - [${item.name}.zip](https://nightly.link/${context.repo.owner}/${context.repo.repo}/actions/artifacts/${item.id}.zip)`;
               return acc;
             }, '### Build Artifacts');
       - id: 'add-to-pr'
+        if: ${{ steps.artifacts-text.outputs.result != '' }}
         uses: garrettjoecox/pr-section@4.0.0
         with:
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
