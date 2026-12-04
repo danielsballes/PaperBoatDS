@@ -17,7 +17,6 @@ from __future__ import annotations
 import bisect
 import re
 from dataclasses import dataclass, field
-from typing import Optional
 
 # Bytes per texel for each texture format.
 TEXEL_BYTES = {
@@ -51,7 +50,7 @@ NEAR_WINDOW = 0x40000
 ALIGNMENT = 4
 
 
-def asset_size(entry: dict, rom: bytes, start: int) -> Optional[int]:
+def asset_size(entry: dict, rom: bytes, start: int) -> int | None:
     """The asset's size in bytes, when the YAML or its type defines it."""
     kind = entry.get("type")
     if rom[start : start + 4] == YAY0_MAGIC:
@@ -62,7 +61,7 @@ def asset_size(entry: dict, rom: bytes, start: int) -> Optional[int]:
     if kind == "TEXTURE":
         if entry.get("format") == "TLUT":
             return entry["colors"] * 2
-        texel = TEXEL_BYTES.get(entry.get("format"))
+        texel = TEXEL_BYTES.get(str(entry.get("format")))
         if texel is None or "width" not in entry or "height" not in entry:
             return None
         return int(entry["width"] * entry["height"] * texel)
@@ -77,7 +76,7 @@ def asset_size(entry: dict, rom: bytes, start: int) -> Optional[int]:
     return None
 
 
-def display_list_size(rom: bytes, start: int, limit: int = 0x10000) -> Optional[int]:
+def display_list_size(rom: bytes, start: int, limit: int = 0x10000) -> int | None:
     """Bytes up to and including the first G_ENDDL, or None if there is none."""
     pos = start
     while pos + 8 <= len(rom) and pos - start < limit:
@@ -114,12 +113,12 @@ class Needle:
     """What to look for: plain bytes, or a pattern when some words may differ."""
 
     data: bytes
-    pattern: Optional[re.Pattern] = None
+    pattern: re.Pattern | None = None
     # Address modulo ALIGNMENT a match must have: assets keep their alignment.
-    phase: Optional[int] = None
+    phase: int | None = None
 
     @staticmethod
-    def for_asset(kind: Optional[str], data: bytes, us: Optional[int] = None) -> "Needle":
+    def for_asset(kind: str | None, data: bytes, us: int | None = None) -> Needle:
         phase = None if us is None else us % ALIGNMENT
         if kind == "GFX":
             return Needle(data, display_list_pattern(data), phase)
@@ -138,7 +137,7 @@ class Needle:
     def find_all(self, rom: bytes, lo: int, hi: int, limit: int = 256) -> list[int]:
         """Match starts in [lo, hi], up to `limit` of them."""
         lo, end = max(0, lo), min(len(rom), hi + len(self.data))
-        found = []
+        found: list[int] = []
         if self.pattern is not None:
             pos = lo
             while len(found) < limit:
@@ -156,7 +155,7 @@ class Needle:
             pos = rom.find(self.data, pos + 1, end)
         return found
 
-    def nearest_between(self, rom: bytes, lo: int, hi: int, predicted: int) -> Optional[int]:
+    def nearest_between(self, rom: bytes, lo: int, hi: int, predicted: int) -> int | None:
         """The match in [lo, hi] closest to `predicted`, searching outwards."""
         reach = 0x100
         while True:
@@ -172,7 +171,7 @@ class Needle:
         """How many matches there are within `window` bytes of `expected`, up to `limit`."""
         return len(self.find_all(rom, expected - window, expected + window, limit))
 
-    def find_nearest(self, rom: bytes, expected: int, window: int) -> Optional[int]:
+    def find_nearest(self, rom: bytes, expected: int, window: int) -> int | None:
         """The match closest to `expected` within `window` bytes either side."""
         return self.nearest_between(rom, expected - window, expected + window, expected)
 
@@ -191,11 +190,17 @@ class Asset:
     key: str
     entry: dict
     us: int  # ROM address in the US ROM
-    size: Optional[int] = None  # None: guessed from the next asset
-    pal: Optional[int] = None
-    status: Optional[str] = None
+    size: int | None = None  # None: guessed from the next asset
+    pal: int | None = None
+    status: str | None = None
     size_used: int = 0
     needles: list = field(default_factory=list, repr=False)
+
+    @property
+    def at(self) -> int:
+        """`pal`, for an asset known to be placed."""
+        assert self.pal is not None, f"{self.file}: {self.key} isn't placed"
+        return self.pal
 
 
 @dataclass
@@ -216,7 +221,7 @@ class Locator:
     pal_rom: bytes
     near_window: int = NEAR_WINDOW
 
-    def _needles(self, asset: Asset, next_start: Optional[int]) -> list[Needle]:
+    def _needles(self, asset: Asset, next_start: int | None) -> list[Needle]:
         kind = asset.entry.get("type")
         if asset.size is not None:
             sizes = [asset.size]
@@ -240,6 +245,7 @@ class Locator:
             asset.needles = self._needles(asset, starts[following] if following < len(starts) else None)
             same = file_delta.get(asset.file)
             for needle in asset.needles:
+                hit: int | None
                 if same is not None and needle.matches_at(self.pal_rom, asset.us + same):
                     hit = asset.us + same
                 else:
@@ -259,7 +265,7 @@ class Locator:
         for group in groups.values():
             _place_changed(group)
 
-    def _search(self, needle: Needle, us: int, delta: int) -> Optional[int]:
+    def _search(self, needle: Needle, us: int, delta: int) -> int | None:
         expected = us + delta
         if needle.matches_at(self.pal_rom, expected):
             return expected
@@ -288,20 +294,20 @@ class Locator:
                 before = own_before or _closest(asset, everything, before=True)
                 after = own_after or _closest(asset, everything, before=False)
                 # Right where a neighbour in its own file says it should be.
-                exact = [asset.us + (a.pal - a.us) for a in (own_before, own_after) if a is not None]
+                exact = [asset.us + (a.at - a.us) for a in (own_before, own_after) if a is not None]
                 needle, pos = next(
                     ((n, p) for p in exact for n in asset.needles if n.matches_at(self.pal_rom, p)), (None, None)
                 )
-                if needle is not None:
+                if needle is not None and pos is not None:
                     self._place(asset, pos, needle)
                     continue
                 # Otherwise the match closest to that, between the neighbours.
                 anchor = own_before or own_after or before or after
                 if anchor is None:
                     continue
-                predicted = asset.us + (anchor.pal - anchor.us)
-                lo = before.pal if before else predicted - self.near_window
-                hi = after.pal if after else predicted + self.near_window
+                predicted = asset.us + (anchor.at - anchor.us)
+                lo = before.at if before else predicted - self.near_window
+                hi = after.at if after else predicted + self.near_window
                 if lo > hi:
                     # The neighbours swapped places in PAL: no "between".
                     lo, hi = predicted - self.near_window, predicted + self.near_window
@@ -312,15 +318,20 @@ class Locator:
                         break
 
 
-def _closest(asset: Asset, group: list[Asset], before: bool) -> Optional[Asset]:
+def _closest(asset: Asset, group: list[Asset], before: bool) -> Asset | None:
     """The placed asset of `group` closest before (or after) `asset` in the US ROM."""
     best = None
     for other in group:
         if other is asset or other.pal is None:
             continue
-        if before and other.us <= asset.us and (best is None or other.us >= best.us):
-            best = other
-        elif not before and other.us > asset.us and (best is None or other.us < best.us):
+        if (
+            before
+            and other.us <= asset.us
+            and (best is None or other.us >= best.us)
+            or not before
+            and other.us > asset.us
+            and (best is None or other.us < best.us)
+        ):
             best = other
     return best
 
@@ -337,12 +348,12 @@ def _place_changed(group: list[Asset]) -> None:
         before = next((a for a in reversed(group[:index]) if a.status == Status.FOUND), None)
         after = next((a for a in group[index + 1 :] if a.status == Status.FOUND), None)
         delta = None
-        if before and after and before.pal - before.us == after.pal - after.us:
-            delta = before.pal - before.us
+        if before and after and before.at - before.us == after.at - after.us:
+            delta = before.at - before.us
         elif after and asset.size is not None and asset.us + asset.size == after.us:
-            delta = after.pal - after.us
+            delta = after.at - after.us
         elif before and before.size is not None and before.us + before.size == asset.us:
-            delta = before.pal - before.us
+            delta = before.at - before.us
         if delta is not None and not _overlaps(asset.us + delta, asset.size or 1, group):
             asset.pal = asset.us + delta
             asset.status = Status.CHANGED
@@ -355,6 +366,6 @@ def _overlaps(start: int, size: int, group: list[Asset]) -> bool:
     for other in group:
         if other.status != Status.FOUND or not other.size_used:
             continue
-        if start < other.pal + other.size_used and other.pal < start + size:
+        if start < other.at + other.size_used and other.at < start + size:
             return True
     return False

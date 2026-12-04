@@ -8,6 +8,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from test_messages import archive  # noqa: E402
+
 from make_pal_yamls import (  # noqa: E402
     FileRelocation,
     dangling_pointers,
@@ -16,7 +18,6 @@ from make_pal_yamls import (  # noqa: E402
     read_rom,
     relocate_files,
 )
-from test_messages import archive  # noqa: E402
 from relocate import Asset, Status  # noqa: E402
 from yamlfile import AssetFile, Config  # noqa: E402
 
@@ -36,7 +37,7 @@ class ReadRomTest(unittest.TestCase):
 
     def test_every_byte_order_reads_big_endian(self):
         z64 = bytes.fromhex("80371240") + bytes(range(1, 13))
-        v64 = bytes(b for pair in zip(z64[1::2], z64[0::2]) for b in pair)
+        v64 = bytes(b for pair in zip(z64[1::2], z64[0::2], strict=True) for b in pair)
         n64 = b"".join(z64[pos : pos + 4][::-1] for pos in range(0, len(z64), 4))
         self.assertEqual(self.read(z64), z64)
         self.assertEqual(self.read(v64), z64)

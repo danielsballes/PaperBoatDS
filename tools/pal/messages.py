@@ -50,10 +50,10 @@ def read_archive(rom: bytes, base: int) -> list[list[Message]]:
         else:
             raise ValueError(f"section {index:#x} at 0x{base + table:X} has no end marker")
         ends = offsets[1:] + [table]
-        for offset, end in zip(offsets, ends):
+        for offset, end in zip(offsets, ends, strict=True):
             if not 0 < offset < end:
                 raise ValueError(f"section {index:#x} has an out-of-order message at 0x{offset:X}")
-        sections.append([Message(offset, end - offset) for offset, end in zip(offsets, ends)])
+        sections.append([Message(offset, end - offset) for offset, end in zip(offsets, ends, strict=True)])
     else:
         raise ValueError(f"archive at 0x{base:X} has no section table end")
     return sections
@@ -82,7 +82,7 @@ def match_sections(
     if len(us) != len(pal):
         raise ValueError(f"the archives have {len(us)} and {len(pal)} sections")
     matches = []
-    for section, (us_messages, pal_messages) in enumerate(zip(us, pal)):
+    for section, (us_messages, pal_messages) in enumerate(zip(us, pal, strict=True)):
         us_text = [message_bytes(us_rom, us_base, message) for message in us_messages]
         pal_text = [message_bytes(pal_rom, pal_base, message) for message in pal_messages]
         if len(us_messages) == len(pal_messages):

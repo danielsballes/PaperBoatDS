@@ -112,6 +112,21 @@ cd android
 - `-Ppaperboat.jvmOnly` leaves the native build out of the configuration, so these checks run
   without the NDK (CI uses it). Never pass it when building an APK.
 
+### Python (`tools/pal`)
+
+```sh
+cd tools/pal
+pip install --user ruff==0.17.6 mypy==2.4.1 types-PyYAML==6.0.12.20261122 pyyaml==6.0.4
+ruff format . && ruff check --fix .              # fix format and lint
+ruff format --check . && ruff check . && mypy
+python3 -m unittest discover -s tests
+```
+
+- **Format and lint:** ruff (120 columns; rules in `tools/pal/pyproject.toml`).
+- **Types:** mypy, standard mode.
+- **Unit tests:** `unittest`, on synthetic ROMs, never game data.
+- Only `tools/pal`: the rest of `tools/` is the decomp's, kept as upstream has it.
+
 ### On the device (AYN Thor)
 
 CI can't run the game on a device, so nothing Android is done until it has been checked on the
@@ -135,7 +150,7 @@ Not in the repo, not in the APK, not in the tests. Tests build synthetic inputs.
 
 | Workflow | When | What |
 |---|---|---|
-| `quality.yml` | Every push and PR | commitlint, C++ tests with clang-tidy, ktlint, detekt and Kotlin tests |
+| `quality.yml` | Every push and PR | commitlint, C++ tests with clang-tidy, ktlint, detekt and Kotlin tests, ruff, mypy and Python tests |
 | `clang-format.yml` | Every PR | Formatting of `src/port` and `tests/` |
 | `build.yml` | Pushes to `main` and PRs | Builds Linux and Android. Run it by hand with "all platforms" for Windows, macOS, iOS and web |
 | `release.yml` | Pushes to `main` | semantic-release and the APK |

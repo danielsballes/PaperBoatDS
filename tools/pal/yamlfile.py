@@ -15,8 +15,8 @@ its US original.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Set
 from dataclasses import dataclass, field
-from typing import Callable, Optional
 
 import yaml
 
@@ -31,10 +31,10 @@ _SEGMENT_LINE = re.compile(r"^(\s*- \[)\s*(0x[0-9A-Fa-f]+|\d+),\s*(0x[0-9A-Fa-f]
 @dataclass
 class Config:
     segments: dict[int, int] = field(default_factory=dict)
-    virtual: Optional[tuple[int, int]] = None
+    virtual: tuple[int, int] | None = None
 
     @staticmethod
-    def parse(node: Optional[dict]) -> "Config":
+    def parse(node: dict | None) -> Config:
         node = node or {}
         segments = {}
         for pair in node.get("segments") or []:
@@ -44,7 +44,7 @@ class Config:
         virtual = node.get("virtual")
         return Config(segments, (int(virtual[0]), int(virtual[1])) if virtual else None)
 
-    def segment_of(self, value: int) -> Optional[int]:
+    def segment_of(self, value: int) -> int | None:
         """The configured segment an offset is written in, if any."""
         segment = value >> 24
         return segment if 0 < segment < 0x20 and segment in self.segments else None
@@ -83,7 +83,7 @@ class AssetFile:
     entries: dict[str, dict]
 
     @staticmethod
-    def load(path: str, text: str) -> "AssetFile":
+    def load(path: str, text: str) -> AssetFile:
         data = yaml.safe_load(text) or {}
         config = Config.parse(data.get(":config"))
         entries = {
@@ -97,7 +97,7 @@ class AssetFile:
         self,
         new_config: Config,
         fields: dict[str, dict[str, int]],
-        dropped: set[str] = frozenset(),
+        dropped: Set[str] = frozenset(),
     ) -> str:
         """The file text with `new_config`, the new values in `fields`
         (key -> field -> value) and the entries in `dropped` removed."""
@@ -120,14 +120,19 @@ class AssetFile:
                     continue
             elif key == ":config" and new_config.virtual and _VIRTUAL_LINE.match(line):
                 vram, rom = new_config.virtual
+                # sub() calls the lambda before the loop moves on; B023 can't tell.
                 line = _VIRTUAL_LINE.sub(
-                    lambda m: f"{m.group(1)}{hex_like(vram, m.group(2))}, {hex_like(rom, m.group(3))}]", line
+                    lambda m: f"{m.group(1)}{hex_like(vram, m.group(2))}, {hex_like(rom, m.group(3))}]",  # noqa: B023
+                    line,
                 )
             elif key == ":config" and _SEGMENT_LINE.match(line) and segment_index < len(old_segments):
                 segment = old_segments[segment_index][0]
                 segment_index += 1
                 base = new_segments[segment]
-                line = _SEGMENT_LINE.sub(lambda m: f"{m.group(1)}{m.group(2)}, {hex_like(base, m.group(3))}]", line)
+                line = _SEGMENT_LINE.sub(
+                    lambda m: f"{m.group(1)}{m.group(2)}, {hex_like(base, m.group(3))}]",  # noqa: B023
+                    line,
+                )
             elif key in fields and line.lstrip().startswith("{"):
                 line = _set_fields(line, fields[key])
             out.append(line)
@@ -172,8 +177,8 @@ def _same_number(text: str, value: int) -> bool:
 
 
 def rewrite_fields(
-    entry: dict, config: Config, new_config: Config, relocate: Callable[[int], Optional[int]]
-) -> Optional[dict[str, int]]:
+    entry: dict, config: Config, new_config: Config, relocate: Callable[[int], int | None]
+) -> dict[str, int] | None:
     """New values for the address fields of one entry, or None if one can't be relocated."""
     values = {}
     for name in ADDRESS_FIELDS:

@@ -47,4 +47,5 @@ any display list pointer that lands on no asset (it should be empty). Changed
 assets are mostly map texture palettes whose unused entries hold leftover
 bytes, and a few redrawn textures.
 
-Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`.
+Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
+lint and types: ruff and mypy (see `CONTRIBUTING.md`).
