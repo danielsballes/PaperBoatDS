@@ -21,8 +21,11 @@ Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before sta
 
 ## Repository
 - Local path: `/home/daniel/proyectos/pm64-thor`.
-- `origin` → `git@github.com:danielsballes/PaperBoatDS.git` (**private**, GitHub Free: no
-  branch protection, so required checks can't be enforced; merge only when CI is green).
+- `origin` → `git@github.com:danielsballes/PaperBoatDS.git` (public). A ruleset on `main`
+  requires pull requests (squash only) and the Linux, Android, C++, Kotlin, clang-format and
+  Conventional commits checks. A required check must always report: skip a job with `if:`
+  (skipped counts as passed), never a whole workflow with `paths`/`paths-ignore`, or the PR
+  stays blocked (see the `changes` job in `build.yml`).
 - `paperboat` → HarbourMasters/PaperBoat (the engine, CC0; default branch `develop`). Fetch
   only; push is disabled.
 - `peanuts` → igawa6/peanuts-native (UI reference, GPL-3.0-or-later). Fetch only; push is
