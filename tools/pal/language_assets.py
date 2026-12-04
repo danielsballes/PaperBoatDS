@@ -19,7 +19,6 @@ import argparse
 import os
 import re
 from dataclasses import dataclass
-from typing import Optional
 
 import yaml
 
@@ -53,7 +52,7 @@ class LanguageAsset:
     offset: int  # PAL ROM address of the image
     width: int
     height: int
-    palette: Optional[int] = None  # PAL ROM address of its palette (CI formats)
+    palette: int | None = None  # PAL ROM address of its palette (CI formats)
 
     @property
     def palette_colors(self) -> int:

@@ -513,8 +513,8 @@ def main() -> None:
 
     overrides: dict = {}
     if os.path.exists(args.overrides):
-        with open(args.overrides) as text:
-            overrides = yaml.safe_load(text) or {}
+        with open(args.overrides) as source:
+            overrides = yaml.safe_load(source) or {}
 
     files = load_files(args.us_yaml)
     message_file = next(f for f in files if f.path == MESSAGES_FILE)
@@ -527,8 +527,8 @@ def main() -> None:
     with open(args.index_table, "w") as out:
         out.write(messages.index_table)
 
-    with open(args.language_assets) as text:
-        language_assets = read_table(text.read())
+    with open(args.language_assets) as table:
+        language_assets = read_table(table.read())
     for path, text in emit_yamls(language_assets).items():
         if path in result["files"]:
             raise SystemExit(f"{path}: a per-language YAML would replace a relocated one")
