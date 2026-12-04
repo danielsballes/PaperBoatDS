@@ -548,6 +548,16 @@ void filemenu_draw_contents_option_right(
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
+    if (FILEMENU_PAL) {
+        // PAL centres "Cancel" per language (pmret/papermario).
+        s32 offset = D_filemenu_802508F0[gCurrentLanguage];
+
+        if (menu->col == 2 && menu->row == 2) {
+            filemenu_set_cursor_goal_pos(WIN_FILES_OPTION_RIGHT, baseX + offset - 10, baseY + 8);
+        }
+        filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_CANCEL), baseX + offset, baseY + 2, 255, 0, 1);
+        return;
+    }
     if (menu->col == 2 && menu->row == 2) {
         filemenu_set_cursor_goal_pos(WIN_FILES_OPTION_RIGHT, baseX + 8, baseY + 8);
     }
