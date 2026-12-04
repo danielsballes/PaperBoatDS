@@ -15,6 +15,14 @@ extern "C" {
 // language lacks: the caller then loads the English asset.
 uint8_t* GameLanguage_LoadMessage(uint32_t msgID);
 
+// Whether the file select draws the PAL layout: the PAL ROM in a language
+// other than English (port/lang/FileMenuMessages.h).
+int32_t GameLanguage_UsesPalFileMenu(void);
+
+// The PAL table index of file select message `usMessage` (enum
+// FileMenuMessages, US numbering), or -1 if PAL lacks it.
+int32_t GameLanguage_FileMenuPalMessage(int32_t usMessage);
+
 #ifdef __cplusplus
 }
 
