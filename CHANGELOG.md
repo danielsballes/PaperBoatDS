@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.6.0...v0.7.0) (2026-12-04)
+
+### Features
+
+* **filemenu:** show the PAL file select in German, French and Spanish ([#35](https://github.com/danielsballes/PaperBoatDS/issues/35)) ([e91d9bb](https://github.com/danielsballes/PaperBoatDS/commit/e91d9bb9aeff804fad755dc686f415f32be986ab))
+* **filemenu:** show the PAL name entry keyboard in German, French and Spanish ([#36](https://github.com/danielsballes/PaperBoatDS/issues/36)) ([28151e7](https://github.com/danielsballes/PaperBoatDS/commit/28151e7e2129df44e8e30918c0717b2183ed91e9))
+* **pal:** extract the PAL per-language images of the file select ([#32](https://github.com/danielsballes/PaperBoatDS/issues/32)) ([1d3138d](https://github.com/danielsballes/PaperBoatDS/commit/1d3138d174f6c4ac3608f1349a46686dd77daa74)), references [#34](https://github.com/danielsballes/PaperBoatDS/issues/34)
+
+### Documentation
+
+* plan optional PAL gameplay fixes as phase 7 ([#31](https://github.com/danielsballes/PaperBoatDS/issues/31)) ([4b7e49f](https://github.com/danielsballes/PaperBoatDS/commit/4b7e49f2433ba2aaf6ab395f9dc2378055dd7a3d))
+
+### Continuous Integration
+
+* lint and type-check the Python tools with ruff and mypy ([#34](https://github.com/danielsballes/PaperBoatDS/issues/34)) ([3bf8d88](https://github.com/danielsballes/PaperBoatDS/commit/3bf8d88953e69910917cd2d26bd78c6a72583d61))
+* skip Linux and Android builds per job so docs PRs can merge ([#33](https://github.com/danielsballes/PaperBoatDS/issues/33)) ([2bdd177](https://github.com/danielsballes/PaperBoatDS/commit/2bdd17797ddda250077e15ee36b03508bb9c81de)), references [#31](https://github.com/danielsballes/PaperBoatDS/issues/31)
+
 ## [0.6.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.5.0...v0.6.0) (2026-12-02)
 
 ### Features
