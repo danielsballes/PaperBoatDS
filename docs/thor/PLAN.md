@@ -91,6 +91,12 @@ Already verified (all read-only):
   file select, graphics with per-language text such as the title or chapter cards) are handled
   with a `gRomRegion`/`gGameLanguage` flag **at runtime**, not with `#ifdef VERSION_PAL`.
   StarHaven's EU→US table is the guide.
+  - The language is picked in Settings > General > Language (done in step 3a). PAL per-language
+    graphics and layouts are ported section by section in step 3b, starting with the file
+    select: with the PAL ROM and a language other than English the PAL code runs, otherwise the
+    US code, unchanged.
+  - **Optional, last** (decided 2026-12-03): the PAL language selection screen at boot. The menu
+    setting already covers choosing the language.
 - Bonus: the game runs at US speed (30/60) rather than PAL's 50 Hz logic.
 - **Debug jump tools** (decided 2026-12-01). Checking PAL assets and reproducing bugs means
   reaching specific scenes fast: per-language graphics (title, chapter cards) and battles such
@@ -186,6 +192,19 @@ Already verified (all read-only):
     and back up the current save automatically before overwriting it.
 - Tests: a round trip (import then export must give the same slot bytes) with test saves we
   create ourselves, never with ROM data.
+
+## Phase 7 (optional): PAL gameplay fixes
+The port runs the US game code with either ROM. A few `VERSION_PAL` blocks are gameplay fixes
+rather than language or 50 Hz timing changes; they can be offered as options in
+**Enhancements > Gameplay**, off by default, so the US behaviour stays the default with either ROM.
+- **Kooky Cookie** (decided 2026-12-02): eaten in battle, the US version restores its FP twice
+  (30 instead of the 15 its description says); PAL restores it once. Option "Kooky Cookie: PAL
+  FP Fix". Code and unit tests are written on the local branch `feat/kooky-cookie-pal-fix`
+  (`src/battle/move/item/strange_cake.c`, `src/port/enhancements/gameplay/KookyCookie*`), not
+  yet tested in game.
+- Checked and not needed: the Electro Pop's code differs between US and PAL, but both restore
+  15 FP.
+- Before adding more, review the remaining non-language `VERSION_PAL` blocks one by one.
 
 ## Future (optional): Vulkan renderer on Android
 Only if OpenGL ES on Adreno causes problems that can't be worked around, or performance or
