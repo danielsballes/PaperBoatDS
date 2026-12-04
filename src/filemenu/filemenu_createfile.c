@@ -31,6 +31,9 @@ extern u8 D_filemenu_80250960[];
 // Whether the name entry was opened with the PAL layout. Fixed on entry, so a
 // language change while it is open can't put the cursor outside the grid.
 static s32 filemenu_createfile_pal = false;
+
+static void filemenu_draw_keyboard(MenuPanel* menu, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity,
+                                   s32 darkening);
 #define CREATEFILE_PAL (filemenu_createfile_pal)
 
 MenuWindowBP filemenu_createfile_windowBPs[] = {
@@ -170,7 +173,7 @@ s32 msg_get_print_char_width(s32 character, s32 charset, s32 variation, f32 msgS
 #define FILEMENU_C9_OFFSET  (CREATEFILE_PAL ? 16 : 5)
 #define KEYBOARD_COL_WIDTH 19
 
-void filemenu_draw_contents_choose_name(
+static void filemenu_draw_keyboard(
     MenuPanel* menu,
     s32 baseX, s32 baseY,
     s32 width, s32 height,
@@ -309,6 +312,20 @@ void filemenu_draw_contents_choose_name(
                                      baseX + 2 + menu->col * KEYBOARD_COL_WIDTH,
                                      baseY + 13 + menu->row * KEYBOARD_ROW_HEIGHT);
     }
+}
+
+void filemenu_draw_contents_choose_name(
+    MenuPanel* menu,
+    s32 baseX, s32 baseY,
+    s32 width, s32 height,
+    s32 opacity, s32 darkening
+) {
+    // The keyboard's special symbols (Back, End) follow its layout, not the
+    // current language: the US ones are words, the PAL ones an arrow and a
+    // shorter word, each placed for its own layout.
+    filemenu_symbolsLayout = CREATEFILE_PAL ? FILEMENU_SYMBOLS_PAL : FILEMENU_SYMBOLS_US;
+    filemenu_draw_keyboard(menu, baseX, baseY, width, height, opacity, darkening);
+    filemenu_symbolsLayout = FILEMENU_SYMBOLS_FOLLOW_LANGUAGE;
 }
 
 void filemenu_choose_name_apply_layout(void) {

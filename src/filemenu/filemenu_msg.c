@@ -629,7 +629,8 @@ void filemenu_draw_message(u8* message, s32 x, s32 y, s32 alpha, s32 color, u32 
 #if VERSION_PAL
             message = (u8*) filemenu_specialSymbols[gCurrentLanguage][(uintptr_t) message - 0xC6];
 #else
-            if (FILEMENU_PAL) {
+            if (filemenu_symbolsLayout == FILEMENU_SYMBOLS_FOLLOW_LANGUAGE ? FILEMENU_PAL
+                                                                           : filemenu_symbolsLayout == FILEMENU_SYMBOLS_PAL) {
                 message = filemenu_specialSymbols_pal[gCurrentLanguage][(uintptr_t) message - 0xC6];
             } else {
                 message = (u8*)filemenu_specialSymbols[(uintptr_t) message - 0xC6];
@@ -661,6 +662,8 @@ void filemenu_draw_message(u8* message, s32 x, s32 y, s32 alpha, s32 color, u32 
         }
     }
 }
+
+s32 filemenu_symbolsLayout = FILEMENU_SYMBOLS_FOLLOW_LANGUAGE;
 
 u8* filemenu_get_menu_message(s32 idx) {
 #if VERSION_PAL
