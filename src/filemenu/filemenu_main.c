@@ -28,7 +28,8 @@ extern HudScript HES_OptionMonoOff;
 extern HudScript HES_OptionStereoOn;
 extern HudScript HES_OptionStereoOff;
 
-#if VERSION_PAL
+// The PAL file select's per-language layout (filemenu_pal_msg.c), used when
+// FILEMENU_PAL: the PAL ROM in a language other than English.
 extern u8 D_filemenu_802508D0[4];
 extern u8 D_filemenu_802508D4[4];
 extern u8 D_filemenu_802508D8[4];
@@ -41,12 +42,8 @@ extern u8 D_filemenu_802508F0[4];
 extern u8 D_filemenu_802508F4[4];
 extern u8 D_filemenu_80250938[4];
 extern u8 D_filemenu_8025093C[4];
-#define COPY_OFFSET_X (D_filemenu_8025093C[gCurrentLanguage])
-#define SAVE_OFFSET_X (D_filemenu_80250938[gCurrentLanguage])
-#else
-#define SAVE_OFFSET_X 25
-#define COPY_OFFSET_X 16
-#endif
+#define COPY_OFFSET_X (FILEMENU_PAL ? D_filemenu_8025093C[gCurrentLanguage] : 16)
+#define SAVE_OFFSET_X (FILEMENU_PAL ? D_filemenu_80250938[gCurrentLanguage] : 25)
 
 BSS u8 filemenu_filename[8];
 
@@ -94,7 +91,6 @@ HudScript* filemenu_main_hudScripts[][20] = {
         &HES_OptionMonoOff,
         &HES_OptionStereoOn, &HES_OptionStereoOff,
     },
-#if VERSION_PAL
     [LANGUAGE_DE] = {
         &HES_Spirit1, &HES_Spirit2, &HES_Spirit3, &HES_Spirit4, &HES_Spirit5, &HES_Spirit6, &HES_Spirit7,
         &HES_Spirit1Missing, &HES_Spirit2Missing, &HES_Spirit3Missing, &HES_Spirit4Missing, &HES_Spirit5Missing,
@@ -116,7 +112,6 @@ HudScript* filemenu_main_hudScripts[][20] = {
         &HES_OptionMonoOff_es,
         &HES_OptionStereoOn_es, &HES_OptionStereoOff_es,
     }
-#endif
 };
 
 u8 filemenu_main_gridData[] = {
@@ -389,12 +384,33 @@ void filemenu_draw_contents_title(
     // filemenu_draw_message(msgBuf, (SCREEN_WIDTH - msgWidth) / 2, 245 - baseY, 255, 0, 0);
 }
 
+// The language the file select's icons were made in. The language can change
+// while the menu is open (Settings > General > Language): the messages follow
+// at once, so the icons with words on them follow too.
+static s32 filemenu_mainHIDsLanguage = LANGUAGE_DEFAULT;
+
+static void filemenu_main_follow_language(void) {
+    s32 row = LANGUAGE_ROW(filemenu_main_hudScripts);
+    s32 i;
+
+    if (row == filemenu_mainHIDsLanguage) {
+        return;
+    }
+    for (i = 0; i < ARRAY_COUNT(filemenu_mainHIDs); i++) {
+        if (filemenu_main_hudScripts[row][i] != filemenu_main_hudScripts[filemenu_mainHIDsLanguage][i]) {
+            hud_element_set_script(filemenu_mainHIDs[i], filemenu_main_hudScripts[row][i]);
+        }
+    }
+    filemenu_mainHIDsLanguage = row;
+}
+
 void filemenu_draw_contents_stereo(
     MenuPanel* menu,
     s32 baseX, s32 baseY,
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
+    filemenu_main_follow_language();
     if (gGameStatusPtr->soundOutputMode == SOUND_OUT_STEREO) {
         hud_element_set_render_pos(filemenu_mainHIDs[18], baseX + 34, baseY + 10);
         hud_element_draw_without_clipping(filemenu_mainHIDs[18]);
@@ -410,6 +426,7 @@ void filemenu_draw_contents_mono(
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
+    filemenu_main_follow_language();
     if (gGameStatusPtr->soundOutputMode == SOUND_OUT_MONO) {
         hud_element_set_render_pos(filemenu_mainHIDs[16], baseX + 34, baseY + 10);
         hud_element_draw_without_clipping(filemenu_mainHIDs[16]);
@@ -431,8 +448,8 @@ void filemenu_draw_contents_option_left(
     filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_DELETE_FILE), baseX + 8 + OFFSET_WIDTH, baseY + 2, 255, 0, 1);
 }
 
-#if VERSION_PAL
-void filemenu_draw_contents_option_center(
+// The PAL layout (FILEMENU_PAL).
+static void filemenu_draw_contents_option_center_pal(
     MenuPanel* menu,
     s32 baseX, s32 baseY,
     s32 width, s32 height,
@@ -465,13 +482,18 @@ void filemenu_draw_contents_option_center(
 
     filemenu_draw_message(filemenu_get_menu_message(msgIdx), baseX + xOffset, baseY + yOffset + 2, 255, 0, 1);
 }
-#else
+
 void filemenu_draw_contents_option_center(
     MenuPanel* menu,
     s32 baseX, s32 baseY,
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
+    if (FILEMENU_PAL) {
+        filemenu_draw_contents_option_center_pal(menu, baseX, baseY, width, height, opacity, darkening);
+        return;
+    }
+
     s32 msgIdx;
     s32 xOffset;
     s32 yOffset;
@@ -499,7 +521,6 @@ void filemenu_draw_contents_option_center(
 
     filemenu_draw_message(filemenu_get_menu_message(msgIdx), baseX + xOffset, baseY + yOffset + 2, 255, 0, 1);
 }
-#endif
 
 void filemenu_draw_contents_option_right(
     MenuPanel* menu,
@@ -529,11 +550,7 @@ void filemenu_draw_contents_file_info(s32 fileIdx,
     const int MAX_DISPLAYED_TIME = 100*60*60*60 - 1; // 100 hours minus one frame at 60 fps
 
     if (!gSaveSlotMetadata[fileIdx].hasData) {
-#if VERSION_PAL
-        xOffset = D_filemenu_802508E0[gCurrentLanguage];
-#else
-        xOffset = 50;
-#endif
+        xOffset = FILEMENU_PAL ? D_filemenu_802508E0[gCurrentLanguage] : 50;
         filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_NEW), baseX + xOffset, baseY + 20, 255, 0xA, 0);
         return;
     }
@@ -552,30 +569,18 @@ void filemenu_draw_contents_file_info(s32 fileIdx,
     }
 
     if (gSaveSlotSummary[fileIdx].timePlayed == 0) {
-#if VERSION_PAL
-        xOffset = D_filemenu_802508E4[gCurrentLanguage];
-#else
-        xOffset = 30;
-#endif
+        xOffset = FILEMENU_PAL ? D_filemenu_802508E4[gCurrentLanguage] : 30;
         filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_FIRST_PLAY), baseX + xOffset, baseY + 20, 255, 0xA, 0);
         return;
     }
 
-#if VERSION_PAL
-    xOffset = D_filemenu_802508D8[gCurrentLanguage];
-#else
-    xOffset = 34;
-#endif
+    xOffset = FILEMENU_PAL ? D_filemenu_802508D8[gCurrentLanguage] : 34;
     filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_LEVEL), baseX + xOffset, baseY + 10, 255, 0xA, 1);
     temp_s3_2 = gSaveSlotSummary[fileIdx].level;
     temp_s3 = temp_s3_2;
     draw_number(temp_s3 / 10, baseX + 79, baseY + 10 + NUMBER_OFFSET_Y, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_STANDARD, 255, DRAW_NUMBER_STYLE_MONOSPACE);
     draw_number(temp_s3 % 10, baseX + 88, baseY + 10 + NUMBER_OFFSET_Y, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_STANDARD, 255, DRAW_NUMBER_STYLE_MONOSPACE);
-#if VERSION_PAL
-    xOffset = D_filemenu_802508DC[gCurrentLanguage];
-#else
-    xOffset = 11;
-#endif
+    xOffset = FILEMENU_PAL ? D_filemenu_802508DC[gCurrentLanguage] : 11;
     filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_PLAY_TIME), baseX + xOffset, baseY + 24, 255, 0xA, 1);
 
     temp_s3_2 = gSaveSlotSummary[fileIdx].timePlayed;
@@ -607,8 +612,8 @@ void filemenu_draw_contents_file_info(s32 fileIdx,
     }
 }
 
-#if VERSION_PAL
-void filemenu_draw_contents_file_title(
+// The PAL layout (FILEMENU_PAL).
+static void filemenu_draw_contents_file_title_pal(
     s32 fileIdx,
     MenuPanel* menu,
     s32 baseX, s32 baseY,
@@ -621,7 +626,7 @@ void filemenu_draw_contents_file_title(
 
     filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_OK), baseX + FILE_X, baseY + 1, 255, 0, 1);
 
-    if (!gSaveSlotHasData[fileIdx]) {
+    if (!gSaveSlotMetadata[fileIdx].hasData) {
         filemenu_draw_message(filemenu_get_menu_message(fileIdx + FILE_MESSAGE_PAL_UNK3),
             baseX + D_filemenu_802508D0[gCurrentLanguage], baseY + 1, 255, 0, 1);
     } else {
@@ -639,7 +644,7 @@ void filemenu_draw_contents_file_title(
             baseY + 1, 255, 0, 1, 9);
         }
 }
-#else
+
 void filemenu_draw_contents_file_title(
     s32 fileIdx,
     MenuPanel* menu,
@@ -647,6 +652,11 @@ void filemenu_draw_contents_file_title(
     s32 width, s32 height,
     s32 opacity, s32 darkening)
 {
+    if (FILEMENU_PAL) {
+        filemenu_draw_contents_file_title_pal(fileIdx, menu, baseX, baseY, width, height, opacity, darkening);
+        return;
+    }
+
     if (filemenu_currentMenu == FILE_MENU_MAIN && menu->selected == fileIdx) {
         filemenu_set_cursor_goal_pos(fileIdx + 60, baseX - 3, baseY + 8);
     }
@@ -663,7 +673,6 @@ void filemenu_draw_contents_file_title(
             baseX + FILE_NAME_X, baseY + 1, 255, 0, 1, 9);
     }
 }
-#endif
 
 void filemenu_draw_contents_file_0_info(
     MenuPanel* menu,
@@ -740,8 +749,9 @@ void filemenu_draw_contents_file_3_title(
 void filemenu_main_init(MenuPanel* menu) {
     s32 i;
 
+    filemenu_mainHIDsLanguage = LANGUAGE_ROW(filemenu_main_hudScripts);
     for (i = 0; i < ARRAY_COUNT(filemenu_mainHIDs); i++) {
-        filemenu_mainHIDs[i] = hud_element_create(filemenu_main_hudScripts[LANGUAGE_ROW(filemenu_main_hudScripts)][i]);
+        filemenu_mainHIDs[i] = hud_element_create(filemenu_main_hudScripts[filemenu_mainHIDsLanguage][i]);
         hud_element_set_flags(filemenu_mainHIDs[i], HUD_ELEMENT_FLAG_MANUAL_RENDER);
     }
 

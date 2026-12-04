@@ -629,7 +629,11 @@ void filemenu_draw_message(u8* message, s32 x, s32 y, s32 alpha, s32 color, u32 
 #if VERSION_PAL
             message = (u8*) filemenu_specialSymbols[gCurrentLanguage][(uintptr_t) message - 0xC6];
 #else
-            message = (u8*)filemenu_specialSymbols[(uintptr_t) message - 0xC6];
+            if (FILEMENU_PAL) {
+                message = filemenu_specialSymbols_pal[gCurrentLanguage][(uintptr_t) message - 0xC6];
+            } else {
+                message = (u8*)filemenu_specialSymbols[(uintptr_t) message - 0xC6];
+            }
 #endif
         }
     }
@@ -662,7 +666,14 @@ u8* filemenu_get_menu_message(s32 idx) {
 #if VERSION_PAL
     return gFileMenuMessages_intl[gCurrentLanguage][idx];
 #else
-    return (u8*)gFileMenuMessages[idx];
+    if (FILEMENU_PAL) {
+        // PAL numbers its messages differently (port/lang/FileMenuMessages.h).
+        s32 palIdx = GameLanguage_FileMenuPalMessage(idx);
+        if (palIdx >= 0) {
+            return gFileMenuMessages_intl[gCurrentLanguage][palIdx];
+        }
+    }
+    return idx < (s32) ARRAY_COUNT(gFileMenuMessages) ? (u8*)gFileMenuMessages[idx] : (u8*)gFileMenuMessages[0];
 #endif
 }
 
@@ -685,7 +696,10 @@ void filemenu_draw_file_name(u8* filename, s32 length, s32 x, s32 y, s32 alpha, 
 
             filemenu_draw_message((u8*)c, x + (i * charWidth) + offset, y, alpha, arg5, arg6);
 #else
-            filemenu_draw_message((u8*)c, x + (i * charWidth), y, alpha, arg5, arg6);
+            // The PAL layout centres each letter in its cell.
+            s32 offset = FILEMENU_PAL ? (8 - msg_get_print_char_width(c, 0, 0, 1.0f, 0, 1)) / 2 : 0;
+
+            filemenu_draw_message((u8*)c, x + (i * charWidth) + offset, y, alpha, arg5, arg6);
 #endif
         }
     }
