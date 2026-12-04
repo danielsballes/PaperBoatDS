@@ -23,8 +23,15 @@ namespace FileMenu = Paperboat::FileMenu;
 static_assert(Language::kEnglish == LANGUAGE_EN && Language::kGerman == LANGUAGE_DE);
 static_assert(Language::kFrench == LANGUAGE_FR && Language::kSpanish == LANGUAGE_ES);
 static_assert(FileMenu::kUsMessageCount == FILE_MESSAGE_PERIOD_34 + 1);
-static_assert(FileMenu::kPalUnk1 == FILE_MESSAGE_PAL_UNK1 && FileMenu::kPalUnk2 == FILE_MESSAGE_PAL_UNK2);
-static_assert(FileMenu::kPalFileNumber == FILE_MESSAGE_PAL_UNK3);
+static_assert(
+    FileMenu::kPalFile20 == FILE_MESSAGE_PAL_FILE_20 && FileMenu::kPalQuestion24 == FILE_MESSAGE_PAL_QUESTION_24
+);
+static_assert(
+    FileMenu::kPalPeriod30 == FILE_MESSAGE_PAL_PERIOD_30 && FileMenu::kPalArticle == FILE_MESSAGE_PAL_ARTICLE
+);
+static_assert(
+    FileMenu::kPalFileNum1 == FILE_MESSAGE_PAL_FILENUM_1 && FILE_MESSAGE_PAL_FILENUM_4 == FileMenu::kPalFileNum1 + 3
+);
 
 namespace {
 

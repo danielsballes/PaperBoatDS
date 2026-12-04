@@ -2,14 +2,14 @@
 #include "filemenu.h"
 #include "hud_element.h"
 
-#if VERSION_PAL
+// The PAL file select's per-language layout (filemenu_pal_msg.c), used when
+// FILEMENU_PAL.
 extern u8 D_filemenu_802508FC[];
 extern u8 D_filemenu_80250934[];
 extern u8 D_filemenu_80250948[];
 extern u8 D_filemenu_8025094C[];
 extern s8 D_filemenu_80250950[];
 extern u8 D_filemenu_80250968[];
-#endif
 
 #if VERSION_IQUE
 #define CREATE_SUCCESS_NUMBER_X 49
@@ -56,16 +56,12 @@ MenuPanel filemenu_info_menuBP = {
     .fpCleanup = &filemenu_info_cleanup
 };
 
-void filemenu_info_draw_message_contents(
-    MenuPanel* menu,
-    s32 baseX, s32 baseY,
-    s32 width, s32 height,
-    s32 opacity, s32 darkening
-) {
-#if VERSION_PAL
+// The PAL layout (FILEMENU_PAL), from pmret/papermario: each piece placed
+// after the previous one with per-language widths.
+static void filemenu_info_draw_message_contents_pal(MenuPanel* menu, s32 baseX, s32 baseY) {
     s32 xOffset;
 
-    switch (menu->page) {
+    switch (menu->state) {
         case FM_MESSAGE_DELETED:
             filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_28), baseX + 10, baseY + 4, 255, 0, 0);
             xOffset = D_filemenu_80250934[gCurrentLanguage] + 10;
@@ -85,21 +81,33 @@ void filemenu_info_draw_message_contents(
             xOffset = D_filemenu_8025094C[gCurrentLanguage] + 10;
             filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_FILE_26), baseX + xOffset, baseY + 18, 255, 0, 0);
             xOffset += D_filemenu_802508FC[gCurrentLanguage];
-            draw_number(filemenu_CopyToFileIdx + 1, baseX + xOffset, baseY + 0x14, 0, 0, 255, 3);
+            draw_number(filemenu_CopyToFileIdx + 1, baseX + xOffset, baseY + 20, 0, 0, 255, 3);
             xOffset += D_filemenu_80250950[gCurrentLanguage];
-            filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_HAS_BEEN_CREATED), baseX + xOffset, baseY + 18, 255, 0, 0);
+            filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_PAL_PERIOD_30), baseX + xOffset, baseY + 18, 255, 0, 0);
             break;
         case FM_MESSAGE_CREATED:
-            filemenu_draw_message(filemenu_get_menu_message(0x20), baseX + 10, baseY + 4, 255, 0, 0);
+            filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_PAL_ARTICLE), baseX + 10, baseY + 4, 255, 0, 0);
             xOffset = D_filemenu_80250968[gCurrentLanguage] + 10;
             filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_FILE_26), baseX + xOffset, baseY + 4, 255, 0, 0);
             xOffset += D_filemenu_802508FC[gCurrentLanguage];
             draw_number(filemenu_menus[FILE_MENU_MAIN]->selected + 1, baseX + xOffset, baseY + 6, 0, 0, 255, 3);
             xOffset++;
-            filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_PAL_UNK1), baseX + xOffset, baseY + 4, 255, 0, 0);
+            filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_HAS_BEEN_CREATED), baseX + xOffset, baseY + 4, 255, 0, 0);
             break;
     }
-#else
+}
+
+void filemenu_info_draw_message_contents(
+    MenuPanel* menu,
+    s32 baseX, s32 baseY,
+    s32 width, s32 height,
+    s32 opacity, s32 darkening
+) {
+    if (FILEMENU_PAL) {
+        filemenu_info_draw_message_contents_pal(menu, baseX, baseY);
+        filemenu_set_cursor_alpha(0);
+        return;
+    }
     switch (menu->state) {
         case FM_MESSAGE_DELETED:
             filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_FILE_26), baseX + 10, baseY + 4, 255, 0, 0);
@@ -131,7 +139,6 @@ void filemenu_info_draw_message_contents(
             filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_HAS_BEEN_CREATED), baseX + 49, baseY + 4, 255, 0, 0);
             break;
     }
-#endif
     filemenu_set_cursor_alpha(0);
 }
 

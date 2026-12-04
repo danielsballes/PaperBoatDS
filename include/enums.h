@@ -4964,12 +4964,17 @@ enum FileMenuMessages {
 #if VERSION_PAL
     FILE_MESSAGE_PAL_UNK3,
 #else
-    // The port runs the PAL file select next to the US one: its own messages are
-    // numbered past the US ones (port/lang/FileMenuMessages.h). PAL_UNK3 starts
-    // the four file numbers.
-    FILE_MESSAGE_PAL_UNK1,
-    FILE_MESSAGE_PAL_UNK2,
-    FILE_MESSAGE_PAL_UNK3,
+    // The port runs the PAL file select next to the US one: the messages only
+    // PAL has are numbered past the US ones (port/lang/FileMenuMessages.h).
+    // Names from pmret/papermario's PAL enum.
+    FILE_MESSAGE_PAL_FILE_20,     // File[End] / Dat.[End] / Fich.[End]
+    FILE_MESSAGE_PAL_QUESTION_24, // ?[End] / beginnen?[End]
+    FILE_MESSAGE_PAL_PERIOD_30,   // .[End] / kopieren.[End]
+    FILE_MESSAGE_PAL_ARTICLE,     // [End] / Le[End] / El[End]
+    FILE_MESSAGE_PAL_FILENUM_1,
+    FILE_MESSAGE_PAL_FILENUM_2,
+    FILE_MESSAGE_PAL_FILENUM_3,
+    FILE_MESSAGE_PAL_FILENUM_4,
 #endif
 };
 

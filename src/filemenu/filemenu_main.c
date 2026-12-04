@@ -42,6 +42,17 @@ extern u8 D_filemenu_802508F0[4];
 extern u8 D_filemenu_802508F4[4];
 extern u8 D_filemenu_80250938[4];
 extern u8 D_filemenu_8025093C[4];
+extern u8 D_filemenu_80250910[16]; // title window width, by language and main menu state
+extern u16 D_filemenu_80250900[4];
+extern u8 D_filemenu_80250920[4];
+extern u16 D_filemenu_80250940[4];
+extern u8 D_filemenu_80250954[4];
+// Window widths by language, from pmret/papermario (PaperBoat's copy had
+// dropped them).
+#define SELECT_CONFIRM_PROMPT_WIDTH (FILEMENU_PAL ? D_filemenu_80250900[gCurrentLanguage] : 192)
+#define DELETE_CONFIRM_PROMPT_WIDTH (FILEMENU_PAL ? D_filemenu_80250920[gCurrentLanguage] : 118)
+#define COPY_CONFIRM_PROMPT_WIDTH   (FILEMENU_PAL ? D_filemenu_80250940[gCurrentLanguage] : 182)
+#define FILE_COPIED_MESSAGE_WIDTH   (FILEMENU_PAL ? D_filemenu_80250954[gCurrentLanguage] : 154)
 #define COPY_OFFSET_X (FILEMENU_PAL ? D_filemenu_8025093C[gCurrentLanguage] : 16)
 #define SAVE_OFFSET_X (FILEMENU_PAL ? D_filemenu_80250938[gCurrentLanguage] : 25)
 
@@ -442,6 +453,15 @@ void filemenu_draw_contents_option_left(
     s32 width, s32 height,
     s32 opacity, s32 darkening
 ) {
+    if (FILEMENU_PAL) {
+        s32 offset = D_filemenu_802508E8[gCurrentLanguage];
+
+        if (menu->col == 0 && menu->row == 2) {
+            filemenu_set_cursor_goal_pos(WIN_FILES_OPTION_LEFT, (baseX + offset) - 10, baseY + 8);
+        }
+        filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_DELETE_FILE), baseX + offset + OFFSET_WIDTH, baseY + 2, 255, 0, 1);
+        return;
+    }
     if (menu->col == 0 && menu->row == 2) {
         filemenu_set_cursor_goal_pos(WIN_FILES_OPTION_LEFT, baseX, baseY + 8);
     }
@@ -624,15 +644,15 @@ static void filemenu_draw_contents_file_title_pal(
         filemenu_set_cursor_goal_pos(fileIdx + 60, baseX - 3, baseY + 8);
     }
 
-    filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_OK), baseX + FILE_X, baseY + 1, 255, 0, 1);
+    filemenu_draw_message(filemenu_get_menu_message(FILE_MESSAGE_PAL_FILE_20), baseX + FILE_X, baseY + 1, 255, 0, 1);
 
     if (!gSaveSlotMetadata[fileIdx].hasData) {
-        filemenu_draw_message(filemenu_get_menu_message(fileIdx + FILE_MESSAGE_PAL_UNK3),
+        filemenu_draw_message(filemenu_get_menu_message(fileIdx + FILE_MESSAGE_PAL_FILENUM_1),
             baseX + D_filemenu_802508D0[gCurrentLanguage], baseY + 1, 255, 0, 1);
     } else {
         s32 tmp = D_filemenu_802508D0[gCurrentLanguage];
 
-        filemenu_draw_message(filemenu_get_menu_message(fileIdx + FILE_MESSAGE_PAL_UNK3),
+        filemenu_draw_message(filemenu_get_menu_message(fileIdx + FILE_MESSAGE_PAL_FILENUM_1),
             baseX + tmp, baseY + 1, 255, 0, 1);
 
         tmp += D_filemenu_802508D4[gCurrentLanguage];
@@ -958,7 +978,7 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                     gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_OPTIONS);
 
                     gWindows[WIN_FILES_CONFIRM_PROMPT].pos.y = -29;
-                    gWindows[WIN_FILES_CONFIRM_PROMPT].width = 192;
+                    gWindows[WIN_FILES_CONFIRM_PROMPT].width = SELECT_CONFIRM_PROMPT_WIDTH;
                     gWindows[WIN_FILES_CONFIRM_PROMPT].height = 25;
                     gWindows[WIN_FILES_CONFIRM_PROMPT].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_PROMPT);
 
@@ -993,7 +1013,7 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                         gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_OPTIONS);
 
                         gWindows[WIN_FILES_CONFIRM_PROMPT].pos.y = -29;
-                        gWindows[WIN_FILES_CONFIRM_PROMPT].width = 118;
+                        gWindows[WIN_FILES_CONFIRM_PROMPT].width = DELETE_CONFIRM_PROMPT_WIDTH;
                         gWindows[WIN_FILES_CONFIRM_PROMPT].height = 25;
                         gWindows[WIN_FILES_CONFIRM_PROMPT].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_PROMPT);
 
@@ -1042,7 +1062,7 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                             sfx_play_sound(SOUND_MENU_NEXT);
                             filemenu_currentMenu = FILE_MENU_MESSAGE;
                             filemenu_menus[FILE_MENU_MESSAGE]->state = FM_MESSAGE_COPIED;
-                            gWindows[WIN_FILES_MESSAGE].width = 154;
+                            gWindows[WIN_FILES_MESSAGE].width = FILE_COPIED_MESSAGE_WIDTH;
                             gWindows[WIN_FILES_MESSAGE].height = 39;
                             gWindows[WIN_FILES_MESSAGE].pos.x = CENTER_WINDOW_X(WIN_FILES_MESSAGE);
                             gWindows[WIN_FILES_MESSAGE].pos.y = CENTER_WINDOW_Y(WIN_FILES_MESSAGE);
@@ -1062,7 +1082,7 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                             gWindows[WIN_FILES_CONFIRM_OPTIONS].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_OPTIONS);
 
                             gWindows[WIN_FILES_CONFIRM_PROMPT].pos.y = -43;
-                            gWindows[WIN_FILES_CONFIRM_PROMPT].width = 182;
+                            gWindows[WIN_FILES_CONFIRM_PROMPT].width = COPY_CONFIRM_PROMPT_WIDTH;
                             gWindows[WIN_FILES_CONFIRM_PROMPT].height = 39;
                             gWindows[WIN_FILES_CONFIRM_PROMPT].pos.x = CENTER_WINDOW_X(WIN_FILES_CONFIRM_PROMPT);
 
@@ -1132,6 +1152,15 @@ void filemenu_main_handle_input(MenuPanel* menu) {
                 break;
         }
     }
+
+    // The PAL title window fits each language's title for the current state;
+    // the US one keeps the width filemenu_main_init gave it.
+    if (FILEMENU_PAL && menu->state >= 0 && menu->state < 4) {
+        gWindows[WIN_FILES_TITLE].width = D_filemenu_80250910[gCurrentLanguage + menu->state * 4];
+    } else {
+        gWindows[WIN_FILES_TITLE].width = 162;
+    }
+    gWindows[WIN_FILES_TITLE].pos.x = CENTER_WINDOW_X(WIN_FILES_TITLE);
 }
 
 void filemenu_main_update(MenuPanel* menu) {
