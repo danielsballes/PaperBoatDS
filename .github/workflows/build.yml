@@ -4,19 +4,15 @@ name: Build
 # times over), so pushes to main and pull requests build Linux and Android only.
 # Run this workflow by hand with "all platforms" for Windows, macOS, iOS and web.
 on:
+  # Docs-only changes can't break the build, so the `changes` job skips Linux
+  # and Android for them. Not with `paths-ignore`: main's ruleset requires the
+  # Linux and Android checks, and a workflow that never runs never reports
+  # them, which left docs-only pull requests blocked. A skipped job counts as
+  # passed.
   push:
     branches:
       - main
-    # Docs-only changes can't break the build; Quality still runs on them.
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
   workflow_dispatch:
     inputs:
       all_platforms:
@@ -39,10 +35,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      # code=false only when every changed file is docs (*.md, docs/, LICENSE).
+      # Anything else, or any doubt (a release, a manual run, an API error, a
+      # comparison too long to list), builds.
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          VERSION: ${{ inputs.version }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          echo "code=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$VERSION" ]; then exit 0; fi
+          case "$EVENT" in
+            pull_request)
+              files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename') || exit 0
+              ;;
+            push)
+              case "$BEFORE" in ""|0000000000000000000000000000000000000000) exit 0 ;; esac
+              compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER") || exit 0
+              # The compare API lists at most 300 files.
+              [ "$(jq '.files | length' <<< "$compare")" -lt 300 ] || exit 0
+              files=$(jq -r '.files[].filename' <<< "$compare")
+              ;;
+            *) exit 0 ;;
+          esac
+          [ -n "$files" ] || exit 0
+          printf 'Changed files:\n%s\n' "$files"
+          if ! grep -qvE '(\.md$|^docs/|^LICENSE$)' <<< "$files"; then
+            echo "Docs only: skipping Linux and Android."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-linux:
     name: Linux
-    # A release (release.yml passes a version) only ships the APK; skip Linux there.
-    if: inputs.version == ''
+    needs: changes
+    # A release (release.yml passes a version) only ships the APK; skip Linux
+    # there. !cancelled() and `!= 'false'` build even if `changes` failed: a
+    # failed dependency would otherwise skip this job, and skipped passes.
+    if: ${{ !cancelled() && inputs.version == '' && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     outputs:
       build-name: ${{ steps.build-name.outputs.name }}
@@ -338,6 +377,9 @@ jobs:
 
   build-android:
     name: Android
+    needs: changes
+    # See build-linux.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
