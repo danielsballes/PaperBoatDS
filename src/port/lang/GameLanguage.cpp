@@ -1,5 +1,6 @@
 #include "port/lang/GameLanguage.h"
 
+#include "port/lang/FileMenuMessages.h"
 #include "port/lang/MessageArchive.h"
 #include "port/lang/PalMessageIndex.h"
 
@@ -17,9 +18,13 @@ extern "C" s32 gCurrentLanguage;
 namespace Paperboat::GameLanguage {
 
 namespace Language = Paperboat::Language;
+namespace FileMenu = Paperboat::FileMenu;
 
 static_assert(Language::kEnglish == LANGUAGE_EN && Language::kGerman == LANGUAGE_DE);
 static_assert(Language::kFrench == LANGUAGE_FR && Language::kSpanish == LANGUAGE_ES);
+static_assert(FileMenu::kUsMessageCount == FILE_MESSAGE_PERIOD_34 + 1);
+static_assert(FileMenu::kPalUnk1 == FILE_MESSAGE_PAL_UNK1 && FileMenu::kPalUnk2 == FILE_MESSAGE_PAL_UNK2);
+static_assert(FileMenu::kPalFileNumber == FILE_MESSAGE_PAL_UNK3);
 
 namespace {
 
@@ -86,4 +91,13 @@ extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
         return nullptr;
     }
     return archive + *offset;
+}
+
+extern "C" int32_t GameLanguage_UsesPalFileMenu(void) {
+    const std::optional<Paperboat::Language::Region> region = Paperboat::GameLanguage::GetRegion();
+    return region && Paperboat::FileMenu::UsesPalLayout(*region, gCurrentLanguage);
+}
+
+extern "C" int32_t GameLanguage_FileMenuPalMessage(int32_t usMessage) {
+    return Paperboat::FileMenu::PalMessageIndex(usMessage).value_or(-1);
 }

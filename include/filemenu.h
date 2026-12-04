@@ -73,6 +73,13 @@ extern u16 D_802517E0[2][0x400];
 extern u8 D_filemenu_8025095C[4];
 #endif
 
+// The PAL file select's data, compiled in every build (filemenu_pal_msg.c):
+// messages by language (PAL numbering, see port/lang/FileMenuMessages.h),
+// special symbols by language and the name entry grid.
+extern u8** gFileMenuMessages_intl[];
+extern u8* filemenu_specialSymbols_pal[][5];
+extern u8 filemenu_createfile_gridData_pal[];
+
 #define WINDOW_UPDATE_FUNC(name) void (name)( \
     s32 windowIdx,\
     s32* flags,\

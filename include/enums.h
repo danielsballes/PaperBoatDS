@@ -4963,6 +4963,13 @@ enum FileMenuMessages {
     /* 34 */ FILE_MESSAGE_PERIOD_34,                   // .[End]
 #if VERSION_PAL
     FILE_MESSAGE_PAL_UNK3,
+#else
+    // The port runs the PAL file select next to the US one: its own messages are
+    // numbered past the US ones (port/lang/FileMenuMessages.h). PAL_UNK3 starts
+    // the four file numbers.
+    FILE_MESSAGE_PAL_UNK1,
+    FILE_MESSAGE_PAL_UNK2,
+    FILE_MESSAGE_PAL_UNK3,
 #endif
 };
 
