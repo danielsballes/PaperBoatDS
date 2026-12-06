@@ -5,6 +5,14 @@ fp_cost:
   { type: TEXTURE, format: CI4, offset: 0x91960, width: 16, height: 8, symbol: de_ui_fp_cost_png }
 fp_cost.pal:
   { type: TEXTURE, format: TLUT, offset: 0x919A0, colors: 16, symbol: de_ui_fp_cost_pal }
+status/text_hp:
+  { type: TEXTURE, format: CI4, offset: 0x960C0, width: 16, height: 16, symbol: de_ui_status_text_hp_png }
+status/text_hp.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x96140, colors: 16, symbol: de_ui_status_text_hp_pal }
+status/text_fp:
+  { type: TEXTURE, format: CI4, offset: 0x96160, width: 16, height: 16, symbol: de_ui_status_text_fp_png }
+status/text_fp.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x961E0, colors: 16, symbol: de_ui_status_text_fp_pal }
 pause/label_stats:
   { type: TEXTURE, format: CI4, offset: 0x133C40, width: 48, height: 16, symbol: de_ui_pause_label_stats_png }
 pause/label_stats.pal:
