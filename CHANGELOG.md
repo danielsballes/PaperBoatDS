@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.9.0...v0.10.0) (2026-12-06)
+
+### Features
+
+* **pause:** show the PAL pause menu in German, French and Spanish ([#41](https://github.com/danielsballes/PaperBoatDS/issues/41)) ([b06c824](https://github.com/danielsballes/PaperBoatDS/commit/b06c824c4ad386bac30ef7d401710aab247c4633))
+
 ## [0.9.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.8.1...v0.9.0) (2026-12-06)
 
 ### Features
