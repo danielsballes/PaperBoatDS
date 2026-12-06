@@ -3,6 +3,7 @@
 #include "port/lang/FileMenuMessages.h"
 #include "port/lang/MessageArchive.h"
 #include "port/lang/PalMessageIndex.h"
+#include "port/lang/PauseMenuMessages.h"
 
 #include "port/Engine.h"
 #include "port/ShipInit.hpp"
@@ -86,7 +87,9 @@ std::optional<Language::Region> GetRegion() {
 
 } // namespace Paperboat::GameLanguage
 
-extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
+namespace {
+
+uint8_t* LoadFromArchive(uint32_t msgID, int32_t section, std::optional<int32_t> index) {
     namespace Language = Paperboat::Language;
     const char* archivePath = Language::ArchivePath(gCurrentLanguage);
     if (archivePath == nullptr) {
@@ -94,8 +97,6 @@ extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
     }
     auto* archive = static_cast<uint8_t*>(GameEngine_GetDataExact(archivePath));
     const size_t size = GameEngine_GetSizeExact(archivePath);
-    const int32_t section = static_cast<int32_t>(msgID >> 16);
-    const std::optional<int32_t> index = Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF));
     if (archive == nullptr || !index) {
         return nullptr;
     }
@@ -107,7 +108,29 @@ extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
     return archive + *offset;
 }
 
-extern "C" int32_t GameLanguage_UsesPalFileMenu(void) {
+} // namespace
+
+extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
+    const int32_t section = static_cast<int32_t>(msgID >> 16);
+    return LoadFromArchive(
+        msgID, section, Paperboat::Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF))
+    );
+}
+
+extern "C" uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index) {
+    const auto msgID = (static_cast<uint32_t>(section) << 16) | static_cast<uint32_t>(index & 0xFFFF);
+    return LoadFromArchive(msgID, section, index);
+}
+
+extern "C" int32_t GameLanguage_PauseMenuPalMessage(int32_t pauseMessage) {
+    return Paperboat::PauseMenu::PalMessage(pauseMessage);
+}
+
+extern "C" int32_t GameLanguage_PauseMenuPalText(int32_t pauseMessage) {
+    return Paperboat::PauseMenu::PalMenuMessage(pauseMessage).value_or(-1);
+}
+
+extern "C" int32_t GameLanguage_UsesPalMenus(void) {
     const std::optional<Paperboat::Language::Region> region = Paperboat::GameLanguage::GetRegion();
     return region && Paperboat::FileMenu::UsesPalLayout(*region, gCurrentLanguage);
 }

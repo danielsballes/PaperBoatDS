@@ -103,9 +103,9 @@ s32 pause_items_scroll_offset_x(s32 beforeX) {
     return beforeX;
 }
 
-#if VERSION_PAL
-INCLUDE_ASM(void, "pause/pause_items", pause_items_draw_contents);
-#else
+// The PAL layout (PAUSE_PAL) after pmret/papermario's PAL build: the
+// "Consumables" title moves per language, and "Key Items" takes two lines
+// outside English.
 void pause_items_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     s32 i, pageIndex, itemIndex;
     s32 totalItemIndex;
@@ -305,20 +305,30 @@ void pause_items_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width,
         msgX = baseX + 21;
     }
     opacity1 = 255;
-    msgY = baseY + 17;
+    msgY = PAUSE_PAL ? baseY + 12 : baseY + 17;
     if (gPauseItemsCurrentTab == 1) {
         opacity1 = 191;
     }
     draw_msg(msg, msgX, msgY, opacity1, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+
+    if (PAUSE_PAL) {
+        msg = pause_get_menu_msg(PAUSE_MSG_PAL_4B);
+        msgX = baseX + D_PAL_80271B30[gCurrentLanguage];
+        if (gPauseItemsCurrentTab == 0) {
+            msgX += 9;
+        }
+        msgY = baseY + 22;
+        draw_msg(msg, msgX, msgY, opacity1, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+    }
 
     draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_17, gPauseItemsCurrentTab == 1 ? baseX + 9 : baseX, baseY + 39, 0,
          91, 34, 255, gPauseItemsCurrentTab == 0 ? 128 : 0, 0, 0,
          0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
     msg = pause_get_menu_msg(PAUSE_MSG_CONSUMABLES);
-    msgX = baseX + 25;
+    msgX = baseX + D_PAL_80271B34[PAUSE_LANGUAGE]; // 25 in English
     if (gPauseItemsCurrentTab == 1) {
-        msgX = baseX + 34;
+        msgX += 9;
     }
     opacity1 = 255;
     msgY = baseY + 49;
@@ -349,7 +359,6 @@ void pause_items_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width,
          }
     }
 }
-#endif
 
 void pause_items_load_items(s32 invItems) {
     PlayerData* playerData = &gPlayerData;

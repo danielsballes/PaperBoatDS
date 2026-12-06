@@ -75,7 +75,7 @@ extern u8 D_filemenu_8025095C[4];
 
 // Whether the file select draws the PAL layout: the PAL ROM in a language
 // other than English. English keeps the US file select.
-#define FILEMENU_PAL GameLanguage_UsesPalFileMenu()
+#define FILEMENU_PAL GameLanguage_UsesPalMenus()
 
 // Which special symbols (Back, End...) filemenu_draw_message() shows. They
 // follow the language, except while a screen with a fixed layout draws (the

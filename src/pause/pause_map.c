@@ -2,13 +2,11 @@
 #include "message_ids.h"
 #include "port/Engine.h"
 
-#if VERSION_PAL
-#define MAP_TITLE_X 36
-#define MAP_TITLE_WIDTH 220
-#else
 #define MAP_TITLE_X 56
 #define MAP_TITLE_WIDTH 180
-#endif
+// The PAL layout (PAUSE_PAL) widens the place name box for longer names.
+#define PAL_MAP_TITLE_X 36
+#define PAL_MAP_TITLE_WIDTH 220
 
 #include "assets/misc/pause.h"
 
@@ -333,6 +331,10 @@ void pause_map_init(MenuPanel* tab) {
     }
 
     setup_pause_menu_tab(PauseMapWindowBPs, ARRAY_COUNT(PauseMapWindowBPs));
+    if (PAUSE_PAL) {
+        gWindows[WIN_PAUSE_MAP_TITLE].pos.x = PAL_MAP_TITLE_X;
+        gWindows[WIN_PAUSE_MAP_TITLE].width = PAL_MAP_TITLE_WIDTH;
+    }
     PauseMapCursorCurrentOption = -1;
     PauseMapSpacesInSnapRange = 0;
     PauseMapCursorCurrentOptionCopy = -1;
