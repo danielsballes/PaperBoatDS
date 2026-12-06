@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.1](https://github.com/danielsballes/PaperBoatDS/compare/v0.8.0...v0.8.1) (2026-12-06)
+
+### Bug Fixes
+
+* **log:** create the logs folder before starting the log ([#39](https://github.com/danielsballes/PaperBoatDS/issues/39)) ([8e59fd2](https://github.com/danielsballes/PaperBoatDS/commit/8e59fd27a02e16ac7bdbbd9d6db4239cfaac7df3))
+
+## [0.8.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.7.0...v0.8.0) (2026-12-06)
+
+### Features
+
+* **saves:** keep US and PAL saves in separate folders ([#38](https://github.com/danielsballes/PaperBoatDS/issues/38)) ([04fa029](https://github.com/danielsballes/PaperBoatDS/commit/04fa0290b72c7d762c2d4c23f4ccc2605103082c))
+
 ## [0.7.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.6.0...v0.7.0) (2026-12-04)
 
 ### Features
