@@ -3,6 +3,7 @@
 #include "dx/config.h"
 #include "port/Engine.h"
 #include "port/patches/Patches.h"
+#include "port/lang/GameLanguage.h"
 
 #define FULLY_EXTENDED_Y  port_status_bar_y()
 #define FULLY_RETRACTED_Y port_status_bar_retracted_y()
@@ -51,6 +52,29 @@ extern HudScript HES_StatusFP_de;
 extern HudScript HES_StatusFP_fr;
 extern HudScript HES_StatusFP_es;
 extern HudScript HES_StatusFlower;
+
+// The "HP" and "FP" next to the counters: one per language in the PAL ROM.
+static HudScript* const StatusHPScripts[] = {
+    [LANGUAGE_EN] = &HES_StatusHP,
+    [LANGUAGE_DE] = &HES_StatusHP_de,
+    [LANGUAGE_FR] = &HES_StatusHP_fr,
+    [LANGUAGE_ES] = &HES_StatusHP_es,
+};
+static HudScript* const StatusFPScripts[] = {
+    [LANGUAGE_EN] = &HES_StatusFP,
+    [LANGUAGE_DE] = &HES_StatusFP_de,
+    [LANGUAGE_FR] = &HES_StatusFP_fr,
+    [LANGUAGE_ES] = &HES_StatusFP_es,
+};
+
+// The language of the status bar's images: the current one with the PAL ROM,
+// English otherwise. Applied when a map loads (initialize_status_bar).
+static s32 status_bar_language(void) {
+    if (!GameLanguage_UsesPalMenus()) {
+        return LANGUAGE_EN;
+    }
+    return LANGUAGE_ROW(StatusHPScripts);
+}
 extern HudScript HES_StatusStarPoint;
 extern HudScript HES_StatusStar1;
 extern HudScript HES_StatusTimes;
@@ -539,57 +563,17 @@ void initialize_status_bar(void) {
 
     close_status_bar();
 
-#if VERSION_PAL
-    switch (gCurrentLanguage) {
-        case LANGUAGE_EN:
-            hid = statusBar->hpIconHIDs[0] = hud_element_create(&HES_StatusHP);
-            break;
-        case LANGUAGE_DE:
-            hid = statusBar->hpIconHIDs[0] = hud_element_create(&HES_StatusHP_de);
-            break;
-        case LANGUAGE_FR:
-            hid = statusBar->hpIconHIDs[0] = hud_element_create(&HES_StatusHP_fr);
-            break;
-        case LANGUAGE_ES:
-            hid = statusBar->hpIconHIDs[0] = hud_element_create(&HES_StatusHP_es);
-            break;
-    }
-
+    statusBar->hpIconHIDs[0] = hid = hud_element_create(StatusHPScripts[status_bar_language()]);
     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
     hud_element_clear_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX);
-#else
-    statusBar->hpIconHIDs[0] = hid = hud_element_create(&HES_StatusHP);
-    hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
-    hud_element_clear_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX);
-#endif
 
     statusBar->hpIconHIDs[1] = hid = hud_element_create(&HES_StatusHeart);
     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
     hud_element_clear_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX);
 
-#if VERSION_PAL
-    switch (gCurrentLanguage) {
-        case LANGUAGE_EN:
-            hid = statusBar->fpIconHIDs[0] = hud_element_create(&HES_StatusFP);
-            break;
-        case LANGUAGE_DE:
-            hid = statusBar->fpIconHIDs[0] = hud_element_create(&HES_StatusFP_de);
-            break;
-        case LANGUAGE_FR:
-            hid = statusBar->fpIconHIDs[0] = hud_element_create(&HES_StatusFP_fr);
-            break;
-        case LANGUAGE_ES:
-            hid = statusBar->fpIconHIDs[0] = hud_element_create(&HES_StatusFP_es);
-            break;
-    }
-
+    statusBar->fpIconHIDs[0] = hid = hud_element_create(StatusFPScripts[status_bar_language()]);
     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
     hud_element_clear_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX);
-#else
-    statusBar->fpIconHIDs[0] = hid = hud_element_create(&HES_StatusFP);
-    hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
-    hud_element_clear_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX);
-#endif
 
     statusBar->fpIconHIDs[1] = hid = hud_element_create(&HES_StatusFlower);
     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);

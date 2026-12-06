@@ -1296,16 +1296,15 @@ HudScript HES_StatusHP = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_hp, 16, 16);
 
 HudScript HES_StatusFP = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_fp, 16, 16);
 
-#if VERSION_PAL
-HudScript HES_StatusHP_de = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_hp_de, 16, 16);
-HudScript HES_StatusFP_de = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_fp_de, 16, 16);
+// The PAL status bar's "HP" and "FP" per language (inventory.c).
+HudScript HES_StatusHP_de = HES_TEMPLATE_CI_ENUM_SIZE(de_ui_status_text_hp, 16, 16);
+HudScript HES_StatusFP_de = HES_TEMPLATE_CI_ENUM_SIZE(de_ui_status_text_fp, 16, 16);
 
-HudScript HES_StatusHP_fr = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_hp_fr, 16, 16);
-HudScript HES_StatusFP_fr = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_fp_fr, 16, 16);
+HudScript HES_StatusHP_fr = HES_TEMPLATE_CI_ENUM_SIZE(fr_ui_status_text_hp, 16, 16);
+HudScript HES_StatusFP_fr = HES_TEMPLATE_CI_ENUM_SIZE(fr_ui_status_text_fp, 16, 16);
 
-HudScript HES_StatusHP_es = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_hp_es, 16, 16);
-HudScript HES_StatusFP_es = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_text_fp_es, 16, 16);
-#endif
+HudScript HES_StatusHP_es = HES_TEMPLATE_CI_ENUM_SIZE(es_ui_status_text_hp, 16, 16);
+HudScript HES_StatusFP_es = HES_TEMPLATE_CI_ENUM_SIZE(es_ui_status_text_fp, 16, 16);
 
 HudScript HES_StatusSPIncrement1 = HES_TEMPLATE_CI_ENUM_SIZE(ui_status_pow_unit_1, 8, 8);
 
