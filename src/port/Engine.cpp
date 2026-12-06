@@ -205,7 +205,13 @@ GameEngine::GameEngine() {
 
     // libultraship's release default is warn, which dropped every startup info line
     // (version, archives and mods mounted) before FinishInit raised it.
-    this->context->InitLogging(spdlog::level::debug, spdlog::level::info);
+    // spdlog doesn't create the folder on Android, so a fresh install had no Paperboat.log.
+    std::error_code logDirError;
+    std::filesystem::create_directories(Ship::Context::GetPathRelativeToAppDirectory("logs"), logDirError);
+    if (!this->context->InitLogging(spdlog::level::debug, spdlog::level::info)) {
+        // stdout doesn't reach logcat, so report the failure through SDL as well.
+        SDL_Log("Paperboat: log initialization failed (logs folder: %s)", logDirError.message().c_str());
+    }
     this->context->InitConfiguration();
     this->context->InitConsoleVariables();
 
