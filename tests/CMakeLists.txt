@@ -53,6 +53,7 @@ add_library(paperboat_testable STATIC
     ${PAPERBOAT_ROOT}/src/port/lang/PalMessageIndex.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFiles.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFormat.cpp
+    ${PAPERBOAT_ROOT}/src/port/save/SaveLocation.cpp
 )
 target_include_directories(paperboat_testable PUBLIC ${PAPERBOAT_ROOT}/src)
 if(MSVC)
@@ -73,6 +74,7 @@ add_executable(paperboat_tests
     port/audio/AudioQueueMonitorTest.cpp
     port/patches/MapTextureFormatTest.cpp
     port/lang/LanguageTest.cpp
+    port/save/SaveLocationTest.cpp
     port/lang/FileMenuMessagesTest.cpp
     port/lang/MessageArchiveTest.cpp
     port/rom/RomFilesTest.cpp
