@@ -66,5 +66,10 @@ It covers the parts of the game already ported (`DEFAULT_PREFIXES`; pass
 them for the game code. Only a PAL extraction has these assets, so the code
 uses them only with a language other than English.
 
+Two details of the splat: entries listed as `auto` are placed right after the
+previous one, as long as every size on the way is known (images and their
+palettes); and the pause banners (`de/banner_hp`, in segment `pause_gfx_de`)
+become `de/misc/pause/banner_hp`, next to the US `misc/pause/banner_hp`.
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).
