@@ -1,4 +1,5 @@
 #include "SaveConverter.h"
+#include "SaveManager.h"
 
 #include <algorithm>
 #include <cstring>
@@ -140,12 +141,9 @@ namespace {
         if (json.empty()) {
             return false;
         }
-        const std::string dir = Ship::Context::GetPathRelativeToAppDirectory("saves/", "pm64");
-        std::error_code ec;
-        if (!fs::exists(dir)) {
-            fs::create_directories(dir, ec);
-        }
-        std::ofstream out(dir + fmt::format("file{}.json", slotIndex));
+        // The loaded ROM's folder: an imported save belongs to the game it is
+        // imported into, since a save doesn't record its region.
+        std::ofstream out(SaveManager_SaveDir() + fmt::format("file{}.json", slotIndex));
         if (!out.is_open()) {
             return false;
         }

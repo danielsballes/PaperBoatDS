@@ -69,6 +69,13 @@ namespace {
 
 } // namespace
 
+Language::Region CurrentRegion() {
+    if (sRegion.load() == kUnknown) {
+        sRegion.store(static_cast<int>(DetectRegion()));
+    }
+    return static_cast<Language::Region>(sRegion.load());
+}
+
 std::optional<Language::Region> GetRegion() {
     const int region = sRegion.load();
     if (region == kUnknown) {
