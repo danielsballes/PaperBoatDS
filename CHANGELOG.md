@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.7.0...v0.8.0) (2026-12-06)
+
+### Features
+
+* **saves:** keep US and PAL saves in separate folders ([#38](https://github.com/danielsballes/PaperBoatDS/issues/38)) ([04fa029](https://github.com/danielsballes/PaperBoatDS/commit/04fa0290b72c7d762c2d4c23f4ccc2605103082c))
+
 ## [0.7.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.6.0...v0.7.0) (2026-12-04)
 
 ### Features
