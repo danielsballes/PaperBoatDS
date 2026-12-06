@@ -1,10 +1,6 @@
 #include "pause/pause_common.h"
 
-#if VERSION_PAL
-#define TABS_CURSOR_OFFSET_X (-4)
-#else
-#define TABS_CURSOR_OFFSET_X (0)
-#endif
+#define TABS_CURSOR_OFFSET_X (PAUSE_PAL ? -4 : 0)
 
 extern MenuPanel* gPausePanels[];
 void pause_tabs_draw_stats(MenuPanel* menu, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening);
@@ -23,7 +19,6 @@ static HudElemID gPauseTabsHIDs[6];
 static s32 gPauseTabsPreviousTab;
 static s32 gPauseTabsHorizScrollPos;
 
-#if VERSION_PAL
 extern HudScript HES_HeaderStats_de;
 extern HudScript HES_HeaderBadges_de;
 extern HudScript HES_HeaderItems_de;
@@ -44,14 +39,13 @@ extern HudScript HES_HeaderItems_es;
 extern HudScript HES_HeaderParty_es;
 extern HudScript HES_HeaderSpirits_es;
 extern HudScript HES_HeaderMap_es;
-#endif
 
 HudScript* gPauseTabsHudScripts[][6] = {
     [LANGUAGE_DEFAULT] = {
         &HES_HeaderStats, &HES_HeaderBadges, &HES_HeaderItems,
         &HES_HeaderParty, &HES_HeaderSpirits, &HES_HeaderMap
     },
-#if VERSION_PAL
+    // The PAL layout's (PAUSE_PAL); English keeps the US row.
     [LANGUAGE_DE] = {
         &HES_HeaderStats_de, &HES_HeaderBadges_de, &HES_HeaderItems_de,
         &HES_HeaderParty_de, &HES_HeaderSpirits_de, &HES_HeaderMap_de
@@ -64,7 +58,6 @@ HudScript* gPauseTabsHudScripts[][6] = {
         &HES_HeaderStats_es, &HES_HeaderBadges_es, &HES_HeaderItems_es,
         &HES_HeaderParty_es, &HES_HeaderSpirits_es, &HES_HeaderMap_es
     },
-#endif
 };
 
 s8 gPauseTabsGridData[] = { 0, 1, 2, 3, 4, 5 };
@@ -313,7 +306,7 @@ void pause_tabs_init(MenuPanel* tab) {
     s32 i;
 
     for (i = 0; i < ARRAY_COUNT(gPauseTabsHudScripts[0]); i++) {
-        gPauseTabsHIDs[i] = hud_element_create(gPauseTabsHudScripts[LANGUAGE_ROW(gPauseTabsHudScripts)][i]);
+        gPauseTabsHIDs[i] = hud_element_create(gPauseTabsHudScripts[PAUSE_LANGUAGE][i]);
         hud_element_set_flags(gPauseTabsHIDs[i], HUD_ELEMENT_FLAG_MANUAL_RENDER);
     }
 

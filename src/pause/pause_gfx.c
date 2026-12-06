@@ -2,6 +2,7 @@
 #include "message_ids.h"
 // Asset paths defined in assets/misc/pause.h, loaded via OTR
 #include "assets/misc/pause.h"
+#include "assets/pal_languages.h"
 
 Gfx PauseGfxBannerHp[] = {
     gsDPPipeSync(),
@@ -266,7 +267,7 @@ Gfx PauseGfxSpiritsBg[] = {
     gsSPEndDisplayList(),
 };
 
-#if VERSION_PAL
+// The PAL layout's positions and widths, per language (pause_common.h).
 u8 D_PAL_80271B10[] = { 0x71, 0x71, 0x78, 0x71 };
 u8 D_PAL_80271B14[] = { 0x6A, 0x6A, 0x72, 0x6A };
 u8 D_PAL_80271B18[] = { 0x10, 0x10, 0x0F, 0x10 };
@@ -284,7 +285,6 @@ u8 D_PAL_80271B44[] = { 0x7D, 0x87, 0x87, 0x87 };
 u8 D_PAL_80271B48[] = { 0x66, 0x70, 0x70, 0x70 };
 u8 D_PAL_80271B4C[] = { 0x0C, 0x0C, 0x12, 0x0C };
 u8 D_PAL_80271B50[] = { 0x50, 0x60, 0x52, 0x5F };
-#endif
 
 #if VERSION_IQUE
 u8 gPauseMsg_17[] = { 0x8F, 0x0C, 0x75, 0x12, 0xFD };
@@ -507,7 +507,78 @@ Gfx* PauseGfxLabels[] = {
 };
 
 intptr_t pause_get_menu_msg(s32 index) {
+    if (PAUSE_PAL) {
+        // The PAL layout reads its labels from the language's message archive.
+        s32 palText;
+
+        index = GameLanguage_PauseMenuPalMessage(index);
+        palText = GameLanguage_PauseMenuPalText(index);
+        if (palText >= 0) {
+            u8* msg = GameLanguage_LoadPalMessage(0x1F, palText);
+            if (msg != nullptr) {
+                return (intptr_t) msg;
+            }
+        }
+    }
+    if (index < 0 || index >= (s32) ARRAY_COUNT(gPauseMessages)) {
+        return MSG_NONE; // a PAL-only message: nothing to show in English
+    }
     return gPauseMessages[index];
+}
+
+// The PAL per-language images of the labels (PAUSE_LBL_*), png and palette.
+// The stats bar has no words, so no versions.
+static const char* const PauseLabelImagesPal[][PAUSE_LBL_ABILITIES + 1][2] = {
+    [LANGUAGE_DE] = {
+        [PAUSE_LBL_HP]        { de_misc_pause_banner_hp_png, de_misc_pause_banner_hp_pal },
+        [PAUSE_LBL_FP]        { de_misc_pause_banner_fp_png, de_misc_pause_banner_fp_pal },
+        [PAUSE_LBL_BP]        { de_misc_pause_banner_bp_png, de_misc_pause_banner_bp_pal },
+        [PAUSE_LBL_BOOTS]     { de_misc_pause_banner_boots_png, de_misc_pause_banner_boots_pal },
+        [PAUSE_LBL_HAMMER]    { de_misc_pause_banner_hammer_png, de_misc_pause_banner_hammer_pal },
+        [PAUSE_LBL_ENERGY]    { de_misc_pause_banner_star_energy_png, de_misc_pause_banner_star_energy_pal },
+        [PAUSE_LBL_AVAILABLE] { de_misc_pause_available_png, de_misc_pause_available_pal },
+        [PAUSE_LBL_ABILITIES] { de_misc_pause_prompt_check_abilities_png, de_misc_pause_prompt_check_abilities_pal },
+    },
+    [LANGUAGE_FR] = {
+        [PAUSE_LBL_HP]        { fr_misc_pause_banner_hp_png, fr_misc_pause_banner_hp_pal },
+        [PAUSE_LBL_FP]        { fr_misc_pause_banner_fp_png, fr_misc_pause_banner_fp_pal },
+        [PAUSE_LBL_BP]        { fr_misc_pause_banner_bp_png, fr_misc_pause_banner_bp_pal },
+        [PAUSE_LBL_BOOTS]     { fr_misc_pause_banner_boots_png, fr_misc_pause_banner_boots_pal },
+        [PAUSE_LBL_HAMMER]    { fr_misc_pause_banner_hammer_png, fr_misc_pause_banner_hammer_pal },
+        [PAUSE_LBL_ENERGY]    { fr_misc_pause_banner_star_energy_png, fr_misc_pause_banner_star_energy_pal },
+        [PAUSE_LBL_AVAILABLE] { fr_misc_pause_available_png, fr_misc_pause_available_pal },
+        [PAUSE_LBL_ABILITIES] { fr_misc_pause_prompt_check_abilities_png, fr_misc_pause_prompt_check_abilities_pal },
+    },
+    [LANGUAGE_ES] = {
+        [PAUSE_LBL_HP]        { es_misc_pause_banner_hp_png, es_misc_pause_banner_hp_pal },
+        [PAUSE_LBL_FP]        { es_misc_pause_banner_fp_png, es_misc_pause_banner_fp_pal },
+        [PAUSE_LBL_BP]        { es_misc_pause_banner_bp_png, es_misc_pause_banner_bp_pal },
+        [PAUSE_LBL_BOOTS]     { es_misc_pause_banner_boots_png, es_misc_pause_banner_boots_pal },
+        [PAUSE_LBL_HAMMER]    { es_misc_pause_banner_hammer_png, es_misc_pause_banner_hammer_pal },
+        [PAUSE_LBL_ENERGY]    { es_misc_pause_banner_star_energy_png, es_misc_pause_banner_star_energy_pal },
+        [PAUSE_LBL_AVAILABLE] { es_misc_pause_available_png, es_misc_pause_available_pal },
+        [PAUSE_LBL_ABILITIES] { es_misc_pause_prompt_check_abilities_png, es_misc_pause_prompt_check_abilities_pal },
+    },
+};
+
+// In the PAL layout, replaces the English image the label's display list just
+// loaded with the language's one (same size and tile settings).
+static void pause_load_label_image_pal(s32 index, s32 width) {
+    const char* png;
+    const char* pal;
+
+    if (!PAUSE_PAL || (u32) gCurrentLanguage >= ARRAY_COUNT(PauseLabelImagesPal)) {
+        return;
+    }
+    png = PauseLabelImagesPal[gCurrentLanguage][index][0];
+    pal = PauseLabelImagesPal[gCurrentLanguage][index][1];
+    if (png == nullptr) {
+        return;
+    }
+    gDPLoadTLUT_pal16(gMainGfxPos++, 0, pal);
+    gDPLoadTextureTile_4b(gMainGfxPos++, png, G_IM_FMT_CI, width, 16, 0, 0, width - 1, 15, 0,
+                          G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, width == 128 ? 7 : 6, 4,
+                          G_TX_NOLOD, G_TX_NOLOD);
 }
 
 void pause_draw_menu_label(s32 index, s32 x, s32 y) {
@@ -530,15 +601,15 @@ void pause_draw_menu_label(s32 index, s32 x, s32 y) {
     }
 
     gSPDisplayList(gMainGfxPos++, PauseGfxLabels[index]);
+    pause_load_label_image_pal(index, xOffset);
     pause_draw_rect(x * 4, y * 4, (x + xOffset) * 4, (y + 16) * 4, 0, 0, 0, 0x400, 0x400);
 
-#if VERSION_PAL
-    if (gCurrentLanguage == LANGUAGE_DE && index == 5) {
+    // "Sternenergie" is wider than its banner: the PAL version draws its end again.
+    if (PAUSE_PAL && gCurrentLanguage == LANGUAGE_DE && index == PAUSE_LBL_ENERGY) {
         s16 xOffset2 = xOffset;
 
         pause_draw_rect((x + 30) * 4, (y * 4), (xOffset2 + x + 10) * 4, (y + 16) * 4, 0, 0x280, 0, 0x400, 0x400);
     }
-#endif
 }
 
 BSS s8 gPauseBufferPal1[512];

@@ -60,7 +60,7 @@ HudScript* gPauseBadgesElements[][22] = {
         &HES_StatBp, &HES_ListPrevPage, &HES_ListNextPage,
         &HES_Dash, &HES_LabelBpNeeded, &HES_StatusStar1
     },
-#if VERSION_PAL
+    // The PAL layout's (PAUSE_PAL); English keeps the US row.
     [LANGUAGE_DE] = {
         &HES_StatBp, &HES_StatBp, &HES_StatBp, &HES_StatBp,
         &HES_StatBp, &HES_StatBp, &HES_StatBp, &HES_StatBp,
@@ -85,12 +85,7 @@ HudScript* gPauseBadgesElements[][22] = {
         &HES_StatBp, &HES_ListPrevPage, &HES_ListNextPage,
         &HES_Dash, &HES_LabelBpNeeded_es, &HES_StatusStar1
     },
-#endif
 };
-
-#if VERSION_PAL
-extern u8 D_PAL_80271B2C[];
-#endif
 
 MenuWindowBP gPauseBadgesWindowBPs[] = {
     {
@@ -353,6 +348,7 @@ void pause_badges_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width
     s32 orbColorR1, orbColorG1, orbColorB1;
     s32 badgeIconElement;
     intptr_t msg;
+    intptr_t msg2;
     s32 msgX, msgY;
     s32 msgOpacity;
     s32 maxBP;
@@ -635,14 +631,10 @@ void pause_badges_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width
     }
     pause_draw_menu_label(PAUSE_LBL_AVAILABLE, baseX + 12, baseY + 100 + bpAvailOffsetY);
 
-#if VERSION_PAL
-    bpAmountX = baseX + (73 + bpAvailOffsetX);
-    if (gCurrentLanguage == LANGUAGE_ES) {
-        bpAmountX += 8;
-    }
-#else
     bpAmountX = baseX + 73 + bpAvailOffsetX;
-#endif
+    if (PAUSE_PAL && gCurrentLanguage == LANGUAGE_ES) {
+        bpAmountX += 8; // after "Disponibles:"
+    }
 
     draw_number(bpAmount, bpAmountX, baseY + 100 + bpAvailOffsetY, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_STANDARD, 255,
                 DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
@@ -688,9 +680,62 @@ void pause_badges_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width
          91, 34, 255, gPauseBadgesCurrentTab == 1 ? 128 : 0, 0, 0,
          0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
-#if VERSION_PAL
-    if (gCurrentLanguage < 2) {
-        msg2 = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
+    if (PAUSE_PAL) {
+        // French and Spanish split "All Badges" over two lines.
+        if (gCurrentLanguage < LANGUAGE_FR) {
+            msg2 = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
+            msgX = baseX + 10;
+            if (gPauseBadgesCurrentTab == 0) {
+                msgX = baseX + 19;
+            }
+            msgOpacity = 255;
+            msgY = baseY + 17;
+            if (gPauseBadgesCurrentTab == 1) {
+                msgOpacity = 191;
+            }
+            draw_msg(msg2, msgX, msgY, msgOpacity, 0, 1);
+        } else {
+            msg2 = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
+            msgX = baseX + 12;
+            if (gPauseBadgesCurrentTab == 0) {
+                msgX = baseX + 21;
+            }
+            draw_msg(msg2, msgX, baseY + 12, gPauseBadgesCurrentTab == 1 ? 191 : 255, 0, 1);
+
+            msg = pause_get_menu_msg(PAUSE_MSG_PAL_42);
+            msgX = baseX + 24;
+            if (gCurrentLanguage == LANGUAGE_FR) {
+                msgX = baseX + 26;
+            }
+            if (gPauseBadgesCurrentTab == 0) {
+                msgX += 9;
+            }
+            msgY = baseY + 22;
+            msgOpacity = 255;
+            if (gPauseBadgesCurrentTab == 1) {
+                msgOpacity = 191;
+            }
+            draw_msg(msg, msgX, msgY, msgOpacity, 0, 1);
+        }
+
+        draw_box(4, &gPauseWS_13, gPauseBadgesCurrentTab == 1 ? baseX + 9 : baseX, baseY + 37, 0, 91, 34, 255,
+                 gPauseBadgesCurrentTab != 0 ? 0 : 128, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, nullptr, nullptr, nullptr,
+                 SCREEN_WIDTH, SCREEN_HEIGHT, nullptr);
+
+        msg2 = pause_get_menu_msg(PAUSE_MSG_ACTIVE);
+        msgX = baseX + 12;
+        if (gPauseBadgesCurrentTab == 1) {
+            msgX = baseX + 21;
+        }
+        draw_msg(msg2, msgX, baseY + 42, gPauseBadgesCurrentTab == 0 ? 191 : 255, 0, 1);
+
+        msgX = baseX + D_PAL_80271B2C[gCurrentLanguage];
+        if (gPauseBadgesCurrentTab == 1) {
+            msgX += 9;
+        }
+        draw_msg(pause_get_menu_msg(PAUSE_MSG_BADGES), msgX, baseY + 52, gPauseBadgesCurrentTab == 0 ? 191 : 255, 0, 1);
+    } else {
+        msg = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
         msgX = baseX + 10;
         if (gPauseBadgesCurrentTab == 0) {
             msgX = baseX + 19;
@@ -700,83 +745,35 @@ void pause_badges_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width
         if (gPauseBadgesCurrentTab == 1) {
             msgOpacity = 191;
         }
-        draw_msg(msg2, msgX, msgY, msgOpacity, 0, 1);
-    } else {
-        msg2 = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
+        draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+
+        draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_13, gPauseBadgesCurrentTab == 1 ? baseX + 9 : baseX, baseY + 37, 0, 91, 34, 255,
+                gPauseBadgesCurrentTab == 0 ? 128 : 0, 0, 0, 0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+
+        msg = pause_get_menu_msg(PAUSE_MSG_ACTIVE);
         msgX = baseX + 12;
-        if (gPauseBadgesCurrentTab == 0) {
+        if (gPauseBadgesCurrentTab == 1) {
             msgX = baseX + 21;
         }
-        draw_msg(msg2, msgX, baseY + 12, gPauseBadgesCurrentTab == 1 ? 191 : 255, 0, 1);
-
-        msg = pause_get_menu_msg(PAUSE_MSG_PAL_42);
-        msgX = baseX + 24;
-        if (gCurrentLanguage == 2) {
-            msgX = baseX + 26;
-        }
-        if (gPauseBadgesCurrentTab == 0) {
-            msgX += 9;
-        }
-        msgY = baseY + 22;
+        msgY = baseY + 42;
         msgOpacity = 255;
-        if (gPauseBadgesCurrentTab == 1) {
+        if (gPauseBadgesCurrentTab == 0) {
             msgOpacity = 191;
         }
-        draw_msg(msg, msgX, msgY, msgOpacity, 0, 1);
-    }
+        draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
 
-    draw_box(4, &gPauseWS_13, gPauseBadgesCurrentTab == 1 ? baseX + 9 : baseX, baseY + 37, 0, 91, 34, 255,
-             gPauseBadgesCurrentTab != 0 ? 0 : 128, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, nullptr, nullptr, nullptr,
-             SCREEN_WIDTH, SCREEN_HEIGHT, nullptr);
-
-    msg2 = pause_get_menu_msg(PAUSE_MSG_ACTIVE);
-    msgX = baseX + 12;
-    if (gPauseBadgesCurrentTab == 1) {
-        msgX = baseX + 21;
+        msg = pause_get_menu_msg(PAUSE_MSG_BADGES);
+        msgX = baseX + 26;
+        if (gPauseBadgesCurrentTab == 1) {
+            msgX = baseX + 35;
+        }
+        msgY = baseY + 52;
+        msgOpacity = 255;
+        if (gPauseBadgesCurrentTab == 0) {
+            msgOpacity = 191;
+        }
+        draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
     }
-    draw_msg(msg2, msgX, baseY + 42, gPauseBadgesCurrentTab == 0 ? 191 : 255, 0, 1);
-
-    draw_msg(pause_get_menu_msg(PAUSE_MSG_BADGES), (gPauseBadgesCurrentTab == 1) ? baseX + D_PAL_80271B2C[gCurrentLanguage] + 9 :baseX + D_PAL_80271B2C[gCurrentLanguage], baseY + 52, gPauseBadgesCurrentTab == 0 ? 191 : 255, 0, 1);
-#else
-    msg = pause_get_menu_msg(PAUSE_MSG_ALL_BADGES);
-    msgX = baseX + 10;
-    if (gPauseBadgesCurrentTab == 0) {
-        msgX = baseX + 19;
-    }
-    msgOpacity = 255;
-    msgY = baseY + 17;
-    if (gPauseBadgesCurrentTab == 1) {
-        msgOpacity = 191;
-    }
-    draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-
-    draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_13, gPauseBadgesCurrentTab == 1 ? baseX + 9 : baseX, baseY + 37, 0, 91, 34, 255,
-            gPauseBadgesCurrentTab == 0 ? 128 : 0, 0, 0, 0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
-
-    msg = pause_get_menu_msg(PAUSE_MSG_ACTIVE);
-    msgX = baseX + 12;
-    if (gPauseBadgesCurrentTab == 1) {
-        msgX = baseX + 21;
-    }
-    msgY = baseY + 42;
-    msgOpacity = 255;
-    if (gPauseBadgesCurrentTab == 0) {
-        msgOpacity = 191;
-    }
-    draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-
-    msg = pause_get_menu_msg(PAUSE_MSG_BADGES);
-    msgX = baseX + 26;
-    if (gPauseBadgesCurrentTab == 1) {
-        msgX = baseX + 35;
-    }
-    msgY = baseY + 52;
-    msgOpacity = 255;
-    if (gPauseBadgesCurrentTab == 0) {
-        msgOpacity = 191;
-    }
-    draw_msg(msg, msgX, msgY, msgOpacity, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-#endif
 
     if (gPauseMenuCurrentTab == 2) {
          if (gPauseBadgesLevel == 0) {
@@ -803,19 +800,20 @@ void pause_badges_draw_contents(MenuPanel* menu, s32 baseX, s32 baseY, s32 width
     if (gPauseBadgesShowNotEnoughBP != 0) {
         pause_set_cursor_opacity(0);
         if (gPauseBadgesShowNotEnoughBP == 1) {
-#if VERSION_PAL
+        if (PAUSE_PAL) {
+            // The box fits the language's message.
             s32 wid = get_msg_width(pause_get_menu_msg(PAUSE_MSG_NOT_ENOUGH_BP), 0);
 
             draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_13, baseX + (256 - wid) / 2, baseY + 60, 0, wid + 36, 26, 255,
                      0, 0, 0, 0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
             draw_msg(pause_get_menu_msg(PAUSE_MSG_NOT_ENOUGH_BP), baseX + (292 - wid) / 2, baseY + 66, 255,
                      MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-#else
+        } else {
             draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_13, baseX + 67, baseY + 60, 0, 137, 26, 255,
                      0, 0, 0, 0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
             draw_msg(pause_get_menu_msg(PAUSE_MSG_NOT_ENOUGH_BP), baseX + 86, baseY + 66, 255,
                      MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-#endif
+        }
         } else {
             draw_box(DRAW_FLAG_NO_CLIP, &gPauseWS_13, baseX + 67, baseY + 60, 0, 173, 26, 255,
                      0, 0, 0, 0, 0, 0, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
@@ -924,7 +922,7 @@ void pause_badges_init(MenuPanel* panel) {
     }
 
     for (i = 0; i < ARRAY_COUNT(gPauseBadgesIconIDs); i++) {
-        gPauseBadgesIconIDs[i] = hud_element_create(gPauseBadgesElements[LANGUAGE_ROW(gPauseBadgesElements)][i]);
+        gPauseBadgesIconIDs[i] = hud_element_create(gPauseBadgesElements[PAUSE_LANGUAGE][i]);
         hud_element_set_flags(gPauseBadgesIconIDs[i], HUD_ELEMENT_FLAG_MANUAL_RENDER);
     }
 

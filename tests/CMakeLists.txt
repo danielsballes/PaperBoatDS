@@ -49,6 +49,7 @@ add_library(paperboat_testable STATIC
     ${PAPERBOAT_ROOT}/src/port/patches/MapTextureFormat.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/Language.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/FileMenuMessages.cpp
+    ${PAPERBOAT_ROOT}/src/port/lang/PauseMenuMessages.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/MessageArchive.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/PalMessageIndex.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFiles.cpp
@@ -76,6 +77,7 @@ add_executable(paperboat_tests
     port/lang/LanguageTest.cpp
     port/save/SaveLocationTest.cpp
     port/lang/FileMenuMessagesTest.cpp
+    port/lang/PauseMenuMessagesTest.cpp
     port/lang/MessageArchiveTest.cpp
     port/rom/RomFilesTest.cpp
     port/rom/RomFormatTest.cpp

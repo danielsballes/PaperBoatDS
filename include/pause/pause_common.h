@@ -3,6 +3,34 @@
 
 #include "common.h"
 #include "hud_element.h"
+#include "port/lang/GameLanguage.h"
+
+// Whether the pause menu draws the PAL layout: the PAL ROM in a language other
+// than English. English keeps the US pause menu. Per-language tables (from
+// pmret/papermario's PAL build) are indexed by gCurrentLanguage only then.
+#define PAUSE_PAL GameLanguage_UsesPalMenus()
+// The row of the per-language tables to use: English unless PAUSE_PAL.
+#define PAUSE_LANGUAGE (PAUSE_PAL ? gCurrentLanguage : LANGUAGE_DEFAULT)
+
+// The PAL layout's per-language positions and widths (pause_gfx.c), indexed by
+// gCurrentLanguage. Their English entry is the US value.
+extern u8 D_PAL_80271B10[4];
+extern u8 D_PAL_80271B14[4];
+extern u8 D_PAL_80271B18[4];
+extern u8 D_PAL_80271B1C[4];
+extern u8 D_PAL_80271B20[4];
+extern u8 D_PAL_80271B24[4];
+extern u8 D_PAL_80271B28[4];
+extern u8 D_PAL_80271B2C[4];
+extern u8 D_PAL_80271B30[4];
+extern u8 D_PAL_80271B34[4];
+extern u8 D_PAL_80271B38[4];
+extern u8 D_PAL_80271B3C[4];
+extern u8 D_PAL_80271B40[4];
+extern u8 D_PAL_80271B44[4];
+extern u8 D_PAL_80271B48[4];
+extern u8 D_PAL_80271B4C[4];
+extern u8 D_PAL_80271B50[4];
 
 extern HudScript HES_PressAButton;
 extern HudScript HES_PressStartButton;
@@ -46,11 +74,9 @@ extern HudScript HES_ListPrevPage;
 extern HudScript HES_ListNextPage;
 extern HudScript HES_Dash;
 extern HudScript HES_LabelBpNeeded;
-#if VERSION_PAL
 extern HudScript HES_LabelBpNeeded_de;
 extern HudScript HES_LabelBpNeeded_fr;
 extern HudScript HES_LabelBpNeeded_es;
-#endif
 extern HudScript HES_FPCost;
 extern HudScript HES_PartnerRank;
 extern HudScript HES_MoveDiamond;
@@ -243,6 +269,12 @@ enum PauseMenuMessages {
     /* 0x54 */ PAUSE_MSG_PARTNER_FP,
     /* 0x55 */ PAUSE_MSG_PARTNER_ABILITIES,
     /* 0x56 */ PAUSE_MSG_UNKNOWN_SPIRIT,
+#if !VERSION_PAL
+    // The port runs the PAL pause menu next to the US one: the messages only
+    // PAL has are numbered past the US ones (port/lang/PauseMenuMessages.h).
+    /* 0x57 */ PAUSE_MSG_PAL_42, // second line of "All Badges" ("Alle" / "Orden")
+    /* 0x58 */ PAUSE_MSG_PAL_4B, // second line of "Key Items"
+#endif
 };
 
 #endif
