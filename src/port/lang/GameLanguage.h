@@ -35,5 +35,9 @@ namespace Paperboat::GameLanguage {
 // started (the archive is checked on the first game frame).
 std::optional<Language::Region> GetRegion();
 
+// The region of the loaded game archive, detected now if no game frame has
+// run yet. Needs the game archive (pm64.o2r) loaded.
+Language::Region CurrentRegion();
+
 } // namespace Paperboat::GameLanguage
 #endif

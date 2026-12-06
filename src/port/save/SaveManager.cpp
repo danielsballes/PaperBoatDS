@@ -4,6 +4,8 @@
 #include <spdlog/spdlog.h>
 #include <libultraship/bridge/consolevariablebridge.h>
 #include "port/ShipUtils.h"
+#include "port/lang/GameLanguage.h"
+#include "port/save/SaveLocation.h"
 #include <fstream>
 #include <filesystem>
 #include <regex>
@@ -470,8 +472,56 @@ ordered_json ConvertSaveData_to_JSON(SaveData* saveData) {
     return jsonSave;
 }
 
+static std::vector<std::string> FileNamesIn(const fs::path& dir) {
+    std::vector<std::string> names;
+    std::error_code error;
+    for (const auto& entry : fs::directory_iterator(dir, error)) {
+        if (entry.is_regular_file()) {
+            names.push_back(entry.path().filename().string());
+        }
+    }
+    return names;
+}
+
+// Builds before region folders kept every save directly in saves/. Move them
+// into the folder of the ROM opened first; a save already there wins.
+static void MoveLegacySaves(const fs::path& legacyDir, const fs::path& regionDir) {
+    const auto moves = Paperboat::Saves::LegacySavesToMove(FileNamesIn(legacyDir), FileNamesIn(regionDir));
+    for (const std::string& name : moves) {
+        std::error_code error;
+        fs::rename(legacyDir / name, regionDir / name, error);
+        if (error) {
+            SPDLOG_WARN("[Saves] Could not move {} into {}: {}", name, regionDir.string(), error.message());
+        } else {
+            SPDLOG_INFO("[Saves] Moved {} into {}", name, regionDir.string());
+        }
+    }
+    for (const std::string& name : FileNamesIn(legacyDir)) {
+        if (Paperboat::Saves::IsGameSaveFile(name)) {
+            SPDLOG_WARN("[Saves] {} left in {}: {} already has one", name, legacyDir.string(), regionDir.string());
+        }
+    }
+}
+
+// saves/us/ or saves/pal/, with a trailing separator: US and PAL saves never
+// mix (SaveLocation.h). Created, and legacy saves moved in, on first use.
+std::string SaveManager_SaveDir() {
+    static std::string sDir;
+    if (sDir.empty()) {
+        const auto region = Paperboat::GameLanguage::CurrentRegion();
+        const fs::path legacyDir = Ship::Context::GetPathRelativeToAppDirectory("saves", "pm64");
+        const fs::path regionDir = legacyDir / std::string(Paperboat::Saves::RegionFolder(region));
+        std::error_code error;
+        fs::create_directories(regionDir, error);
+        MoveLegacySaves(legacyDir, regionDir);
+        sDir = (regionDir / "").string();
+        SPDLOG_INFO("[Saves] Saves folder: {}", sDir);
+    }
+    return sDir;
+}
+
 static std::string GlobalsPath() {
-    return Ship::Context::GetPathRelativeToAppDirectory("saves/globals.json", "pm64");
+    return SaveManager_SaveDir() + "globals.json";
 }
 
 static void StampGlobals(SaveGlobals* globals) {
@@ -487,10 +537,6 @@ static void WriteGlobals(const SaveGlobals* globals) {
     j["useMonoSound"] = globals->useMonoSound;
     j["lastFileSelected"] = globals->lastFileSelected;
 
-    std::string dir = Ship::Context::GetPathRelativeToAppDirectory("saves/", "pm64");
-    if (!fs::exists(dir)) {
-        fs::create_directories(dir);
-    }
     std::ofstream out(GlobalsPath());
     if (out.is_open()) {
         out << j.dump(4);
@@ -531,13 +577,7 @@ void SaveManager_Init() {
 
         if (!jsonSaveFile.empty()) {
             std::string fileName = fmt::format("file{}.json", saveData->saveSlot);
-            std::string filePath = Ship::Context::GetPathRelativeToAppDirectory("saves/", "pm64");
-
-            if (!fs::exists(filePath)) {
-                fs::create_directories(filePath);
-            }
-
-            filePath += fileName;
+            std::string filePath = SaveManager_SaveDir() + fileName;
             std::string collapsedString = CollapsedJSONArray(jsonSaveFile);
 
             std::ofstream outputFile(filePath);
@@ -553,7 +593,7 @@ void SaveManager_Init() {
         event->Cancelled = true;
 
         std::string fileName = fmt::format("file{}.json", ev->saveSlot);
-        std::string filePath = Ship::Context::GetPathRelativeToAppDirectory("saves/" + fileName, "pm64");
+        std::string filePath = SaveManager_SaveDir() + fileName;
 
         if (fs::exists(filePath)) {
             std::ifstream inputFile(filePath);
@@ -573,7 +613,7 @@ void SaveManager_Init() {
         event->Cancelled = true;
 
         std::string fileName = fmt::format("file{}.json", ev->saveSlot);
-        std::string filePath = Ship::Context::GetPathRelativeToAppDirectory("saves/" + fileName, "pm64");
+        std::string filePath = SaveManager_SaveDir() + fileName;
 
         if (fs::exists(filePath)) {
             fs::remove(filePath);

@@ -11,8 +11,10 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * The game's save files: `saves/fileN.json`, one per slot (see
- * src/port/save/SaveManager.cpp). The `default.sav` the game also writes is the
+ * The game's save files: `saves/<region>/fileN.json`, one per slot, in the
+ * folder of the installed ROM's region (see src/port/save/SaveManager.cpp and
+ * [RomRegion]). The other region's saves are not shown, imported saves go to
+ * this region, and saves left in `saves/` by earlier builds move in here. The `default.sav` the game also writes is the
  * N64 SRAM image, not a per-slot save, so it is deliberately not listed.
  *
  * Matched by extension, not name, so a slot added upstream needs no change here.
@@ -33,7 +35,39 @@ object SaveStore {
                 ?: file.name
     }
 
-    fun savesDir(context: Context): File = File(GameAssets.gameDir(context), "saves").also { it.mkdirs() }
+    private val GAME_SAVE = Regex("""file\d+\.json|globals\.json""")
+
+    /**
+     * The installed ROM's save folder. Without a recognised ROM (none imported
+     * yet), the top saves folder, so nothing is moved before the region is known.
+     */
+    fun savesDir(context: Context): File {
+        val legacy = File(GameAssets.gameDir(context), "saves").also { it.mkdirs() }
+        val region = RomRegion.of(GameAssets.romFile(context)) ?: return legacy
+        return File(legacy, region.saveFolder).also {
+            it.mkdirs()
+            moveLegacySaves(legacy, it)
+        }
+    }
+
+    /**
+     * Saves left directly in saves/ by builds before region folders, to move
+     * into the region folder. A name already there is left alone, so nothing is
+     * ever overwritten. Sorted. Matches the engine's LegacySavesToMove.
+     */
+    fun legacySavesToMove(legacy: List<String>, region: List<String>): List<String> =
+        legacy.filter { GAME_SAVE.matches(it) && it !in region }.sorted()
+
+    private fun moveLegacySaves(legacy: File, region: File) {
+        val names = { dir: File -> dir.listFiles()?.filter { it.isFile }?.map { it.name }.orEmpty() }
+        for (name in legacySavesToMove(names(legacy), names(region))) {
+            if (File(legacy, name).renameTo(File(region, name))) {
+                Log.i(TAG, "Moved $name into ${region.name}/")
+            } else {
+                Log.w(TAG, "Could not move $name into ${region.name}/")
+            }
+        }
+    }
 
     fun list(context: Context): List<Save> = (savesDir(context).listFiles() ?: emptyArray())
         .filter { it.isFile && it.name.endsWith(".json", ignoreCase = true) }
