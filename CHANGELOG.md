@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.8.1...v0.9.0) (2026-12-06)
+
+### Features
+
+* **pal:** extract the PAL per-language images of the pause menu ([#40](https://github.com/danielsballes/PaperBoatDS/issues/40)) ([bf39ec7](https://github.com/danielsballes/PaperBoatDS/commit/bf39ec79945e5152127de98629665bbe64402fdb))
+
 ## [0.8.1](https://github.com/danielsballes/PaperBoatDS/compare/v0.8.0...v0.8.1) (2026-12-06)
 
 ### Bug Fixes
