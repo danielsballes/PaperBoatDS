@@ -55,6 +55,69 @@ class FromSplatTest(unittest.TestCase):
             from_splat(broken, prefixes=["ui/files"])
 
 
+AUTO_SPLAT = {
+    "segments": [
+        {
+            "name": "engine1",
+            "subsegments": [
+                {
+                    "start": 0x8DA40,
+                    "type": ".data",
+                    "name": "global_hud_scripts",
+                    "subsegments": [
+                        ["auto", "ci4", "ui/fp_cost", 16, 8],  # 0x8DA40, 64 bytes
+                        ["auto", "palette", "ui/fp_cost"],  # 0x8DA80, 32 bytes
+                        ["auto", "palette", "ui/fp_cost.reduced"],  # 0x8DAA0
+                        ["auto", "ci8", "ui/big", 8, 8],  # 0x8DAC0, 64 bytes
+                        ["auto", "palette", "ui/big"],  # 0x8DB00, 512 bytes
+                        ["auto", "ci4", "de/ui/fp_cost", 16, 8],  # 0x8DD00
+                        ["auto", "palette", "de/ui/fp_cost"],  # 0x8DD40
+                        ["auto", "palette", "de/ui/fp_cost.reduced"],
+                        ["auto", "c", "code"],
+                        ["auto", "ci4", "fr/ui/fp_cost", 16, 8],  # unknown: follows code
+                        ["auto", "palette", "fr/ui/fp_cost"],
+                    ],
+                }
+            ],
+        },
+        {
+            "name": "pause_gfx_de",
+            "subsegments": [
+                {
+                    "start": 0x169350,
+                    "type": ".data",
+                    "name": "pause_gfx_de",
+                    "subsegments": [
+                        [0x169350, "ci4", "de/banner_hp", 64, 16],
+                        [0x169550, "palette", "de/banner_hp"],
+                    ],
+                }
+            ],
+        },
+    ]
+}
+
+
+class AutoAddressTest(unittest.TestCase):
+    def test_auto_entries_follow_the_previous_one(self):
+        data = AUTO_SPLAT["segments"][0]["subsegments"][0]
+        known = {"segments": [{**data, "subsegments": data["subsegments"][:8]}]}
+        assets = from_splat(known, ["ui/fp_cost"])
+        self.assertEqual(assets, [LanguageAsset("de/ui/fp_cost", "CI4", 0x8DD00, 16, 8, 0x8DD40)])
+
+    def test_an_auto_entry_after_one_of_unknown_size_is_an_error(self):
+        with self.assertRaises(ValueError):
+            from_splat(AUTO_SPLAT, ["ui/fp_cost", "misc/pause"])
+
+    def test_a_prefix_matches_whole_path_parts(self):
+        assets = from_splat({"segments": AUTO_SPLAT["segments"][:1]}, ["ui/fp"])
+        self.assertEqual(assets, [])
+
+    def test_pause_banners_go_under_misc_pause(self):
+        assets = from_splat({"segments": AUTO_SPLAT["segments"][1:]}, ["misc/pause"])
+        self.assertEqual(assets, [LanguageAsset("de/misc/pause/banner_hp", "CI4", 0x169350, 64, 16, 0x169550)])
+
+
 class EmitTest(unittest.TestCase):
     def setUp(self):
         self.assets = [
