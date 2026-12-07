@@ -4,6 +4,12 @@
 de/ui/fp_cost: { format: CI4, offset: 0x91960, width: 16, height: 8, palette: 0x919A0 }
 fr/ui/fp_cost: { format: CI4, offset: 0x91AE0, width: 16, height: 8, palette: 0x91B20 }
 es/ui/fp_cost: { format: CI4, offset: 0x91C60, width: 16, height: 8, palette: 0x91CA0 }
+de/ui/status/text_hp: { format: CI4, offset: 0x960C0, width: 16, height: 16, palette: 0x96140 }
+de/ui/status/text_fp: { format: CI4, offset: 0x96160, width: 16, height: 16, palette: 0x961E0 }
+fr/ui/status/text_hp: { format: CI4, offset: 0x96200, width: 16, height: 16, palette: 0x96280 }
+fr/ui/status/text_fp: { format: CI4, offset: 0x962A0, width: 16, height: 16, palette: 0x96320 }
+es/ui/status/text_hp: { format: CI4, offset: 0x96340, width: 16, height: 16, palette: 0x963C0 }
+es/ui/status/text_fp: { format: CI4, offset: 0x963E0, width: 16, height: 16, palette: 0x96460 }
 de/ui/pause/label_stats: { format: CI4, offset: 0x133C40, width: 48, height: 16, palette: 0x133DC0 }
 de/ui/pause/label_badges: { format: CI4, offset: 0x133DE0, width: 48, height: 16, palette: 0x133F60 }
 de/ui/pause/label_items: { format: CI4, offset: 0x133F80, width: 48, height: 16, palette: 0x134100 }
