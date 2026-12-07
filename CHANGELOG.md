@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.10.0...v0.11.0) (2026-12-07)
+
+### Features
+
+* **hud:** show the PAL status bar's HP and FP in German, French and Spanish ([#44](https://github.com/danielsballes/PaperBoatDS/issues/44)) ([51b477a](https://github.com/danielsballes/PaperBoatDS/commit/51b477a79f7c0818bc3b60cc710488da2eaf8e54))
+* **pal:** extract the PAL status bar's per-language HP and FP ([#43](https://github.com/danielsballes/PaperBoatDS/issues/43)) ([03fcfe8](https://github.com/danielsballes/PaperBoatDS/commit/03fcfe84eea35032a6271dd3449cc85970bc9c04))
+
 ## [0.10.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.9.0...v0.10.0) (2026-12-06)
 
 ### Features
