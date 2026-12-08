@@ -103,7 +103,10 @@ class AutoAddressTest(unittest.TestCase):
         data = AUTO_SPLAT["segments"][0]["subsegments"][0]
         known = {"segments": [{**data, "subsegments": data["subsegments"][:8]}]}
         assets = from_splat(known, ["ui/fp_cost"])
-        self.assertEqual(assets, [LanguageAsset("de/ui/fp_cost", "CI4", 0x8DD00, 16, 8, 0x8DD40)])
+        self.assertEqual(
+            assets,
+            [LanguageAsset("de/ui/fp_cost", "CI4", 0x8DD00, 16, 8, 0x8DD40, variants=(("reduced", 0x8DD60),))],
+        )
 
     def test_an_auto_entry_after_one_of_unknown_size_is_an_error(self):
         with self.assertRaises(ValueError):
@@ -193,6 +196,31 @@ class VerticesAndLoadSizesTest(unittest.TestCase):
             'static const ALIGN_ASSET(2) char fr_level_up_draw_NI_vtx[] = "__OTR__fr/level_up/draw_NI";',
             emit_header(assets),
         )
+
+
+class PaletteVariantsTest(unittest.TestCase):
+    def setUp(self):
+        self.asset = LanguageAsset(
+            "de/ui/fp_cost", "CI4", 0x8DD00, 16, 8, 0x8DD40, variants=(("reduced", 0x8DD60), ("notenough", 0x8DD80))
+        )
+
+    def test_variants_survive_the_table(self):
+        table = write_table([self.asset])
+        self.assertIn("variants: { reduced: 0x8DD60, notenough: 0x8DD80 }", table)
+        self.assertEqual(read_table(table), [self.asset])
+
+    def test_each_variant_becomes_a_palette_asset(self):
+        german = emit_yamls([self.asset])["de/ui.yml"]
+        self.assertIn(
+            "fp_cost.reduced.pal:\n  { type: TEXTURE, format: TLUT, offset: 0x8DD60, colors: 16, "
+            "symbol: de_ui_fp_cost_reduced_pal }\n",
+            german,
+        )
+
+    def test_a_variant_reuses_the_image_in_the_header(self):
+        header = emit_header([self.asset])
+        self.assertIn('char de_ui_fp_cost_notenough_pal[] = "__OTR__de/ui/fp_cost.notenough.pal";', header)
+        self.assertIn("#define de_ui_fp_cost_notenough_png de_ui_fp_cost_png", header)
 
 
 class EmitTest(unittest.TestCase):
