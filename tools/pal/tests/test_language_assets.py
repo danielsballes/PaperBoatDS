@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from language_assets import LanguageAsset, emit_header, emit_yamls, from_splat  # noqa: E402
+from language_assets import LanguageAsset, emit_header, emit_yamls, from_splat, read_table, write_table  # noqa: E402
 
 SPLAT = {
     "segments": [
@@ -116,6 +116,81 @@ class AutoAddressTest(unittest.TestCase):
     def test_pause_banners_go_under_misc_pause(self):
         assets = from_splat({"segments": AUTO_SPLAT["segments"][1:]}, ["misc/pause"])
         self.assertEqual(assets, [LanguageAsset("de/misc/pause/banner_hp", "CI4", 0x169350, 64, 16, 0x169550)])
+
+
+LETTERS_SPLAT = {
+    "segments": [
+        {
+            "name": "level_up_letters_fr",
+            "subsegments": [
+                {
+                    "start": 0x7FEAD0,
+                    "type": ".data",
+                    "subsegments": [
+                        [0x7FEAD0],
+                        [0x7FEAE8, "vtx", "fr/level_up/draw_NI"],
+                        [0x7FEB68, "vtx", "fr/level_up/draw_VE"],
+                        [0x7FEBE8, "ia8", "fr/level_up/big_NI", 64, 54],
+                        [0x804E68, "ia16", "fr/level_up/big_PE", 64, 32],
+                        [0x805E68, "gfx", "fr/level_up/big_NI"],
+                        [0x806000, "ia8", "fr/level_up/HPX", 32, 24],
+                    ],
+                }
+            ],
+        },
+    ]
+}
+
+
+class VerticesAndLoadSizesTest(unittest.TestCase):
+    def test_a_vertex_list_ends_at_the_next_entry(self):
+        assets = from_splat(LETTERS_SPLAT, [], ["level_up/draw_"])
+        self.assertEqual(
+            assets,
+            [
+                LanguageAsset("fr/level_up/draw_NI", "VTX", 0x7FEAE8, 0, 0, count=8),
+                LanguageAsset("fr/level_up/draw_VE", "VTX", 0x7FEB68, 0, 0, count=8),
+            ],
+        )
+
+    def test_big_letters_are_extracted_as_the_game_loads_them(self):
+        assets = from_splat(LETTERS_SPLAT, ["level_up/big_"], [])
+        self.assertEqual(
+            assets,
+            [
+                LanguageAsset("fr/level_up/big_NI", "IA8", 0x7FEBE8, 64, 64),
+                LanguageAsset("fr/level_up/big_PE", "IA16", 0x804E68, 64, 32),
+            ],
+        )
+
+    def test_vertices_only_where_asked(self):
+        both = {"segments": [[0x10, "vtx", "de/starpoint/starpoint"], [0x50, "ia8", "de/starpoint/starpoint", 4, 4]]}
+        self.assertEqual(from_splat(both, ["starpoint"], []), [LanguageAsset("de/starpoint/starpoint", "IA8", 0x50, 4, 4)])
+
+    def test_an_underscore_prefix_matches_the_start_of_the_name_only(self):
+        self.assertEqual(from_splat(LETTERS_SPLAT, ["level_up/big"], []), [])
+
+    def test_a_last_vertex_list_without_an_end_is_an_error(self):
+        broken = {"segments": [[0x10, "vtx", "fr/level_up/draw_NI"]]}
+        with self.assertRaises(ValueError):
+            from_splat(broken, [], ["level_up/draw_"])
+
+    def test_vertices_survive_the_table(self):
+        assets = [LanguageAsset("fr/level_up/draw_NI", "VTX", 0x7FEAE8, 0, 0, count=8)]
+        table = write_table(assets)
+        self.assertIn("fr/level_up/draw_NI: { format: VTX, offset: 0x7FEAE8, count: 8 }", table)
+        self.assertEqual(read_table(table), assets)
+
+    def test_vertices_become_vtx_assets(self):
+        assets = [LanguageAsset("fr/level_up/draw_NI", "VTX", 0x7FEAE8, 0, 0, count=8)]
+        self.assertEqual(
+            emit_yamls(assets)["fr/level_up.yml"],
+            "draw_NI:\n  { type: VTX, offset: 0x7FEAE8, count: 8, symbol: fr_level_up_draw_NI_vtx }\n",
+        )
+        self.assertIn(
+            'static const ALIGN_ASSET(2) char fr_level_up_draw_NI_vtx[] = "__OTR__fr/level_up/draw_NI";',
+            emit_header(assets),
+        )
 
 
 class EmitTest(unittest.TestCase):

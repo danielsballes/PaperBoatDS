@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """PAL-only images that come in one version per language (German, French,
-Spanish): labels, menu options and other graphics with words on them.
+Spanish): labels, menu options and other graphics with words on them, and the
+vertices of the few that also change their geometry (the big "Level up!"
+letters).
 
 The US ROM has only the English image, so make_pal_yamls.py, which relocates
 US assets, can't find these. pmret/papermario's PAL splat names each of them
@@ -51,6 +53,17 @@ DEFAULT_PREFIXES = (
     "level_up/BP",
     "level_up/select_one_to_upgrade",
 )
+# The vertex lists to extract: only the graphics whose geometry changes with
+# the language (most share the English one, such as the star point labels).
+DEFAULT_VERTEX_PREFIXES: tuple[str, ...] = ()
+# A prefix ending in "_" matches by the start of the name: "level_up/big_"
+# takes level_up/big_NI, level_up/big_VE...
+# The game loads the big IA8 "Level up!" letters as 64x64 images, though the
+# splat lists some as shorter: extract them as the game reads them. Keyed by
+# path prefix, for images the splat lists in that format (the French "PE" is a
+# real IA16 64x32 image and keeps its size).
+LOAD_SIZES = {"level_up/big_": ("IA8", 64, 64)}
+VTX_SIZE = 16  # bytes per vertex
 # Bits per pixel of each image format, to place the entries splat lists as
 # "auto" (right after the previous one).
 BITS_PER_PIXEL = {"CI4": 4, "CI8": 8, "I4": 4, "I8": 8, "IA4": 4, "IA8": 8, "IA16": 16, "RGBA16": 16, "RGBA32": 32}
@@ -70,6 +83,7 @@ class LanguageAsset:
     width: int
     height: int
     palette: int | None = None  # PAL ROM address of its palette (CI formats)
+    count: int | None = None  # number of vertices (format "VTX")
 
     @property
     def palette_colors(self) -> int:
@@ -130,22 +144,48 @@ def _path(language: str, path: str, owner: str) -> str:
     return path
 
 
-def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES) -> list[LanguageAsset]:
-    """The per-language images under `prefixes` (paths after the language)."""
-    images, palettes = [], {}
+def _matches(path: str, prefix: str) -> bool:
+    if prefix.endswith("_"):
+        return path.startswith(prefix)
+    return path == prefix or path.startswith(prefix + "/")
+
+
+def _load_size(path: str, fmt: str, width: int, height: int) -> tuple[str, int, int]:
+    for prefix, size in LOAD_SIZES.items():
+        if path.startswith(prefix) and fmt == size[0]:
+            return size
+    return fmt, width, height
+
+
+def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES, vertex_prefixes=DEFAULT_VERTEX_PREFIXES) -> list[LanguageAsset]:
+    """The per-language images under `prefixes` and vertex lists under
+    `vertex_prefixes` (paths after the language). A vertex list ends where the
+    splat's next entry starts."""
+    images, palettes, vertices = [], {}, []
+    pending_vertices = None  # (name, address) of a vertex list waiting for its end
     for address, entry, owner in _entries(splat.get("segments") or []):
+        if pending_vertices is not None:
+            vertices.append((*pending_vertices, address))
+            pending_vertices = None
         kind, name = entry[1], str(entry[2])
         language, _, path = name.partition("/")
         if language not in LANGUAGES:
             continue
         path = _path(language, path, owner)
-        if not any(path == prefix or path.startswith(prefix + "/") for prefix in prefixes):
+        if kind == "vtx":
+            if any(_matches(path, prefix) for prefix in vertex_prefixes):
+                pending_vertices = (f"{language}/{path}", address)
+            continue
+        if not any(_matches(path, prefix) for prefix in prefixes):
             continue
         name = f"{language}/{path}"
         if kind == "palette":
             palettes[name] = address
         elif kind in IMAGE_FORMATS:
-            images.append((name, IMAGE_FORMATS[kind], address, int(entry[3]), int(entry[4])))
+            fmt, width, height = _load_size(path, IMAGE_FORMATS[kind], int(entry[3]), int(entry[4]))
+            images.append((name, fmt, address, width, height))
+    if pending_vertices is not None:
+        vertices.append((*pending_vertices, None))
     assets = []
     for name, fmt, address, width, height in images:
         if address is None:
@@ -154,12 +194,19 @@ def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES) -> list[LanguageAsset]:
         if fmt.startswith("CI") and palette is None:
             raise ValueError(f"{name} is {fmt} but has no palette with a known address")
         assets.append(LanguageAsset(name, fmt, address, width, height, palette))
+    for name, address, end in vertices:
+        if address is None or end is None or end <= address or (end - address) % VTX_SIZE:
+            raise ValueError(f"{name}: can't tell how many vertices it has")
+        assets.append(LanguageAsset(name, "VTX", address, 0, 0, count=(end - address) // VTX_SIZE))
     return assets
 
 
 def write_table(assets: list[LanguageAsset]) -> str:
     lines = [TABLE_HEADER.rstrip("\n"), ""]
     for asset in assets:
+        if asset.format == "VTX":
+            lines.append(f"{asset.name}: {{ format: VTX, offset: 0x{asset.offset:X}, count: {asset.count} }}")
+            continue
         fields = f"format: {asset.format}, offset: 0x{asset.offset:X}, width: {asset.width}, height: {asset.height}"
         if asset.palette is not None:
             fields += f", palette: 0x{asset.palette:X}"
@@ -170,7 +217,9 @@ def write_table(assets: list[LanguageAsset]) -> str:
 def read_table(text: str) -> list[LanguageAsset]:
     data = yaml.safe_load(text) or {}
     return [
-        LanguageAsset(name, f["format"], f["offset"], f["width"], f["height"], f.get("palette"))
+        LanguageAsset(
+            name, f["format"], f["offset"], f.get("width", 0), f.get("height", 0), f.get("palette"), f.get("count")
+        )
         for name, f in data.items()
     ]
 
@@ -184,6 +233,11 @@ def emit_yamls(assets: list[LanguageAsset]) -> dict[str, str]:
         language, top, rest = asset.name.split("/", 2)
         lines = files.setdefault(f"{language}/{top}.yml", [])
         lines.append(f"{rest}:")
+        if asset.format == "VTX":
+            lines.append(
+                f"  {{ type: VTX, offset: 0x{asset.offset:X}, count: {asset.count}, symbol: {asset.symbol}_vtx }}"
+            )
+            continue
         lines.append(
             f"  {{ type: TEXTURE, format: {asset.format}, offset: 0x{asset.offset:X}, width: {asset.width}, "
             f"height: {asset.height}, symbol: {asset.symbol}_png }}"
@@ -212,6 +266,9 @@ def emit_header(assets: list[LanguageAsset]) -> str:
         "",
     ]
     for asset in assets:
+        if asset.format == "VTX":
+            lines.append(f'static const ALIGN_ASSET(2) char {asset.symbol}_vtx[] = "__OTR__{asset.name}";')
+            continue
         lines.append(f'static const ALIGN_ASSET(2) char {asset.symbol}_png[] = "__OTR__{asset.name}";')
         if asset.palette is not None:
             lines.append(f'static const ALIGN_ASSET(2) char {asset.symbol}_pal[] = "__OTR__{asset.name}.pal";')
@@ -224,13 +281,14 @@ def main() -> None:
     parser.add_argument("--splat", required=True, help="pmret/papermario ver/pal/splat.yaml")
     parser.add_argument("--out", default=os.path.join(here, "language_assets.yml"))
     parser.add_argument("--prefix", action="append", help="path after the language, e.g. ui/files")
+    parser.add_argument("--vertex-prefix", action="append", help="vertex lists to extract, e.g. level_up/draw_")
     args = parser.parse_args()
     with open(args.splat) as text:
         splat = yaml.safe_load(text)
-    assets = from_splat(splat, args.prefix or DEFAULT_PREFIXES)
+    assets = from_splat(splat, args.prefix or DEFAULT_PREFIXES, args.vertex_prefix or DEFAULT_VERTEX_PREFIXES)
     with open(args.out, "w") as out:
         out.write(write_table(assets))
-    print(f"{len(assets)} images written to {args.out}")
+    print(f"{len(assets)} assets written to {args.out}")
 
 
 if __name__ == "__main__":
