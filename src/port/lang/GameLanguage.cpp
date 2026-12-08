@@ -135,6 +135,14 @@ extern "C" int32_t GameLanguage_UsesPalMenus(void) {
     return region && Paperboat::FileMenu::UsesPalLayout(*region, gCurrentLanguage);
 }
 
+extern "C" int32_t GameLanguage_PalImageLanguage(void) {
+    constexpr int32_t kPalImageLanguages = 4; // LANGUAGE_EN..LANGUAGE_ES
+    if (!GameLanguage_UsesPalMenus() || gCurrentLanguage < 0 || gCurrentLanguage >= kPalImageLanguages) {
+        return 0; // LANGUAGE_EN
+    }
+    return gCurrentLanguage;
+}
+
 extern "C" int32_t GameLanguage_FileMenuPalMessage(int32_t usMessage) {
     return Paperboat::FileMenu::PalMessageIndex(usMessage).value_or(-1);
 }

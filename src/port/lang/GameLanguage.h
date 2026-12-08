@@ -19,6 +19,11 @@ uint8_t* GameLanguage_LoadMessage(uint32_t msgID);
 // ROM in a language other than English (port/lang/FileMenuMessages.h).
 int32_t GameLanguage_UsesPalMenus(void);
 
+// The language of the PAL per-language images to show (LANGUAGE_EN..ES): the
+// current language with the PAL ROM, English otherwise. Index the
+// per-language HUD script tables with it.
+int32_t GameLanguage_PalImageLanguage(void);
+
 // Message `index` of `section` in the PAL numbering, in the current language:
 // for the messages only PAL has. NULL for English or a missing message.
 uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index);
