@@ -1491,7 +1491,8 @@ HudScript HES_Happy = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_happy, 40, 16);
 
 HudScript HES_HPDrain = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_hp_drain, 40, 16);
 
-#if VERSION_PAL
+// The PAL battle status labels per language (status_icons.c, player_events.c,
+// ItemRefund.inc.c).
 // German
 HudScript HES_Peril_de = {
     hs_SetVisible
@@ -1499,9 +1500,9 @@ HudScript HES_Peril_de = {
     hs_Loop
         hs_PlaySound(SOUND_PERIL)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_peril_de)
+        hs_SetCI(15, de_ui_battle_status_peril)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_peril_de)
+        hs_SetCI(10, de_ui_battle_status_peril)
     hs_Restart
     hs_End
 };
@@ -1512,9 +1513,9 @@ HudScript HES_Danger_de = {
     hs_Loop
         hs_PlaySound(SOUND_DANGER)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_danger_de)
+        hs_SetCI(15, de_ui_battle_status_danger)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_danger_de)
+        hs_SetCI(10, de_ui_battle_status_danger)
     hs_Restart
     hs_End
 };
@@ -1524,16 +1525,16 @@ HudScript HES_Refund_de = {
     hs_SetTileSize(HUD_ELEMENT_SIZE_40x24)
     hs_Loop
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(8, ui_battle_status_refund_de)
+        hs_SetCI(8, de_ui_battle_status_refund)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(4, ui_battle_status_refund_de)
+        hs_SetCI(4, de_ui_battle_status_refund)
     hs_Restart
     hs_End
 };
 
-HudScript HES_Happy_de = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_happy_de, 40, 16);
+HudScript HES_Happy_de = HES_TEMPLATE_CI_ENUM_SIZE(de_ui_battle_status_happy, 40, 16);
 
-HudScript HES_HPDrain_de = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_hp_drain_de, 40, 16);
+HudScript HES_HPDrain_de = HES_TEMPLATE_CI_ENUM_SIZE(de_ui_battle_status_hp_drain, 40, 16);
 
 // French
 HudScript HES_Peril_fr = {
@@ -1542,9 +1543,9 @@ HudScript HES_Peril_fr = {
     hs_Loop
         hs_PlaySound(SOUND_PERIL)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_peril_fr)
+        hs_SetCI(15, fr_ui_battle_status_peril)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_peril_fr)
+        hs_SetCI(10, fr_ui_battle_status_peril)
     hs_Restart
     hs_End
 };
@@ -1555,9 +1556,9 @@ HudScript HES_Danger_fr = {
     hs_Loop
         hs_PlaySound(SOUND_DANGER)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_danger_fr)
+        hs_SetCI(15, fr_ui_battle_status_danger)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_danger_fr)
+        hs_SetCI(10, fr_ui_battle_status_danger)
     hs_Restart
     hs_End
 };
@@ -1567,16 +1568,16 @@ HudScript HES_Refund_fr = {
     hs_SetTileSize(HUD_ELEMENT_SIZE_40x24)
     hs_Loop
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(8, ui_battle_status_refund_fr)
+        hs_SetCI(8, fr_ui_battle_status_refund)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(4, ui_battle_status_refund_fr)
+        hs_SetCI(4, fr_ui_battle_status_refund)
     hs_Restart
     hs_End
 };
 
-HudScript HES_Happy_fr = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_happy_fr, 40, 16);
+HudScript HES_Happy_fr = HES_TEMPLATE_CI_ENUM_SIZE(fr_ui_battle_status_happy, 40, 16);
 
-HudScript HES_HPDrain_fr = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_hp_drain_fr, 40, 16);
+HudScript HES_HPDrain_fr = HES_TEMPLATE_CI_ENUM_SIZE(fr_ui_battle_status_hp_drain, 40, 16);
 
 // Spanish
 HudScript HES_Peril_es = {
@@ -1585,9 +1586,9 @@ HudScript HES_Peril_es = {
     hs_Loop
         hs_PlaySound(SOUND_PERIL)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_peril_es)
+        hs_SetCI(15, es_ui_battle_status_peril)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_peril_es)
+        hs_SetCI(10, es_ui_battle_status_peril)
     hs_Restart
     hs_End
 };
@@ -1598,9 +1599,9 @@ HudScript HES_Danger_es = {
     hs_Loop
         hs_PlaySound(SOUND_DANGER)
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(15, ui_battle_status_danger_es)
+        hs_SetCI(15, es_ui_battle_status_danger)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(10, ui_battle_status_danger_es)
+        hs_SetCI(10, es_ui_battle_status_danger)
     hs_Restart
     hs_End
 };
@@ -1610,17 +1611,32 @@ HudScript HES_Refund_es = {
     hs_SetTileSize(HUD_ELEMENT_SIZE_40x24)
     hs_Loop
         hs_ClearFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(8, ui_battle_status_refund_es)
+        hs_SetCI(8, es_ui_battle_status_refund)
         hs_SetFlags(HUD_ELEMENT_FLAG_INVISIBLE)
-        hs_SetCI(4, ui_battle_status_refund_es)
+        hs_SetCI(4, es_ui_battle_status_refund)
     hs_Restart
     hs_End
 };
 
-HudScript HES_Happy_es = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_happy_es, 40, 16);
+HudScript HES_Happy_es = HES_TEMPLATE_CI_ENUM_SIZE(es_ui_battle_status_happy, 40, 16);
 
-HudScript HES_HPDrain_es = HES_TEMPLATE_CI_ENUM_SIZE(ui_battle_status_hp_drain_es, 40, 16);
-#endif
+HudScript HES_HPDrain_es = HES_TEMPLATE_CI_ENUM_SIZE(es_ui_battle_status_hp_drain, 40, 16);
+
+HudScript* const HES_PerilByLanguage[4] = {
+    [LANGUAGE_EN] = &HES_Peril, [LANGUAGE_DE] = &HES_Peril_de, [LANGUAGE_FR] = &HES_Peril_fr, [LANGUAGE_ES] = &HES_Peril_es,
+};
+HudScript* const HES_DangerByLanguage[4] = {
+    [LANGUAGE_EN] = &HES_Danger, [LANGUAGE_DE] = &HES_Danger_de, [LANGUAGE_FR] = &HES_Danger_fr, [LANGUAGE_ES] = &HES_Danger_es,
+};
+HudScript* const HES_RefundByLanguage[4] = {
+    [LANGUAGE_EN] = &HES_Refund, [LANGUAGE_DE] = &HES_Refund_de, [LANGUAGE_FR] = &HES_Refund_fr, [LANGUAGE_ES] = &HES_Refund_es,
+};
+HudScript* const HES_HappyByLanguage[4] = {
+    [LANGUAGE_EN] = &HES_Happy, [LANGUAGE_DE] = &HES_Happy_de, [LANGUAGE_FR] = &HES_Happy_fr, [LANGUAGE_ES] = &HES_Happy_es,
+};
+HudScript* const HES_HPDrainByLanguage[4] = {
+    [LANGUAGE_EN] = &HES_HPDrain, [LANGUAGE_DE] = &HES_HPDrain_de, [LANGUAGE_FR] = &HES_HPDrain_fr, [LANGUAGE_ES] = &HES_HPDrain_es,
+};
 
 HudScript HES_BlueMeter = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_input_mash_bar, 72, 16);
 

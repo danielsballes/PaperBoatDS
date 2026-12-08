@@ -207,11 +207,17 @@ typedef HudElement* HudElementList[320];
 extern HudScript HES_AnimatedHandPointer;
 extern HudScript HES_StatusCoin;
 extern HudScript HES_Refund;
-#if VERSION_PAL
 extern HudScript HES_Refund_de;
 extern HudScript HES_Refund_fr;
 extern HudScript HES_Refund_es;
-#endif
+
+// The battle status labels in each language (LANGUAGE_EN..ES), indexed with
+// GameLanguage_PalImageLanguage(): English unless the PAL ROM shows another.
+extern HudScript* const HES_PerilByLanguage[4];
+extern HudScript* const HES_DangerByLanguage[4];
+extern HudScript* const HES_RefundByLanguage[4];
+extern HudScript* const HES_HappyByLanguage[4];
+extern HudScript* const HES_HPDrainByLanguage[4];
 extern HudScript HES_MenuTimes;
 
 typedef struct PartnerPopupProperties {
