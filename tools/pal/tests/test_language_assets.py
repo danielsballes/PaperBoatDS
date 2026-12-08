@@ -165,7 +165,9 @@ class VerticesAndLoadSizesTest(unittest.TestCase):
 
     def test_vertices_only_where_asked(self):
         both = {"segments": [[0x10, "vtx", "de/starpoint/starpoint"], [0x50, "ia8", "de/starpoint/starpoint", 4, 4]]}
-        self.assertEqual(from_splat(both, ["starpoint"], []), [LanguageAsset("de/starpoint/starpoint", "IA8", 0x50, 4, 4)])
+        self.assertEqual(
+            from_splat(both, ["starpoint"], []), [LanguageAsset("de/starpoint/starpoint", "IA8", 0x50, 4, 4)]
+        )
 
     def test_an_underscore_prefix_matches_the_start_of_the_name_only(self):
         self.assertEqual(from_splat(LETTERS_SPLAT, ["level_up/big"], []), [])
