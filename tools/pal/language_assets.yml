@@ -82,3 +82,9 @@ es/misc/pause/banner_hammer: { format: CI4, offset: 0x16E3D0, width: 48, height:
 es/misc/pause/banner_star_energy: { format: CI4, offset: 0x16E750, width: 48, height: 16, palette: 0x16E8D0 }
 es/misc/pause/available: { format: CI4, offset: 0x16EAD0, width: 64, height: 16, palette: 0x16ECD0 }
 es/misc/pause/prompt_check_abilities: { format: CI4, offset: 0x16EED0, width: 128, height: 16, palette: 0x16F2D0 }
+de/starpoint/starpoint: { format: IA8, offset: 0x81B048, width: 128, height: 32 }
+de/starpoint/starpoints: { format: IA8, offset: 0x81C1C8, width: 128, height: 32 }
+fr/starpoint/starpoint: { format: IA8, offset: 0x81D388, width: 128, height: 32 }
+fr/starpoint/starpoints: { format: IA8, offset: 0x81E508, width: 128, height: 32 }
+es/starpoint/starpoint: { format: IA8, offset: 0x81F6C8, width: 128, height: 32 }
+es/starpoint/starpoints: { format: IA8, offset: 0x820848, width: 128, height: 32 }
