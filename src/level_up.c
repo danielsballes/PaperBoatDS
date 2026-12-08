@@ -2,6 +2,7 @@
 #include "hud_element.h"
 #include "entity.h"
 #include "assets/level_up.h"
+#include "assets/pal_languages.h"
 
 EntityModelScript EMS_level_up = STANDARD_ENTITY_MODEL_SCRIPT(level_up_chain_gfx, RENDER_MODE_CLOUD_NO_ZCMP);
 
@@ -81,3 +82,33 @@ HudScript HES_level_up_small_blue_digit_9 = HES_TEMPLATE_CI_ENUM_SIZE(level_up_s
 HudScript HES_level_up_small_blue_arrow = HES_TEMPLATE_CI_ENUM_SIZE(level_up_small_arrow_blue, 8, 8);
 
 HudScript HES_level_up_select_one_to_upgrade = HES_TEMPLATE_CI_CUSTOM_SIZE(level_up_select_one_to_upgrade, 208, 16);
+
+// The PAL level up labels per language (battle/states/level_up.c).
+HudScript HES_level_up_FP_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_level_up_FP, 32, 24);
+HudScript HES_level_up_HP_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_level_up_HP, 32, 24);
+HudScript HES_level_up_BP_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_level_up_BP, 32, 24);
+HudScript HES_level_up_FP_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_level_up_FP, 32, 24);
+HudScript HES_level_up_HP_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_level_up_HP, 32, 24);
+HudScript HES_level_up_BP_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_level_up_BP, 32, 24);
+HudScript HES_level_up_FP_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_level_up_FP, 32, 24);
+HudScript HES_level_up_HP_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_level_up_HP, 32, 24);
+HudScript HES_level_up_BP_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_level_up_BP, 32, 24);
+HudScript HES_level_up_select_one_to_upgrade_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_level_up_select_one_to_upgrade, 208, 16);
+HudScript HES_level_up_select_one_to_upgrade_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_level_up_select_one_to_upgrade, 208, 16);
+HudScript HES_level_up_select_one_to_upgrade_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_level_up_select_one_to_upgrade, 208, 16);
+
+// Each label in each language (LANGUAGE_EN..ES), indexed with
+// GameLanguage_PalImageLanguage(): English unless the PAL ROM shows another.
+HudScript* const HES_level_up_FPByLanguage[4] = {
+    &HES_level_up_FP, &HES_level_up_FP_de, &HES_level_up_FP_fr, &HES_level_up_FP_es,
+};
+HudScript* const HES_level_up_HPByLanguage[4] = {
+    &HES_level_up_HP, &HES_level_up_HP_de, &HES_level_up_HP_fr, &HES_level_up_HP_es,
+};
+HudScript* const HES_level_up_BPByLanguage[4] = {
+    &HES_level_up_BP, &HES_level_up_BP_de, &HES_level_up_BP_fr, &HES_level_up_BP_es,
+};
+HudScript* const HES_level_up_select_one_to_upgradeByLanguage[4] = {
+    &HES_level_up_select_one_to_upgrade, &HES_level_up_select_one_to_upgrade_de,
+    &HES_level_up_select_one_to_upgrade_fr, &HES_level_up_select_one_to_upgrade_es,
+};
