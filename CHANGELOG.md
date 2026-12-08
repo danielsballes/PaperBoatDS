@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.13.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.12.0...v0.13.0) (2026-12-08)
+
+### Features
+
+* **battle:** show the PAL level up stat labels in German, French and Spanish ([#57](https://github.com/danielsballes/PaperBoatDS/issues/57)) ([7d24480](https://github.com/danielsballes/PaperBoatDS/commit/7d24480fd969e58ee0d780bb0eb6b4b018836c76))
+* **battle:** show the PAL star point labels in German, French and Spanish ([#53](https://github.com/danielsballes/PaperBoatDS/issues/53)) ([aa37da7](https://github.com/danielsballes/PaperBoatDS/commit/aa37da770802a8aaba7f85deae56be1073f1a8af))
+* **hud:** add the PAL level up stat labels' HUD scripts ([#56](https://github.com/danielsballes/PaperBoatDS/issues/56)) ([45e1370](https://github.com/danielsballes/PaperBoatDS/commit/45e1370c9d39aa6fd5555478c03ac0791e2638f5))
+* **pal:** add the PAL star point label models in German, French and Spanish ([#52](https://github.com/danielsballes/PaperBoatDS/issues/52)) ([0a179d6](https://github.com/danielsballes/PaperBoatDS/commit/0a179d6fb56a239b8a2ce3ad99bb96075e39eaab))
+* **pal:** extract the PAL per-language level up stat labels ([#55](https://github.com/danielsballes/PaperBoatDS/issues/55)) ([2d4ca95](https://github.com/danielsballes/PaperBoatDS/commit/2d4ca95f3a592d266c10e153e9ed9e774935cf7f))
+* **pal:** extract the PAL per-language star point labels ([#51](https://github.com/danielsballes/PaperBoatDS/issues/51)) ([419ce90](https://github.com/danielsballes/PaperBoatDS/commit/419ce907ef0886af14bf66e9becde827bfc302bc))
+
 ## [0.12.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.11.0...v0.12.0) (2026-12-08)
 
 ### Features
