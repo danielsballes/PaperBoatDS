@@ -13,6 +13,26 @@ status/text_fp:
   { type: TEXTURE, format: CI4, offset: 0x962A0, width: 16, height: 16, symbol: fr_ui_status_text_fp_png }
 status/text_fp.pal:
   { type: TEXTURE, format: TLUT, offset: 0x96320, colors: 16, symbol: fr_ui_status_text_fp_pal }
+battle/status/peril:
+  { type: TEXTURE, format: CI4, offset: 0x99DA0, width: 40, height: 16, symbol: fr_ui_battle_status_peril_png }
+battle/status/peril.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x99EE0, colors: 16, symbol: fr_ui_battle_status_peril_pal }
+battle/status/danger:
+  { type: TEXTURE, format: CI4, offset: 0x99F00, width: 40, height: 16, symbol: fr_ui_battle_status_danger_png }
+battle/status/danger.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x9A040, colors: 16, symbol: fr_ui_battle_status_danger_pal }
+battle/status/refund:
+  { type: TEXTURE, format: CI4, offset: 0x9A060, width: 40, height: 24, symbol: fr_ui_battle_status_refund_png }
+battle/status/refund.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x9A240, colors: 16, symbol: fr_ui_battle_status_refund_pal }
+battle/status/happy:
+  { type: TEXTURE, format: CI4, offset: 0x9A260, width: 40, height: 16, symbol: fr_ui_battle_status_happy_png }
+battle/status/happy.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x9A3A0, colors: 16, symbol: fr_ui_battle_status_happy_pal }
+battle/status/hp_drain:
+  { type: TEXTURE, format: CI4, offset: 0x9A3C0, width: 40, height: 16, symbol: fr_ui_battle_status_hp_drain_png }
+battle/status/hp_drain.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x9A500, colors: 16, symbol: fr_ui_battle_status_hp_drain_pal }
 pause/label_stats:
   { type: TEXTURE, format: CI4, offset: 0x134600, width: 48, height: 16, symbol: fr_ui_pause_label_stats_png }
 pause/label_stats.pal:
