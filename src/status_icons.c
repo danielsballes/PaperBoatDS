@@ -1,6 +1,7 @@
 #include "common.h"
 #include "npc.h"
 #include "hud_element.h"
+#include "port/lang/GameLanguage.h"
 #include "message_ids.h"
 
 #define MAX_ICONS (64)
@@ -1297,7 +1298,7 @@ void create_status_icon_peril(s32 iconID) {
     statusIcon->flags &= ~STATUS_ICON_FLAG_PERIL;
     if (!statusIcon->peril.active) {
         statusIcon->peril.active = true;
-        hid = hud_element_create(&HES_Peril);
+        hid = hud_element_create(HES_PerilByLanguage[GameLanguage_PalImageLanguage()]);
         hud_element_set_flags(hid, HUD_ELEMENT_FLAG_DISABLED);
         hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
         statusIcon->peril.activeElementID = hid;
@@ -1326,7 +1327,7 @@ void create_status_icon_danger(s32 iconID) {
     statusIcon->flags &= ~STATUS_ICON_FLAG_DANGER;
     if (!statusIcon->danger.active) {
         statusIcon->danger.active = true;
-        hid = hud_element_create(&HES_Danger);
+        hid = hud_element_create(HES_DangerByLanguage[GameLanguage_PalImageLanguage()]);
         hud_element_set_flags(hid, HUD_ELEMENT_FLAG_DISABLED);
         hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
         statusIcon->danger.activeElementID = hid;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "hud_element.h"
+#include "port/lang/GameLanguage.h"
 
 static HudElemID itemHID;
 
@@ -41,26 +42,8 @@ API_CALLABLE(N(GiveRefund)) {
 
         get_screen_coords(gCurrentCameraID, posX, posY, posZ, &iconX, &iconY, &iconZ);
 
-#if VERSION_PAL
-        switch (gCurrentLanguage) {
-            case LANGUAGE_EN:
-                itemIcon = hid = hud_element_create(&HES_Refund);
-                break;
-            case LANGUAGE_DE:
-                itemIcon = hid = hud_element_create(&HES_Refund_de);
-                break;
-            case LANGUAGE_FR:
-                itemIcon = hid = hud_element_create(&HES_Refund_fr);
-                break;
-            case LANGUAGE_ES:
-                itemIcon = hid = hud_element_create(&HES_Refund_es);
-                break;
-        }
-        hud_element_set_render_pos(hid, iconX + 36, iconY - 63);
-#else
-        itemHID = hud_element_create(&HES_Refund);
+        itemHID = hud_element_create(HES_RefundByLanguage[GameLanguage_PalImageLanguage()]);
         hud_element_set_render_pos(itemHID, iconX + 36, iconY - 63);
-#endif
     }
 
     script->varTable[0] = delayTime;
