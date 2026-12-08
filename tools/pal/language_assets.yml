@@ -82,6 +82,18 @@ es/misc/pause/banner_hammer: { format: CI4, offset: 0x16E3D0, width: 48, height:
 es/misc/pause/banner_star_energy: { format: CI4, offset: 0x16E750, width: 48, height: 16, palette: 0x16E8D0 }
 es/misc/pause/available: { format: CI4, offset: 0x16EAD0, width: 64, height: 16, palette: 0x16ECD0 }
 es/misc/pause/prompt_check_abilities: { format: CI4, offset: 0x16EED0, width: 128, height: 16, palette: 0x16F2D0 }
+de/level_up/FP: { format: CI4, offset: 0x7F3DC0, width: 32, height: 24, palette: 0x7F3F40 }
+de/level_up/BP: { format: CI4, offset: 0x7F3F60, width: 32, height: 24, palette: 0x7F40E0 }
+de/level_up/HP: { format: CI4, offset: 0x7F4100, width: 32, height: 24, palette: 0x7F4280 }
+fr/level_up/FP: { format: CI4, offset: 0x7F42A0, width: 32, height: 24, palette: 0x7F4420 }
+fr/level_up/BP: { format: CI4, offset: 0x7F4440, width: 32, height: 24, palette: 0x7F45C0 }
+fr/level_up/HP: { format: CI4, offset: 0x7F45E0, width: 32, height: 24, palette: 0x7F4760 }
+es/level_up/FP: { format: CI4, offset: 0x7F4780, width: 32, height: 24, palette: 0x7F4900 }
+es/level_up/BP: { format: CI4, offset: 0x7F4920, width: 32, height: 24, palette: 0x7F4AA0 }
+es/level_up/HP: { format: CI4, offset: 0x7F4AC0, width: 32, height: 24, palette: 0x7F4C40 }
+de/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F5EC0, width: 208, height: 16, palette: 0x7F6540 }
+fr/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F6560, width: 208, height: 16, palette: 0x7F6BE0 }
+es/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F6C00, width: 208, height: 16, palette: 0x7F7280 }
 de/starpoint/starpoint: { format: IA8, offset: 0x81B048, width: 128, height: 32 }
 de/starpoint/starpoints: { format: IA8, offset: 0x81C1C8, width: 128, height: 32 }
 fr/starpoint/starpoint: { format: IA8, offset: 0x81D388, width: 128, height: 32 }
