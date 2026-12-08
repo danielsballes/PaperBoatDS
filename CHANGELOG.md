@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.11.0...v0.12.0) (2026-12-08)
+
+### Features
+
+* **battle:** show the PAL battle status labels in German, French and Spanish ([#49](https://github.com/danielsballes/PaperBoatDS/issues/49)) ([6f52911](https://github.com/danielsballes/PaperBoatDS/commit/6f52911e2dda82d43df9199949e258ba48c83e51))
+* **hud:** add the PAL battle status labels' HUD scripts ([#48](https://github.com/danielsballes/PaperBoatDS/issues/48)) ([33f1967](https://github.com/danielsballes/PaperBoatDS/commit/33f1967375d65d84e26aa1af8d4386a35f871dc6))
+* **pal:** extract the PAL per-language battle status labels ([#47](https://github.com/danielsballes/PaperBoatDS/issues/47)) ([f3ccacb](https://github.com/danielsballes/PaperBoatDS/commit/f3ccacb3ab09b2ead06b1092176242c6174ad36b))
+
 ## [0.11.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.10.0...v0.11.0) (2026-12-07)
 
 ### Features
