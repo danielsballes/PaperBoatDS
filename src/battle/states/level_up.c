@@ -368,6 +368,19 @@ API_CALLABLE(MakeLevelUpConfetti) {
     return ApiStatus_DONE2;
 }
 
+EntityModelScript* starpoint_label_model(b32 plural);
+
+// out LVar0: the model of the "Star Point(s)!" label in the language of the PAL
+// images (starpoint_languages.c); English unless the PAL ROM shows another.
+API_CALLABLE(GetStarpointLabelModel) {
+    Bytecode* args = script->ptrReadPos;
+    s32 outVar = *args++;
+    b32 plural = evt_get_variable(script, *args++);
+
+    evt_set_variable(script, outVar, (intptr_t) starpoint_label_model(plural));
+    return ApiStatus_DONE2;
+}
+
 EvtScript EVS_ShowStarpoints = {
     Set(LVarF, 0)
     Call(GetRemainingStarPointsReward)
@@ -375,14 +388,16 @@ EvtScript EVS_ShowStarpoints = {
         Return
     EndIf
     IfLt(LVar0, 2)
-        Call(CreateVirtualEntity, LVar6, Ref(EMS_starpoint_starpoint))
+        Call(GetStarpointLabelModel, LVarD, false)
+        Call(CreateVirtualEntity, LVar6, LVarD)
         Call(SetVirtualEntityPosition, LVar6, -278, 68, 70)
         Call(SetVirtualEntityScale, LVar6, Float(0.5), Float(0.5), Float(0.5))
     Else
 #if VERSION_JP
         Call(CreateVirtualEntity, LVar6, Ref(EMS_starpoint_starpoint))
 #else
-        Call(CreateVirtualEntity, LVar6, Ref(EMS_starpoint_starpoints))
+        Call(GetStarpointLabelModel, LVarD, true)
+        Call(CreateVirtualEntity, LVar6, LVarD)
 #endif
         Call(SetVirtualEntityPosition, LVar6, -278, 68, 70)
         Call(SetVirtualEntityScale, LVar6, Float(0.5), Float(0.5), Float(0.5))
