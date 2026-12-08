@@ -377,6 +377,17 @@ API_CALLABLE(MakeLevelUpConfetti) {
 }
 
 EntityModelScript* starpoint_label_model(b32 plural);
+EntityModelScript* level_up_letters_model(void);
+
+// out LVar0: the model of the big "Level up!" letters in the language of the PAL
+// images (level_up_letters_languages.c); English unless the PAL ROM shows French
+// or Spanish.
+API_CALLABLE(GetLevelUpLettersModel) {
+    Bytecode* args = script->ptrReadPos;
+
+    evt_set_variable(script, *args++, (intptr_t) level_up_letters_model());
+    return ApiStatus_DONE2;
+}
 
 // out LVar0: the model of the "Star Point(s)!" label in the language of the PAL
 // images (starpoint_languages.c); English unless the PAL ROM shows another.
@@ -500,7 +511,8 @@ EvtScript EVS_ShowStarpoints = {
 };
 
 EvtScript EVS_ShowLevelUp = {
-    Call(CreateVirtualEntity, LVar9, Ref(EMS_level_up))
+    Call(GetLevelUpLettersModel, LVarA)
+    Call(CreateVirtualEntity, LVar9, LVarA)
     Call(SetVirtualEntityPosition, LVar9, 0, 210, 70)
     Call(InitLevelUpModelFlags)
     ChildThread
