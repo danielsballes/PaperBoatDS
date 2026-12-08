@@ -94,9 +94,39 @@ es/level_up/HP: { format: CI4, offset: 0x7F4AC0, width: 32, height: 24, palette:
 de/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F5EC0, width: 208, height: 16, palette: 0x7F6540 }
 fr/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F6560, width: 208, height: 16, palette: 0x7F6BE0 }
 es/level_up/select_one_to_upgrade: { format: CI4, offset: 0x7F6C00, width: 208, height: 16, palette: 0x7F7280 }
+fr/level_up/big_NI: { format: IA8, offset: 0x7FEEE8, width: 64, height: 64 }
+fr/level_up/big_VE: { format: IA8, offset: 0x7FFC68, width: 64, height: 64 }
+fr/level_up/big_AU: { format: IA8, offset: 0x800968, width: 64, height: 64 }
+fr/level_up/big_SU: { format: IA8, offset: 0x801728, width: 64, height: 64 }
+fr/level_up/big_RI: { format: IA8, offset: 0x8024E8, width: 64, height: 64 }
+fr/level_up/big_EU: { format: IA8, offset: 0x8032A8, width: 64, height: 64 }
+fr/level_up/big_R_exclamation_mark: { format: IA8, offset: 0x804068, width: 64, height: 64 }
+fr/level_up/big_PE: { format: IA16, offset: 0x804E68, width: 64, height: 32 }
+es/level_up/big_inverted_excl_mark_S: { format: IA8, offset: 0x8069A8, width: 64, height: 64 }
+es/level_up/big_UB: { format: IA8, offset: 0x807A20, width: 64, height: 64 }
+es/level_up/big_ES: { format: IA8, offset: 0x808A98, width: 64, height: 64 }
+es/level_up/big_UN: { format: IA8, offset: 0x809B10, width: 64, height: 64 }
+es/level_up/big_NI: { format: IA8, offset: 0x80AB88, width: 64, height: 64 }
+es/level_up/big_VE: { format: IA8, offset: 0x80BC00, width: 64, height: 64 }
+es/level_up/big_L_exclamation_mark: { format: IA8, offset: 0x80CC78, width: 64, height: 64 }
 de/starpoint/starpoint: { format: IA8, offset: 0x81B048, width: 128, height: 32 }
 de/starpoint/starpoints: { format: IA8, offset: 0x81C1C8, width: 128, height: 32 }
 fr/starpoint/starpoint: { format: IA8, offset: 0x81D388, width: 128, height: 32 }
 fr/starpoint/starpoints: { format: IA8, offset: 0x81E508, width: 128, height: 32 }
 es/starpoint/starpoint: { format: IA8, offset: 0x81F6C8, width: 128, height: 32 }
 es/starpoint/starpoints: { format: IA8, offset: 0x820848, width: 128, height: 32 }
+fr/level_up/draw_NI: { format: VTX, offset: 0x7FEAE8, count: 8 }
+fr/level_up/draw_VE: { format: VTX, offset: 0x7FEB68, count: 8 }
+fr/level_up/draw_AU: { format: VTX, offset: 0x7FEBE8, count: 8 }
+fr/level_up/draw_SU: { format: VTX, offset: 0x7FEC68, count: 8 }
+fr/level_up/draw_PE: { format: VTX, offset: 0x7FECE8, count: 8 }
+fr/level_up/draw_RI: { format: VTX, offset: 0x7FED68, count: 8 }
+fr/level_up/draw_EU: { format: VTX, offset: 0x7FEDE8, count: 8 }
+fr/level_up/draw_R_exclamation_mark: { format: VTX, offset: 0x7FEE68, count: 8 }
+es/level_up/draw_UB: { format: VTX, offset: 0x806628, count: 8 }
+es/level_up/draw_ES: { format: VTX, offset: 0x8066A8, count: 8 }
+es/level_up/draw_UN: { format: VTX, offset: 0x806728, count: 8 }
+es/level_up/draw_inverted_excl_mark_S: { format: VTX, offset: 0x8067A8, count: 8 }
+es/level_up/draw_NI: { format: VTX, offset: 0x806828, count: 8 }
+es/level_up/draw_L_exclamation_mark: { format: VTX, offset: 0x8068A8, count: 8 }
+es/level_up/draw_VE: { format: VTX, offset: 0x806928, count: 8 }
