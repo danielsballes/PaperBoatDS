@@ -38,7 +38,7 @@ IMAGE_FORMATS = {
 # phase 1 step 3b as more of the PAL code is ported. "ui/fp_cost" keeps only
 # the image and its main palette: the battle menu's other FP cost palettes
 # (reduced, not enough) come with the battle menus.
-DEFAULT_PREFIXES = ("ui/files", "ui/pause", "ui/fp_cost", "misc/pause", "ui/status", "ui/battle/status")
+DEFAULT_PREFIXES = ("ui/files", "ui/pause", "ui/fp_cost", "misc/pause", "ui/status", "ui/battle/status", "starpoint")
 # Bits per pixel of each image format, to place the entries splat lists as
 # "auto" (right after the previous one).
 BITS_PER_PIXEL = {"CI4": 4, "CI8": 8, "I4": 4, "I8": 8, "IA4": 4, "IA8": 8, "IA16": 16, "RGBA16": 16, "RGBA32": 32}
