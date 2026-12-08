@@ -1,4 +1,5 @@
 #include "battle/battle.h"
+#include "port/lang/GameLanguage.h"
 #include "hud_element.h"
 
 #define MENU_CAPACITY 24
@@ -336,30 +337,30 @@ s32 btl_submenu_moves_update(void) {
                 if (!UsingSpiritsSubmenu) {
                     switch (MovesOptionDiscountColors[i]) {
                         case 0:
-                            hid = hud_element_create(&HES_FPCost);
+                            hid = hud_element_create(HES_FPCostByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                         case 1:
-                            hid = hud_element_create(&HES_FPCostReduced);
+                            hid = hud_element_create(HES_FPCostReducedByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                         default:
-                            hid = hud_element_create(&HES_FPCostReducedTwice);
+                            hid = hud_element_create(HES_FPCostReducedTwiceByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                     }
                 } else {
                     switch (MovesOptionDiscountColors[i]) {
                         case 0:
-                            hid = hud_element_create(&HES_POWCost);
+                            hid = hud_element_create(HES_POWCostByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                         case 1:
-                            hid = hud_element_create(&HES_POWCostReduced);
+                            hid = hud_element_create(HES_POWCostReducedByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                         default:
-                            hid = hud_element_create(&HES_POWCostReducedTwice);
+                            hid = hud_element_create(HES_POWCostReducedTwiceByLanguage[GameLanguage_PalImageLanguage()]);
                             MovesOptionCostHIDs[i] = hid;
                             break;
                     }
@@ -732,7 +733,7 @@ void btl_menu_moves_draw_content(void* data, s32 x, s32 y) {
                                 DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT
                             );
                             if (MovesOptionEnabled[index] <= 0) {
-                                hud_element_set_script(hid, &HES_NotEnoughPOW);
+                                hud_element_set_script(hid, HES_NotEnoughPOWByLanguage[GameLanguage_PalImageLanguage()]);
                             }
                             hud_element_set_render_pos(hid, xPos + 102, yPos + 7);
                         } else {
@@ -741,7 +742,7 @@ void btl_menu_moves_draw_content(void* data, s32 x, s32 y) {
                                 DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT
                             );
                             if (MovesOptionEnabled[index] <= 0) {
-                                hud_element_set_script(hid, &HES_NotEnoughFP);
+                                hud_element_set_script(hid, HES_NotEnoughFPByLanguage[GameLanguage_PalImageLanguage()]);
                             }
                             hud_element_set_render_pos(hid, xPos + 116, yPos + 7);
                         }
