@@ -7,6 +7,7 @@
 #include "battle/states/states.h"
 #include "script_api/battle.h"
 #include "entity.h"
+#include "port/lang/GameLanguage.h"
 #include "sprite/npc/BattleGoombario.h"
 #include "sprite/npc/BattleKooper.h"
 #include "sprite/npc/BattleBombette.h"
@@ -210,10 +211,17 @@ EntityModelScript* starpoint_digit_scripts[] = {
 
 EntityModelScript* starpoint_space_script = &EMS_starpoint_dummy;
 
-HudScript* levelup_stat_scripts[3] = {
-    &HES_level_up_FP,
-    &HES_level_up_HP,
-    &HES_level_up_BP,
+extern HudScript* const HES_level_up_FPByLanguage[4];
+extern HudScript* const HES_level_up_HPByLanguage[4];
+extern HudScript* const HES_level_up_BPByLanguage[4];
+extern HudScript* const HES_level_up_select_one_to_upgradeByLanguage[4];
+
+// The FP, HP and BP labels, each in every language (LANGUAGE_EN..ES): the PAL
+// ROM shows the current language's, the US ROM the English one.
+HudScript* const* const levelup_stat_scripts[3] = {
+    HES_level_up_FPByLanguage,
+    HES_level_up_HPByLanguage,
+    HES_level_up_BPByLanguage,
 };
 
 HudScript* HES_LevelUpDigits[3][10] = {
@@ -716,7 +724,7 @@ void btl_state_update_celebration(void) {
                 hud_element_set_render_pos(hid, 6, 140);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
 
-                hid = hud_element_create(levelup_stat_scripts[0]);
+                hid = hud_element_create(levelup_stat_scripts[0][GameLanguage_PalImageLanguage()]);
                 LevelUpStatTextIDs[LVL_UP_FP][LVL_UP_TITLE] = hid;
                 hud_element_set_render_pos(hid, 160, 317);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
@@ -728,7 +736,7 @@ void btl_state_update_celebration(void) {
                     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER | HUD_ELEMENT_FLAG_DISABLED);
                 }
 
-                hid = hud_element_create(levelup_stat_scripts[1]);
+                hid = hud_element_create(levelup_stat_scripts[1][GameLanguage_PalImageLanguage()]);
                 LevelUpStatTextIDs[LVL_UP_HP][LVL_UP_TITLE] = hid;
                 hud_element_set_render_pos(hid, 312, 117);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
@@ -740,7 +748,7 @@ void btl_state_update_celebration(void) {
                     hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER | HUD_ELEMENT_FLAG_DISABLED);
                 }
 
-                hid = hud_element_create(levelup_stat_scripts[2]);
+                hid = hud_element_create(levelup_stat_scripts[2][GameLanguage_PalImageLanguage()]);
                 LevelUpStatTextIDs[LVL_UP_BP][LVL_UP_TITLE] = hid;
                 hud_element_set_render_pos(hid, 8, 117);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
@@ -962,7 +970,8 @@ void btl_state_update_celebration(void) {
                 hud_element_set_alpha(hid, 200);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_FILTER_TEX | HUD_ELEMENT_FLAG_MANUAL_RENDER);
 
-                LevelUpSelectTextID = hid = hud_element_create(&HES_level_up_select_one_to_upgrade);
+                LevelUpSelectTextID = hid =
+                    hud_element_create(HES_level_up_select_one_to_upgradeByLanguage[GameLanguage_PalImageLanguage()]);
                 hud_element_set_render_pos(hid, 0, 0);
                 hud_element_set_flags(hid, HUD_ELEMENT_FLAG_MANUAL_RENDER);
                 battleStatus->curSubmenu = MENU_FP;
