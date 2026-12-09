@@ -129,13 +129,12 @@ typedef struct PopupMenu {
     /* 0x328 */ s32 initialPos;
     /* 0x32C */ s16 result;
     /* 0x32E */ char unk_32E[0x2];
-#if VERSION_PAL
+    // The PAL layout's fields (8a860_len_3f30.c, POPUP_PAL).
     /* 0x330 */ s32 unk_330; // message ID
     /* 0x334 */ s32 unk_334; // x offset
     /* 0x338 */ s32 unk_338;
     /* 0x33C */ s32 unk_33C; // message ID
     /* 0x340 */ s32 unk_340;
-#endif
 } PopupMenu; // size = 0x330
 
 typedef struct Shop {
