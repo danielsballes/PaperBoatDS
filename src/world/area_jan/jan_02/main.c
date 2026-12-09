@@ -58,10 +58,8 @@ EvtScript N(EVS_Main) = {
     Set(GB_WorldLocation, LOCATION_YOSHIS_VILLAGE)
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_NO_LEAD(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Call(SetModelTexVariant, MODEL_o120, LVar0)
-#endif
     Set(GF_MAP_YoshisVillage, true)
     Set(AF_JAN02_RaphaelComment, false)
     Set(AF_JAN02_MetCouncillor, false)

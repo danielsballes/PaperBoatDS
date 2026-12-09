@@ -15,14 +15,12 @@ EvtScript N(EVS_Main) = {
     EndIf
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_DEFAULT(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     IfEq(LVar0, LANGUAGE_ES)
         Set(LVar0, LANGUAGE_FR)
     EndIf
     Call(SetModelTexVariant, MODEL_s1, LVar0)
     Call(SetModelTexVariant, MODEL_s2, LVar0)
-#endif
     IfEq(GF_OMO09_SpawnedPeachChoice3, false)
         Call(MakeNpcs, true, Ref(N(KammySceneNPCs)))
     Else

@@ -60,10 +60,8 @@ EvtScript N(EVS_Main) = {
     Set(GB_WorldLocation, LOCATION_TOAD_TOWN)
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_NO_LEAD(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Call(SetModelTexVariant, MODEL_o110, LVar0)
-#endif
     Set(AF_MAC_20, false)
     Set(AF_MAC_21, false)
     Set(AF_MAC_22, false)

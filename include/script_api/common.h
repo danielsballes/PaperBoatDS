@@ -1695,11 +1695,10 @@ API_CALLABLE(ClampAngleInt);
 /// @param angle
 API_CALLABLE(ClampAngleFloat);
 
-#ifdef VERSION_PAL
 /// @evtapi
-/// @param outLanguage
+/// @param outLanguage the language of the PAL per-language graphics (English
+/// unless the PAL ROM shows another one)
 API_CALLABLE(GetLanguage);
-#endif
 
 /// Get current [`GameContext`] from [`GameStatus`].
 /// Use this to tell whether the script is executing in world or battle.
