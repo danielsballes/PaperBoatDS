@@ -97,5 +97,17 @@ relocated effect YAML (`assets/yaml/pal/de/effects/...`) with only the segment
 moved, plus the asset names in `include/assets/pal_languages.h`
 (`de_effect_gfx_attack_result_text_dlist_1658`).
 
+## Map textures only the PAL ROM has
+
+Some PAL map texture archives hold textures the US ones don't: the language
+variants of the signs (`mac_kanban_ekiP1tif`..`P3tif` right after
+`mac_kanban_ekitif`, marked `isVariant`) and the Spanish "Game Over" letters.
+`textures.py` walks the PAL archive the way the game does, and
+`make_pal_yamls.py` appends those textures to the relocated texture YAMLs and
+writes `include/assets/pal_map_textures.h`: their asset paths and, for the
+map texture loader, each one's header data and the texture it comes after
+(the game numbers textures by their place in the archive, and a script picks
+a variant as "texture + variant").
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).
