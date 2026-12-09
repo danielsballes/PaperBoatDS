@@ -5,6 +5,22 @@ fp_cost:
   { type: TEXTURE, format: CI4, offset: 0x91AE0, width: 16, height: 8, symbol: fr_ui_fp_cost_png }
 fp_cost.pal:
   { type: TEXTURE, format: TLUT, offset: 0x91B20, colors: 16, symbol: fr_ui_fp_cost_pal }
+fp_cost.reduced.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91B40, colors: 16, symbol: fr_ui_fp_cost_reduced_pal }
+fp_cost.reduced_twice.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91B60, colors: 16, symbol: fr_ui_fp_cost_reduced_twice_pal }
+fp_cost.notenough.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91B80, colors: 16, symbol: fr_ui_fp_cost_notenough_pal }
+pow_cost:
+  { type: TEXTURE, format: CI4, offset: 0x91BA0, width: 16, height: 8, symbol: fr_ui_pow_cost_png }
+pow_cost.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91BE0, colors: 16, symbol: fr_ui_pow_cost_pal }
+pow_cost.reduced.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91C00, colors: 16, symbol: fr_ui_pow_cost_reduced_pal }
+pow_cost.reduced_twice.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91C20, colors: 16, symbol: fr_ui_pow_cost_reduced_twice_pal }
+pow_cost.notenough.pal:
+  { type: TEXTURE, format: TLUT, offset: 0x91C40, colors: 16, symbol: fr_ui_pow_cost_notenough_pal }
 status/text_hp:
   { type: TEXTURE, format: CI4, offset: 0x96200, width: 16, height: 16, symbol: fr_ui_status_text_hp_png }
 status/text_hp.pal:

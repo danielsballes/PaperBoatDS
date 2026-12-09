@@ -7,10 +7,52 @@
 
 static const ALIGN_ASSET(2) char de_ui_fp_cost_png[] = "__OTR__de/ui/fp_cost";
 static const ALIGN_ASSET(2) char de_ui_fp_cost_pal[] = "__OTR__de/ui/fp_cost.pal";
+static const ALIGN_ASSET(2) char de_ui_fp_cost_reduced_pal[] = "__OTR__de/ui/fp_cost.reduced.pal";
+#define de_ui_fp_cost_reduced_png de_ui_fp_cost_png
+static const ALIGN_ASSET(2) char de_ui_fp_cost_reduced_twice_pal[] = "__OTR__de/ui/fp_cost.reduced_twice.pal";
+#define de_ui_fp_cost_reduced_twice_png de_ui_fp_cost_png
+static const ALIGN_ASSET(2) char de_ui_fp_cost_notenough_pal[] = "__OTR__de/ui/fp_cost.notenough.pal";
+#define de_ui_fp_cost_notenough_png de_ui_fp_cost_png
+static const ALIGN_ASSET(2) char de_ui_pow_cost_png[] = "__OTR__de/ui/pow_cost";
+static const ALIGN_ASSET(2) char de_ui_pow_cost_pal[] = "__OTR__de/ui/pow_cost.pal";
+static const ALIGN_ASSET(2) char de_ui_pow_cost_reduced_pal[] = "__OTR__de/ui/pow_cost.reduced.pal";
+#define de_ui_pow_cost_reduced_png de_ui_pow_cost_png
+static const ALIGN_ASSET(2) char de_ui_pow_cost_reduced_twice_pal[] = "__OTR__de/ui/pow_cost.reduced_twice.pal";
+#define de_ui_pow_cost_reduced_twice_png de_ui_pow_cost_png
+static const ALIGN_ASSET(2) char de_ui_pow_cost_notenough_pal[] = "__OTR__de/ui/pow_cost.notenough.pal";
+#define de_ui_pow_cost_notenough_png de_ui_pow_cost_png
 static const ALIGN_ASSET(2) char fr_ui_fp_cost_png[] = "__OTR__fr/ui/fp_cost";
 static const ALIGN_ASSET(2) char fr_ui_fp_cost_pal[] = "__OTR__fr/ui/fp_cost.pal";
+static const ALIGN_ASSET(2) char fr_ui_fp_cost_reduced_pal[] = "__OTR__fr/ui/fp_cost.reduced.pal";
+#define fr_ui_fp_cost_reduced_png fr_ui_fp_cost_png
+static const ALIGN_ASSET(2) char fr_ui_fp_cost_reduced_twice_pal[] = "__OTR__fr/ui/fp_cost.reduced_twice.pal";
+#define fr_ui_fp_cost_reduced_twice_png fr_ui_fp_cost_png
+static const ALIGN_ASSET(2) char fr_ui_fp_cost_notenough_pal[] = "__OTR__fr/ui/fp_cost.notenough.pal";
+#define fr_ui_fp_cost_notenough_png fr_ui_fp_cost_png
+static const ALIGN_ASSET(2) char fr_ui_pow_cost_png[] = "__OTR__fr/ui/pow_cost";
+static const ALIGN_ASSET(2) char fr_ui_pow_cost_pal[] = "__OTR__fr/ui/pow_cost.pal";
+static const ALIGN_ASSET(2) char fr_ui_pow_cost_reduced_pal[] = "__OTR__fr/ui/pow_cost.reduced.pal";
+#define fr_ui_pow_cost_reduced_png fr_ui_pow_cost_png
+static const ALIGN_ASSET(2) char fr_ui_pow_cost_reduced_twice_pal[] = "__OTR__fr/ui/pow_cost.reduced_twice.pal";
+#define fr_ui_pow_cost_reduced_twice_png fr_ui_pow_cost_png
+static const ALIGN_ASSET(2) char fr_ui_pow_cost_notenough_pal[] = "__OTR__fr/ui/pow_cost.notenough.pal";
+#define fr_ui_pow_cost_notenough_png fr_ui_pow_cost_png
 static const ALIGN_ASSET(2) char es_ui_fp_cost_png[] = "__OTR__es/ui/fp_cost";
 static const ALIGN_ASSET(2) char es_ui_fp_cost_pal[] = "__OTR__es/ui/fp_cost.pal";
+static const ALIGN_ASSET(2) char es_ui_fp_cost_reduced_pal[] = "__OTR__es/ui/fp_cost.reduced.pal";
+#define es_ui_fp_cost_reduced_png es_ui_fp_cost_png
+static const ALIGN_ASSET(2) char es_ui_fp_cost_reduced_twice_pal[] = "__OTR__es/ui/fp_cost.reduced_twice.pal";
+#define es_ui_fp_cost_reduced_twice_png es_ui_fp_cost_png
+static const ALIGN_ASSET(2) char es_ui_fp_cost_notenough_pal[] = "__OTR__es/ui/fp_cost.notenough.pal";
+#define es_ui_fp_cost_notenough_png es_ui_fp_cost_png
+static const ALIGN_ASSET(2) char es_ui_pow_cost_png[] = "__OTR__es/ui/pow_cost";
+static const ALIGN_ASSET(2) char es_ui_pow_cost_pal[] = "__OTR__es/ui/pow_cost.pal";
+static const ALIGN_ASSET(2) char es_ui_pow_cost_reduced_pal[] = "__OTR__es/ui/pow_cost.reduced.pal";
+#define es_ui_pow_cost_reduced_png es_ui_pow_cost_png
+static const ALIGN_ASSET(2) char es_ui_pow_cost_reduced_twice_pal[] = "__OTR__es/ui/pow_cost.reduced_twice.pal";
+#define es_ui_pow_cost_reduced_twice_png es_ui_pow_cost_png
+static const ALIGN_ASSET(2) char es_ui_pow_cost_notenough_pal[] = "__OTR__es/ui/pow_cost.notenough.pal";
+#define es_ui_pow_cost_notenough_png es_ui_pow_cost_png
 static const ALIGN_ASSET(2) char de_ui_status_text_hp_png[] = "__OTR__de/ui/status/text_hp";
 static const ALIGN_ASSET(2) char de_ui_status_text_hp_pal[] = "__OTR__de/ui/status/text_hp.pal";
 static const ALIGN_ASSET(2) char de_ui_status_text_fp_png[] = "__OTR__de/ui/status/text_fp";

@@ -43,6 +43,7 @@ DEFAULT_PREFIXES = (
     "ui/files",
     "ui/pause",
     "ui/fp_cost",
+    "ui/pow_cost",
     "misc/pause",
     "ui/status",
     "ui/battle/status",
