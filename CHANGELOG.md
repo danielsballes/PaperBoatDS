@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.15.0...v0.16.0) (2026-12-09)
+
+### Features
+
+* **battle:** fit the PAL break free tip and disabled move messages ([#70](https://github.com/danielsballes/PaperBoatDS/issues/70)) ([1fa0532](https://github.com/danielsballes/PaperBoatDS/commit/1fa05322c0d461a339932d6123e865a0bed1e905))
+* **battle:** place the PAL action command tip icons in German, French and Spanish ([#69](https://github.com/danielsballes/PaperBoatDS/issues/69)) ([5e62019](https://github.com/danielsballes/PaperBoatDS/commit/5e620199377e8ce4ae20b22a87d00306d3a05cf4))
+
 ## [0.15.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.14.0...v0.15.0) (2026-12-09)
 
 ### Features
