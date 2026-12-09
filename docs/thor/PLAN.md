@@ -95,8 +95,38 @@ Already verified (all read-only):
     graphics and layouts are ported section by section in step 3b, starting with the file
     select: with the PAL ROM and a language other than English the PAL code runs, otherwise the
     US code, unchanged.
+  - Done in step 3b, as of 2026-12-08:
+    - file select and name entry keyboard;
+    - pause menu;
+    - status bar;
+    - battle status labels, star point labels and level up (stat labels, the French and Spanish
+      big letters, the "Can't increase" popup);
+    - battle menus (FP/POW cost icons, layout) and action command tips;
+    - "Lucky/Miss/Good/Nice/Super" and the chapter cards (per-language effect copies,
+      `tools/pal/language_effects.py`).
+  - **Left for step 3b**, from a review of every remaining `VERSION_PAL` block (2026-12-08):
+    - **World signs and textures per language:** about 13 maps pick a texture variant with
+      `GetLanguage` + `SetModelTexVariant`:
+      - Toad Town: `mac_00` (the Mushroom Kingdom sign), `mac_01`, `mac_03`;
+      - Shy Guy's Toy Box: `omo_03`, `omo_06`, `omo_08`, `omo_09`, `omo_10`;
+      - `iwa_10`, `jan_02` and `nok_01`;
+      - `gv_01`, which runs another script in Spanish;
+      - the battle slot machine (`battle/common/actor/slot_machine.inc.c`).
+
+      First check that the PAL extraction has those maps' texture variants.
+    - **Save block:** its "SAVE" text per language (`entity/SaveBlock.c`).
+    - **World popup menus** (items, partners): the PAL layout, with two-line messages
+      (`8a860_len_3f30.c`).
+    - **Details:**
+      - the German plural in Chuck Quizmo's questions (`Quizmo.inc.c`, `msg.c`);
+      - the cake ingredient names in Peach's kitchen (`kkj_19/baking.c`);
+      - the Toad Town minigame messages and scoreboard (`mgm_00`, `mgm_01`, `mgm_02`);
+      - the PAL credits (`end_00`, `end_01`).
+    - **Not ported, on purpose:** the 50 Hz timing blocks (`DT`, waits and speeds), most of the
+      review; and gameplay changes (Kooky Cookie, Electro Pop), which are Phase 7.
   - **Optional, last** (decided 2026-12-03): the PAL language selection screen at boot. The menu
-    setting already covers choosing the language.
+    setting already covers choosing the language. The PAL title screen goes with it, since its
+    "Start game / Languages" menu leads to that screen (decided 2026-12-08).
 - Bonus: the game runs at US speed (30/60) rather than PAL's 50 Hz logic.
 - **Debug jump tools** (decided 2026-12-01). Checking PAL assets and reproducing bugs means
   reaching specific scenes fast: per-language graphics (title, chapter cards) and battles such
