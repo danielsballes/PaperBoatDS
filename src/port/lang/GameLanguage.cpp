@@ -135,6 +135,10 @@ extern "C" int32_t GameLanguage_UsesPalMenus(void) {
     return region && Paperboat::FileMenu::UsesPalLayout(*region, gCurrentLanguage);
 }
 
+extern "C" int32_t GameLanguage_IsPalRom(void) {
+    return Paperboat::GameLanguage::CurrentRegion() == Paperboat::Language::Region::Pal;
+}
+
 extern "C" int32_t GameLanguage_PalImageLanguage(void) {
     constexpr int32_t kPalImageLanguages = 4; // LANGUAGE_EN..LANGUAGE_ES
     if (!GameLanguage_UsesPalMenus() || gCurrentLanguage < 0 || gCurrentLanguage >= kPalImageLanguages) {

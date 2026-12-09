@@ -24,6 +24,10 @@ int32_t GameLanguage_UsesPalMenus(void);
 // per-language HUD script tables with it.
 int32_t GameLanguage_PalImageLanguage(void);
 
+// Whether the loaded ROM is the PAL one, whatever the language: for the maps
+// whose PAL geometry differs from the US one (the "Game Over" screen, gv_01).
+int32_t GameLanguage_IsPalRom(void);
+
 // Message `index` of `section` in the PAL numbering, in the current language:
 // for the messages only PAL has. NULL for English or a missing message.
 uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index);

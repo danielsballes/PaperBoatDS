@@ -1,4 +1,5 @@
 #include "gv_01.h"
+#include "port/lang/GameLanguage.h"
 #include "sprite.h"
 #include "hud_element.h"
 #include "game_modes.h"
@@ -46,8 +47,8 @@ EvtScript N(EVS_DropLastLetter) = {
     End
 };
 
-#if VERSION_PAL
-// TODO: define MODEL_ constants for PAL version of gv_01 map
+// The PAL ROM's "Game Over" scripts: its map has other model groups (and the
+// Spanish letters), named by number here.
 
 EvtScript N(EVS_E8C6F8) = {
     Call(EnableGroup, 20, 0)
@@ -153,7 +154,11 @@ EvtScript N(EVS_E8CA04) = {
     Return
     End
 };
-#endif
+
+API_CALLABLE(N(IsPalRom)) {
+    evt_set_variable(script, *script->ptrReadPos, GameLanguage_IsPalRom());
+    return ApiStatus_DONE2;
+}
 
 EvtScript N(EVS_Main) = {
     Call(DisablePlayerInput, true)
@@ -192,14 +197,17 @@ EvtScript N(EVS_Main) = {
         Wait(100 * DT)
     EndThread
     Call(SetMotionBlurParams, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 128, 10)
-#if VERSION_PAL
-    Call(GetLanguage, LVar0)
-    IfEq(LVar0, LANGUAGE_ES)
-        Exec(N(EVS_E8CA04))
+    // The PAL ROM's map has its own geometry (and Spanish letters): its scripts
+    // run with that ROM in every language, the US one otherwise.
+    Call(N(IsPalRom), LVar0)
+    IfNe(LVar0, false)
+        Call(GetLanguage, LVar0)
+        IfEq(LVar0, LANGUAGE_ES)
+            Exec(N(EVS_E8CA04))
+        Else
+            Exec(N(EVS_E8C6F8))
+        EndIf
     Else
-        Exec(N(EVS_E8C6F8))
-    EndIf
-#else
     Call(TranslateGroup, MODEL_g,  0, 200, 0)
     Call(TranslateGroup, MODEL_a,  0, 200, 0)
     Call(TranslateGroup, MODEL_m,  0, 200, 0)
@@ -250,7 +258,7 @@ EvtScript N(EVS_Main) = {
         Exec(N(EVS_DropLastLetter))
 #endif
     EndThread
-#endif
+    EndIf
     Thread
         Call(UseSettingsFrom, CAM_DEFAULT, 0, 10, 0)
         Call(SetPanTarget, CAM_DEFAULT, 0, 0, 0)
