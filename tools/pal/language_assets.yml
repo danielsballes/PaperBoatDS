@@ -118,6 +118,7 @@ fr/starpoint/starpoint: { format: IA8, offset: 0x81D388, width: 128, height: 32 
 fr/starpoint/starpoints: { format: IA8, offset: 0x81E508, width: 128, height: 32 }
 es/starpoint/starpoint: { format: IA8, offset: 0x81F6C8, width: 128, height: 32 }
 es/starpoint/starpoints: { format: IA8, offset: 0x820848, width: 128, height: 32 }
+es/entity/model/SaveBlock_letterG: { format: IA8, offset: 0xEBA460, width: 64, height: 32 }
 fr/level_up/draw_NI: { format: VTX, offset: 0x7FEAE8, count: 8 }
 fr/level_up/draw_VE: { format: VTX, offset: 0x7FEB68, count: 8 }
 fr/level_up/draw_AU: { format: VTX, offset: 0x7FEBE8, count: 8 }

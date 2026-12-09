@@ -254,6 +254,7 @@ static const ALIGN_ASSET(2) char fr_starpoint_starpoint_png[] = "__OTR__fr/starp
 static const ALIGN_ASSET(2) char fr_starpoint_starpoints_png[] = "__OTR__fr/starpoint/starpoints";
 static const ALIGN_ASSET(2) char es_starpoint_starpoint_png[] = "__OTR__es/starpoint/starpoint";
 static const ALIGN_ASSET(2) char es_starpoint_starpoints_png[] = "__OTR__es/starpoint/starpoints";
+static const ALIGN_ASSET(2) char es_entity_model_SaveBlock_letterG_png[] = "__OTR__es/entity/model/SaveBlock_letterG";
 static const ALIGN_ASSET(2) char fr_level_up_draw_NI_vtx[] = "__OTR__fr/level_up/draw_NI";
 static const ALIGN_ASSET(2) char fr_level_up_draw_VE_vtx[] = "__OTR__fr/level_up/draw_VE";
 static const ALIGN_ASSET(2) char fr_level_up_draw_AU_vtx[] = "__OTR__fr/level_up/draw_AU";
