@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.14.0...v0.15.0) (2026-12-09)
+
+### Features
+
+* **battle:** show the PAL battle action text in German, French and Spanish ([#74](https://github.com/danielsballes/PaperBoatDS/issues/74)) ([03d170d](https://github.com/danielsballes/PaperBoatDS/commit/03d170dce712cb9dfdf542158bf839c45408d66c))
+* **pal:** extract the PAL per-language battle text and chapter card effects ([#73](https://github.com/danielsballes/PaperBoatDS/issues/73)) ([c97fc13](https://github.com/danielsballes/PaperBoatDS/commit/c97fc136f1bf442aacf106c29e019e55f3095a26))
+* **pal:** generate per-language copies of the PAL effects in the PAL tool ([#72](https://github.com/danielsballes/PaperBoatDS/issues/72)) ([cf0f6bf](https://github.com/danielsballes/PaperBoatDS/commit/cf0f6bf8fb720b29cc2c1e391abcdc21c0cc0728))
+* **world:** show the PAL chapter cards in German, French and Spanish ([#75](https://github.com/danielsballes/PaperBoatDS/issues/75)) ([3f973e8](https://github.com/danielsballes/PaperBoatDS/commit/3f973e8ee83322584b48e2f778d504968b36b4da))
+
+### Documentation
+
+* **plan:** list what step 3b still has to port ([#76](https://github.com/danielsballes/PaperBoatDS/issues/76)) ([8f45fab](https://github.com/danielsballes/PaperBoatDS/commit/8f45fab5deb5b6ee12a7ba8dda10d14d9e9afdcb))
+
 ## [0.14.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.13.0...v0.14.0) (2026-12-09)
 
 ### Features
