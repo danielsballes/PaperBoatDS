@@ -1,10 +1,25 @@
 #include "common.h"
 #include "effects_internal.h"
 #include "assets/effects.h"
+#include "assets/pal_languages.h"
+#include "port/lang/GameLanguage.h"
 
 
-const char* D_E0090A40[5] = { D_09001658_391A28, D_09001610_3919E0, D_090016A0_391A70, D_090016E8_391AB8, D_09001730_391B00 };
-const char* D_E0090A54[5] = { D_090018D8_391CA8, D_090018B8_391C88, D_090018F8_391CC8, D_09001918_391CE8, D_09001938_391D08 };
+// The "Lucky!/Miss/Good/Nice/Super" display lists per language (LANGUAGE_EN..ES):
+// the PAL ROM has a copy of the effect's graphics in each language
+// (tools/pal/language_effects.py). Indexed with GameLanguage_PalImageLanguage().
+const char* D_E0090A40[][5] = {
+    { D_09001658_391A28, D_09001610_3919E0, D_090016A0_391A70, D_090016E8_391AB8, D_09001730_391B00 },
+    { de_effect_gfx_attack_result_text_dlist_1658, de_effect_gfx_attack_result_text_dlist_1610, de_effect_gfx_attack_result_text_dlist_16A0, de_effect_gfx_attack_result_text_dlist_16E8, de_effect_gfx_attack_result_text_dlist_1730 },
+    { fr_effect_gfx_attack_result_text_dlist_1658, fr_effect_gfx_attack_result_text_dlist_1610, fr_effect_gfx_attack_result_text_dlist_16A0, fr_effect_gfx_attack_result_text_dlist_16E8, fr_effect_gfx_attack_result_text_dlist_1730 },
+    { es_effect_gfx_attack_result_text_dlist_1658, es_effect_gfx_attack_result_text_dlist_1610, es_effect_gfx_attack_result_text_dlist_16A0, es_effect_gfx_attack_result_text_dlist_16E8, es_effect_gfx_attack_result_text_dlist_1730 },
+};
+const char* D_E0090A54[][5] = {
+    { D_090018D8_391CA8, D_090018B8_391C88, D_090018F8_391CC8, D_09001918_391CE8, D_09001938_391D08 },
+    { de_effect_gfx_attack_result_text_dlist_18D8, de_effect_gfx_attack_result_text_dlist_18B8, de_effect_gfx_attack_result_text_dlist_18F8, de_effect_gfx_attack_result_text_dlist_1918, de_effect_gfx_attack_result_text_dlist_1938 },
+    { fr_effect_gfx_attack_result_text_dlist_18D8, fr_effect_gfx_attack_result_text_dlist_18B8, fr_effect_gfx_attack_result_text_dlist_18F8, fr_effect_gfx_attack_result_text_dlist_1918, fr_effect_gfx_attack_result_text_dlist_1938 },
+    { es_effect_gfx_attack_result_text_dlist_18D8, es_effect_gfx_attack_result_text_dlist_18B8, es_effect_gfx_attack_result_text_dlist_18F8, es_effect_gfx_attack_result_text_dlist_1918, es_effect_gfx_attack_result_text_dlist_1938 },
+};
 
 u8 D_E0090A68[8] = { 10, 40, 80, 120, 125, 100, 90, 100 };
 u8 D_E0090A70[8] = { 60, 80, 100, 110, 112, 95, 100, 0 };
@@ -191,15 +206,15 @@ void func_E0090444(EffectInstance* effect) {
                       G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gDPSetPrimColor(gMainGfxPos++, 0, 0, 255, 255, 255, data->alpha);
             gSPDisplayList(gMainGfxPos++, D_090015A8_391978);
-            gSPDisplayList(gMainGfxPos++, D_E0090A40[data->unk_04]);
-            gSPDisplayList(gMainGfxPos++, D_E0090A54[data->unk_04]);
+            gSPDisplayList(gMainGfxPos++, D_E0090A40[GameLanguage_PalImageLanguage()][data->unk_04]);
+            gSPDisplayList(gMainGfxPos++, D_E0090A54[GameLanguage_PalImageLanguage()][data->unk_04]);
             gSPPopMatrix(gMainGfxPos++, G_MTX_MODELVIEW);
         } else {
             type -= 5;
             gDPSetPrimColor(gMainGfxPos++, 0, 0, D_E0090A78[type][0], D_E0090A78[type][1], D_E0090A78[type][2], data->alpha);
             gDPSetEnvColor(gMainGfxPos++, D_E0090A78[type][3], D_E0090A78[type][4], D_E0090A78[type][5], 0);
             gSPDisplayList(gMainGfxPos++, D_09001500_3918D0);
-            gSPDisplayList(gMainGfxPos++, D_E0090A40[data->unk_04]);
+            gSPDisplayList(gMainGfxPos++, D_E0090A40[GameLanguage_PalImageLanguage()][data->unk_04]);
 
             gSPScisTextureRectangle(gMainGfxPos++,
                 data->pos.x * 4.0f,
