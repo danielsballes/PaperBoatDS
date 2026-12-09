@@ -33,7 +33,7 @@ from language_effects import emit_copies  # noqa: E402
 from mapfs import read_mapfs  # noqa: E402
 from messages import Message, match_sections, message_bytes, read_archive  # noqa: E402
 from relocate import Asset, Locator, Status, address_words, asset_size, display_list_size  # noqa: E402
-from textures import place_texture_assets  # noqa: E402
+from textures import c_table, pal_only_textures, place_texture_assets, walk_archive, yaml_entries  # noqa: E402
 from yamlfile import AssetFile, Config, rewrite_fields  # noqa: E402
 
 US_SHA1 = "3837f44cda784b466c9a2d99df70d77c322b97a0"
@@ -124,6 +124,26 @@ def place_by_name(assets: list[Asset], us_rom: bytes, pal_rom: bytes) -> None:
         archive = os.path.splitext(os.path.basename(path))[0]
         if archive in us_mapfs and archive in pal_mapfs:
             place_texture_assets(group, us_rom, pal_rom, us_mapfs[archive], pal_mapfs[archive])
+
+
+def add_pal_only_textures(files: dict[str, str], us_rom: bytes, pal_rom: bytes) -> dict:
+    """Append to each relocated map texture YAML the textures only its PAL
+    archive has (language variants of the signs...), and return them by
+    archive for the map texture loader's table."""
+    us_mapfs, pal_mapfs = read_mapfs(us_rom), read_mapfs(pal_rom)
+    extras = {}
+    for path in sorted(files):
+        if not path.startswith(TEXTURE_DIR):
+            continue
+        archive = os.path.splitext(os.path.basename(path))[0]
+        if archive not in us_mapfs or archive not in pal_mapfs:
+            continue
+        us_names = [t.name for t in walk_archive(us_rom, us_mapfs[archive])]
+        extra = pal_only_textures(us_names, walk_archive(pal_rom, pal_mapfs[archive]))
+        if extra:
+            files[path] += yaml_entries(extra)
+            extras[archive] = extra
+    return extras
 
 
 class FileRelocation:
@@ -509,6 +529,11 @@ def main() -> None:
         default=os.path.join(repo, "include", "assets", "pal_languages.h"),
         help="where to write the header naming the per-language images",
     )
+    parser.add_argument(
+        "--map-texture-header",
+        default=os.path.join(repo, "include", "assets", "pal_map_textures.h"),
+        help="where to write the table of the map textures only the PAL ROM has",
+    )
     parser.add_argument("--report", default=None, help="write a Markdown report here")
     args = parser.parse_args()
 
@@ -527,6 +552,9 @@ def main() -> None:
     files = [f for f in files if f.path != MESSAGES_FILE]
 
     result = relocate_files(files, us_rom, pal_rom, overrides)
+    map_texture_extras = add_pal_only_textures(result["files"], us_rom, pal_rom)
+    with open(args.map_texture_header, "w") as out:
+        out.write(c_table(map_texture_extras))
     messages = make_messages(message_file, us_rom, pal_rom)
     result["files"].update(messages.files)
     matches, unmatched = messages.matches, messages.unmatched
