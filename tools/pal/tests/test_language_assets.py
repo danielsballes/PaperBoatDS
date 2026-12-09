@@ -198,6 +198,15 @@ class VerticesAndLoadSizesTest(unittest.TestCase):
         )
 
 
+class LanguageImageNamesTest(unittest.TestCase):
+    def test_a_named_image_gets_its_language_path(self):
+        splat = {"segments": [[0xEBA460, "ia8", "SaveBlock_letterG", 64, 32]]}
+        self.assertEqual(
+            from_splat(splat, ["entity/model"], []),
+            [LanguageAsset("es/entity/model/SaveBlock_letterG", "IA8", 0xEBA460, 64, 32)],
+        )
+
+
 class PaletteVariantsTest(unittest.TestCase):
     def setUp(self):
         self.asset = LanguageAsset(

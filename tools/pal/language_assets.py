@@ -54,6 +54,9 @@ DEFAULT_PREFIXES = (
     "level_up/select_one_to_upgrade",
     "level_up/big_",
 )
+# Language images the splat names without a language: splat name -> our
+# path. PAL's save block draws a "G" (Guardar) instead of the "S" in Spanish.
+LANGUAGE_IMAGE_NAMES = {"SaveBlock_letterG": "es/entity/model/SaveBlock_letterG"}
 # The vertex lists to extract: only the graphics whose geometry changes with
 # the language (most share the English one, such as the star point labels).
 DEFAULT_VERTEX_PREFIXES: tuple[str, ...] = ("level_up/draw_",)
@@ -172,6 +175,7 @@ def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES, vertex_prefixes=DEFAULT_V
             vertices.append((*pending_vertices, address))
             pending_vertices = None
         kind, name = entry[1], str(entry[2])
+        name = LANGUAGE_IMAGE_NAMES.get(name, name)
         language, _, path = name.partition("/")
         if language not in LANGUAGES:
             continue
