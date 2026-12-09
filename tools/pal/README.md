@@ -71,5 +71,14 @@ previous one, as long as every size on the way is known (images and their
 palettes); and the pause banners (`de/banner_hp`, in segment `pause_gfx_de`)
 become `de/misc/pause/banner_hp`, next to the US `misc/pause/banner_hp`.
 
+A few per-language graphics change their geometry too: the big French and
+Spanish "Level up!" letters. Their vertex lists (`vtx` in the splat, under
+`DEFAULT_VERTEX_PREFIXES` only) are extracted as VTX assets; each list ends
+where the splat's next entry starts.
+The game loads the big IA8 letters as 64×64 images, even where the splat lists
+them shorter, so `LOAD_SIZES` extracts them that way (the French "PE" is a real
+IA16 64×32 image and keeps its size). A prefix
+ending in `_` (`level_up/big_`) matches by the start of the name.
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).
