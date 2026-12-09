@@ -3,6 +3,18 @@
 
 #include "common.h"
 #include "hud_element.h"
+#include "port/lang/GameLanguage.h"
+
+// A battle menu layout value: the PAL table's entry for the current language
+// with the PAL ROM in a language other than English (pmret/papermario's
+// D_PAL_802AB4C8...), the US value otherwise. The PAL tables' English entries
+// differ from the US values, so English keeps the US layout.
+#define BTL_MENU_PAL_LAYOUT(palTable, usValue) \
+    (GameLanguage_UsesPalMenus() ? (palTable)[GameLanguage_PalImageLanguage()] : (usValue))
+
+// The error popup's height and text offset by line count (menu_moves.c).
+extern s16 ErrorMessageHeight[];
+extern s16 ErrorMessageAdjustY[];
 
 #define MENU_CHANGE_DELAY 8
 #define MENU_DIPPING_DELAY 5

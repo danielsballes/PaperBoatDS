@@ -1,5 +1,6 @@
 #include "battle/battle.h"
 #include "hud_element.h"
+#include "battle/battle_menu.h"
 
 #define MENU_CAPACITY 6
 #define MENU_LINE_HEIGHT 13
@@ -52,6 +53,14 @@ BSS s16 StratsScrollOffset;
 BSS s16 StratsCursorOffset;
 
 BSS s8 ShowingErrorMessage;
+
+// The PAL strategies menu width per language (pmret/papermario's D_PAL_802AB4C8).
+static u8 PalStratsMenuWidth[] = { 144, 158, 148, 144 };
+
+// The error message's lines past the first: 0 or 1 (ErrorMessageHeight's row).
+static s32 strats_error_extra_lines(s32 msgID) {
+    return get_msg_lines(msgID) >= 2 ? 1 : 0;
+}
 BSS s16 StratsErrorCode;
 BSS s16 StratsErrorTimer;
 
@@ -209,8 +218,19 @@ s32 btl_submenu_strats_update(void) {
             StratsTextColor = MSG_PAL_STANDARD;
             x = StratsMenuPosX;
             y = StratsMenuPosY;
-            set_window_properties(WIN_BTL_STRATS_MENU, x, y, 144, (StratsMenuLines * MENU_LINE_HEIGHT) + 26, 0, btl_menu_strats_draw_content, nullptr, -1);
-            set_window_properties(WIN_BTL_STRATS_TITLE, x + 18, y - 6, 108, 16, 1, btl_menu_strats_show_title, nullptr, -1);
+            if (GameLanguage_UsesPalMenus()) {
+                // The PAL menu is as wide as the language needs, with the title centred.
+                s32 menuWidth = PalStratsMenuWidth[GameLanguage_PalImageLanguage()];
+                s32 titleWidth = get_msg_width(MSG_Menus_Strategies, 0) + 32;
+
+                set_window_properties(WIN_BTL_STRATS_MENU, x, y, menuWidth, (StratsMenuLines * MENU_LINE_HEIGHT) + 26, 0,
+                                      btl_menu_strats_draw_content, nullptr, -1);
+                set_window_properties(WIN_BTL_STRATS_TITLE, x + (menuWidth - titleWidth) / 2, y - 6, titleWidth, 16, 1,
+                                      btl_menu_strats_show_title, nullptr, -1);
+            } else {
+                set_window_properties(WIN_BTL_STRATS_MENU, x, y, 144, (StratsMenuLines * MENU_LINE_HEIGHT) + 26, 0, btl_menu_strats_draw_content, nullptr, -1);
+                set_window_properties(WIN_BTL_STRATS_TITLE, x + 18, y - 6, 108, 16, 1, btl_menu_strats_show_title, nullptr, -1);
+            }
             x = 20;
             y = 186;
             set_window_properties(WIN_BTL_DESC_BOX, x, y, 280, 32, WINDOW_PRIORITY_20, btl_menu_strats_show_desc, nullptr, -1);
@@ -334,7 +354,10 @@ s32 btl_submenu_strats_update(void) {
                     break;
             }
             width = get_msg_width(msgID, 0) + 23;
-            set_window_properties(WIN_BTL_POPUP, (SCREEN_WIDTH / 2) - (width / 2), 80, width, 28, 20, btl_menu_strats_show_error, nullptr, -1);
+            // The PAL message can take two lines: the box grows to fit it.
+            set_window_properties(WIN_BTL_POPUP, (SCREEN_WIDTH / 2) - (width / 2), 80, width,
+                                  GameLanguage_UsesPalMenus() ? ErrorMessageHeight[strats_error_extra_lines(msgID)] : 28,
+                                  20, btl_menu_strats_show_error, nullptr, -1);
             set_window_update(WIN_BTL_POPUP, WINDOW_UPDATE_SHOW);
             StratsErrorTimer = 60;
             StratsMenuState = BTL_SUBMENU_STATE_ERROR_DONE;
@@ -482,6 +505,9 @@ void btl_menu_strats_show_error(void* data, s32 x, s32 y) {
         default:
             msgID = MSG_Menus_Battle_CantRunAway;
             break;
+    }
+    if (GameLanguage_UsesPalMenus()) {
+        y += ErrorMessageAdjustY[strats_error_extra_lines(msgID)];
     }
     draw_msg(msgID, x, y, 255, MSG_PAL_0F, 0);
 }

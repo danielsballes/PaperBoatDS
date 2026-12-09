@@ -1,6 +1,7 @@
 #include "battle/battle.h"
 #include "port/lang/GameLanguage.h"
 #include "hud_element.h"
+#include "battle/battle_menu.h"
 
 #define MENU_CAPACITY 24
 #define MENU_LINE_HEIGHT 13
@@ -85,6 +86,21 @@ BSS s32 SelectedMovesIndex;
 
 s16 ErrorMessageHeight[] = { 28, 40 };
 s16 ErrorMessageAdjustY[] = { 0, -2 };
+
+// The PAL layout of the moves (abilities) and star spirits menus, per language
+// (BTL_MENU_PAL_LAYOUT; pmret/papermario's D_PAL_802AB4CC to D_PAL_802AB4F8).
+static u8 PalStarSpiritsOptionsWidth[] = { 144, 160, 160, 160 };
+static u8 PalPowCostOffsetX[] = { 0, 20, 20, 20 };
+static u8 PalStarSpiritsIconOffsetX[] = { 0, 16, 16, 16 };
+static u8 PalStarSpiritsTitleX[] = { 8, 24, 8, 16 };
+static u8 PalStarSpiritsTitleWidth[] = { 100, 81, 116, 98 };
+static u8 PalStarSpiritsTextX[] = { 5, 16, 8, 16 };
+static u8 PalMovesOptionsWidth[] = { 156, 158, 158, 158 };
+static u8 PalFpCostOffsetX[] = { 4, 6, 6, 6 };
+static u8 PalMovesTitleX[] = { 18, 14, 18, 14 };
+static u8 PalMovesTitleWidth[] = { 89, 101, 90, 101 };
+static u8 PalAbilitiesTextX[] = { 16, 10, 14, 10 };
+static u8 PalMovesIconX[] = { 120, 122, 122, 122 };
 
 void btl_menu_moves_draw_content(void* data, s32 x, s32 y);
 void btl_menu_moves_show_title(void* data, s32 x, s32 y);
@@ -373,13 +389,18 @@ s32 btl_submenu_moves_update(void) {
             x = MovesMenuPosX;
             y = MovesMenuPosY;
             if (!UsingSpiritsSubmenu) {
-                set_window_properties(WIN_BTL_MOVES_MENU, x, y, 150, (MovesMenuLines * MENU_LINE_HEIGHT) + 28, 0, btl_menu_moves_draw_content, nullptr, -1);
-                set_window_properties(WIN_BTL_MOVES_TITLE, x + 16, y - 6, 90, 16, 1, btl_menu_moves_show_title, nullptr, -1);
-                set_window_properties(WIN_BTL_MOVES_ICON, x + 114, y - 12, 32, 32, 1, btl_menu_moves_show_icon, nullptr, -1);
+                set_window_properties(WIN_BTL_MOVES_MENU, x, y, BTL_MENU_PAL_LAYOUT(PalMovesOptionsWidth, 150),
+                                      (MovesMenuLines * MENU_LINE_HEIGHT) + 28, 0, btl_menu_moves_draw_content, nullptr, -1);
+                set_window_properties(WIN_BTL_MOVES_TITLE, x + BTL_MENU_PAL_LAYOUT(PalMovesTitleX, 16), y - 6,
+                                      BTL_MENU_PAL_LAYOUT(PalMovesTitleWidth, 90), 16, 1, btl_menu_moves_show_title, nullptr, -1);
+                set_window_properties(WIN_BTL_MOVES_ICON, x + BTL_MENU_PAL_LAYOUT(PalMovesIconX, 114), y - 12, 32, 32, 1, btl_menu_moves_show_icon, nullptr, -1);
             } else {
-                set_window_properties(WIN_BTL_MOVES_MENU, x, y, 144, (MovesMenuLines * MENU_LINE_HEIGHT) + 28, 0, btl_menu_moves_draw_content, nullptr, -1);
-                set_window_properties(WIN_BTL_SPIRITS_TITLE, x + 10, y - 6, 100, 16, 1, btl_menu_moves_show_title, 0, -1);
-                set_window_properties(WIN_BTL_SPIRITS_ICON, x + 110, y - 12, 32, 35, 1, btl_menu_moves_show_icon, 0, -1);
+                set_window_properties(WIN_BTL_MOVES_MENU, x, y, BTL_MENU_PAL_LAYOUT(PalStarSpiritsOptionsWidth, 144),
+                                      (MovesMenuLines * MENU_LINE_HEIGHT) + 28, 0, btl_menu_moves_draw_content, nullptr, -1);
+                set_window_properties(WIN_BTL_SPIRITS_TITLE, x + BTL_MENU_PAL_LAYOUT(PalStarSpiritsTitleX, 10), y - 6,
+                                      BTL_MENU_PAL_LAYOUT(PalStarSpiritsTitleWidth, 100), 16, 1, btl_menu_moves_show_title, 0, -1);
+                set_window_properties(WIN_BTL_SPIRITS_ICON, x + 110 + BTL_MENU_PAL_LAYOUT(PalStarSpiritsIconOffsetX, 0), y - 12,
+                                      32, 35, 1, btl_menu_moves_show_icon, 0, -1);
             }
 
             set_window_properties(WIN_BTL_DESC_BOX, 20, 186, 280, 32, WINDOW_PRIORITY_20, btl_menu_moves_show_desc, nullptr, -1);
@@ -629,8 +650,8 @@ s32 btl_submenu_moves_update(void) {
 #define X_VAR2 89
 #else
 #define Y_VAR1 0
-#define X_VAR1 108
-#define X_VAR2 93
+#define X_VAR1 (108 + BTL_MENU_PAL_LAYOUT(PalFpCostOffsetX, 0))
+#define X_VAR2 (93 + BTL_MENU_PAL_LAYOUT(PalPowCostOffsetX, 0))
 #endif
 
 void btl_menu_moves_draw_content(void* data, s32 x, s32 y) {
@@ -735,7 +756,7 @@ void btl_menu_moves_draw_content(void* data, s32 x, s32 y) {
                             if (MovesOptionEnabled[index] <= 0) {
                                 hud_element_set_script(hid, HES_NotEnoughPOWByLanguage[GameLanguage_PalImageLanguage()]);
                             }
-                            hud_element_set_render_pos(hid, xPos + 102, yPos + 7);
+                            hud_element_set_render_pos(hid, xPos + 102 + BTL_MENU_PAL_LAYOUT(PalPowCostOffsetX, 0), yPos + 7);
                         } else {
                             draw_number(
                                 cost, xPos + X_VAR1, yPos, DRAW_NUMBER_CHARSET_THIN, palette, MovesTextAlpha,
@@ -744,7 +765,7 @@ void btl_menu_moves_draw_content(void* data, s32 x, s32 y) {
                             if (MovesOptionEnabled[index] <= 0) {
                                 hud_element_set_script(hid, HES_NotEnoughFPByLanguage[GameLanguage_PalImageLanguage()]);
                             }
-                            hud_element_set_render_pos(hid, xPos + 116, yPos + 7);
+                            hud_element_set_render_pos(hid, xPos + 116 + BTL_MENU_PAL_LAYOUT(PalFpCostOffsetX, 0), yPos + 7);
                         }
                         hud_element_set_alpha(hid, MovesTextAlpha);
                         hud_element_draw_without_clipping(hid);
@@ -820,13 +841,13 @@ void btl_menu_moves_show_title(void* data, s32 x, s32 y) {
 
     if (!UsingSpiritsSubmenu) {
         msgID = MSG_Menus_Abilities;
-        posX = x + 16;
+        posX = x + BTL_MENU_PAL_LAYOUT(PalAbilitiesTextX, 16);
         posY = y + 2;
         opacity = MovesTextAlpha;
         palette = MSG_PAL_30;
     } else {
         msgID = MSG_Menus_StarSpirits;
-        posX = x + 6;
+        posX = x + BTL_MENU_PAL_LAYOUT(PalStarSpiritsTextX, 6);
         posY = y + 2;
         opacity = MovesTextAlpha;
         palette = MSG_PAL_31;
