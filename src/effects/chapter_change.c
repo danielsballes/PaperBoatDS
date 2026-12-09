@@ -2,6 +2,9 @@
 #include "effects_internal.h"
 #include "assets/effects.h"
 #include "message_ids.h"
+#include "port/lang/GameLanguage.h"
+#include <stdio.h>
+#include <string.h>
 
 typedef struct {
     /* 0x00 */ Gfx* displayList;
@@ -71,7 +74,7 @@ UnkStruct D_E010E838[] = {
     {              nullptr,   0,  0,   0,  0 }
 };
 
-#if VERSION_PAL
+// The PAL German "end of chapter" card puts the same pieces in other places.
 UnkStruct D_E010E838_b[] = {
     { D_0900C080_3F7EE0, 0,  0, 128, 10 },
     { D_0900C168_3F7FC8, 0, 10, 128, 10 },
@@ -86,7 +89,6 @@ UnkStruct D_E010E838_c[] = {
         { D_0900C370_3F81D0, 232,  0,  16, 40 },
         {              nullptr,   0,  0,   0,  0 }
 };
-#endif
 
 #if VERSION_IQUE
 #define X_VAR 48
@@ -120,6 +122,24 @@ void chapter_change_update(EffectInstance* effect);
 void chapter_change_render(EffectInstance* effect);
 void chapter_change_appendGfx(void* effect);
 
+// The display list `path` (an English chapter card piece) in the language of the
+// PAL images: the effect's per-language copy has the same asset under
+// "__OTR__<language>/" (tools/pal/language_effects.py). gSPDisplayList resolves
+// the path at once, so one buffer is enough.
+static const char* chapter_card_display_list(const char* path) {
+    static const char* const LanguageFolders[] = { "", "de/", "fr/", "es/" };
+    static char languagePath[128];
+    s32 language = GameLanguage_PalImageLanguage();
+    const char* prefix = "__OTR__";
+    size_t prefixLen = strlen(prefix);
+
+    if (language == LANGUAGE_EN || strncmp(path, prefix, prefixLen) != 0) {
+        return path;
+    }
+    snprintf(languagePath, sizeof(languagePath), "%s%s%s", prefix, LanguageFolders[language], path + prefixLen);
+    return languagePath;
+}
+
 void func_E010E000(ChapterChangeFXData* data, s32 arg1, UnkStruct* arg2) {
     s32 unk_1C = data->lifetime;
     UnkStruct* it;
@@ -137,7 +157,7 @@ void func_E010E000(ChapterChangeFXData* data, s32 arg1, UnkStruct* arg2) {
 
     if (arg2 != nullptr) {
         for (it = arg2; it->displayList != nullptr; it++) {
-            gSPDisplayList(gMainGfxPos++, it->displayList);
+            gSPDisplayList(gMainGfxPos++, chapter_card_display_list((const char*) it->displayList));
 
             temp = it->x - 384;
             gDPSetTileSize(gMainGfxPos++, 1, (unk_1C * 4 - temp) * 4, 0, (unk_1C * 4 - it->x + 511) * 4, 0);
@@ -276,13 +296,11 @@ void chapter_change_appendGfx(void* effect) {
         case 16:
         case 17:
         case 18:
-#if VERSION_PAL
-            if (gCurrentLanguage == LANGUAGE_DE) {
+            if (GameLanguage_UsesPalMenus() && gCurrentLanguage == LANGUAGE_DE) {
                 ptr0 = D_E010E838_b;
                 ptr1 = D_E010E838_c;
                 break;
             }
-#endif
             ptr0 = D_E010E79C;
             ptr1 = D_E010E838;
             break;
