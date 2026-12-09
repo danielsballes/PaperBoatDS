@@ -341,6 +341,11 @@ def message_file_name(language: str) -> str:
     return MESSAGES_FILE if language == "en" else f"messages_{language}.yml"
 
 
+def archive_file_name(language: str) -> str:
+    """messages_<language>.yml: the YAML of the language's whole archive."""
+    return f"messages_{language}.yml"
+
+
 def archive_size(sections: list[list[Message]]) -> int:
     """Bytes from the archive start to the end of its last table."""
     end = 0
@@ -365,7 +370,7 @@ archive:
   {{ type: BLOB, offset: 0x0, size: 0x{size:X}, symbol: gMessageArchive_{language} }}
 """
 
-LANGUAGE_NAMES = {"de": "German", "fr": "French", "es": "Spanish"}
+LANGUAGE_NAMES = {"en": "English", "de": "German", "fr": "French", "es": "Spanish"}
 
 
 @dataclass
@@ -380,10 +385,11 @@ def make_messages(file: AssetFile, us_rom: bytes, pal_rom: bytes, bases: dict[st
     """The PAL message YAMLs and the US -> PAL index table.
 
     English keeps one asset per message (messages.yml, as for the US ROM),
-    matched to US ids on content. German, French and Spanish are one asset
-    each: the whole archive. Their sections and counts are the English
-    archive's, so the index table that maps US ids to English PAL indexes
-    serves them too."""
+    matched to US ids on content. Every language, English included, is also
+    one asset: the whole archive. German, French and Spanish read all their
+    text from it; English only the PAL-only messages, which have no US id.
+    The archives' sections and counts are the English one's, so the index
+    table that maps US ids to English PAL indexes serves them all."""
     us_base = file.config.segments[1]
     us_sections = read_archive(us_rom, us_base)
     bases = bases or PAL_MESSAGE_ARCHIVES
@@ -426,13 +432,12 @@ def make_messages(file: AssetFile, us_rom: bytes, pal_rom: bytes, bases: dict[st
 
     files = {MESSAGES_FILE: file.rewrite(Config({1: en_base}, None), fields, dropped)}
     for language, sections in archives.items():
-        if language != "en":
-            files[message_file_name(language)] = ARCHIVE_YAML.format(
-                name=LANGUAGE_NAMES.get(language, language),
-                language=language,
-                base=bases[language],
-                size=archive_size(sections),
-            )
+        files[archive_file_name(language)] = ARCHIVE_YAML.format(
+            name=LANGUAGE_NAMES.get(language, language),
+            language=language,
+            base=bases[language],
+            size=archive_size(sections),
+        )
     return Messages(files, matches, unmatched, index_table(matches))
 
 

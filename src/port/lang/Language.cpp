@@ -44,4 +44,8 @@ const char* ArchivePath(int32_t language) {
     }
 }
 
+const char* PalArchivePath(int32_t language) {
+    return language == kEnglish ? "__OTR__messages_en/archive" : ArchivePath(language);
+}
+
 } // namespace Paperboat::Language
