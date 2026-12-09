@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.16.0...v0.17.0) (2026-12-09)
+
+### Features
+
+* **pal:** extract the PAL map texture language variants ([#79](https://github.com/danielsballes/PaperBoatDS/issues/79)) ([bbe221f](https://github.com/danielsballes/PaperBoatDS/commit/bbe221fc10921754ec95241fc1606cd4633d8371))
+* **pal:** find the map textures only the PAL ROM has in the PAL tool ([#78](https://github.com/danielsballes/PaperBoatDS/issues/78)) ([dcda1a9](https://github.com/danielsballes/PaperBoatDS/commit/dcda1a931eec83cb43a46740d1cc588bbefb9ea0))
+* **port:** load the PAL map textures in their archive order ([#80](https://github.com/danielsballes/PaperBoatDS/issues/80)) ([a292667](https://github.com/danielsballes/PaperBoatDS/commit/a2926676f72e1b9e7bbdcf48ede9da737be1f0bb))
+* **world:** show the PAL world signs in German, French and Spanish ([#81](https://github.com/danielsballes/PaperBoatDS/issues/81)) ([4fe61b5](https://github.com/danielsballes/PaperBoatDS/commit/4fe61b52d4d99ba18733376986127082bcc8938b))
+
+### Bug Fixes
+
+* **world:** run the PAL "Game Over" scripts with the PAL ROM ([#82](https://github.com/danielsballes/PaperBoatDS/issues/82)) ([b36ed7d](https://github.com/danielsballes/PaperBoatDS/commit/b36ed7df71166c81a5ed3dbc94b91852446cf6e4))
+
 ## [0.16.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.15.0...v0.16.0) (2026-12-09)
 
 ### Features
