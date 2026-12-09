@@ -165,13 +165,12 @@ API_CALLABLE(N(Add1Coin)) {
 }
 
 EvtScript N(EVS_Init) = {
-#if VERSION_PAL
+    // The PAL ROM's slot machine sign in the language (Spanish uses the French one).
     Call(GetLanguage, LVar0)
     IfEq(LVar0, LANGUAGE_ES)
         Set(LVar0, LANGUAGE_FR)
     EndIf
     Call(SetModelTexVariant, MODEL_o408, LVar0)
-#endif
     UseArray(N(SharedSlotMachineData))
     Call(BindTakeTurn, ACTOR_SELF, Ref(N(EVS_TakeTurn)))
     Call(BindIdle, ACTOR_SELF, Ref(N(EVS_Idle)))
