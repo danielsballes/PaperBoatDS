@@ -56,3 +56,22 @@ TEST(MapTextureFormat, NamesFormatsForTheLog) {
     EXPECT_STREQ(FormatName({ Fmt::kI, Siz::k8b }), "I8");
     EXPECT_STREQ(FormatName({ 1, Siz::k16b }), "?");
 }
+
+TEST(MapTextureOrder, PutsEachPalTextureAfterTheOneItFollows) {
+    const std::vector<std::string> us = { "signtif", "walltif" };
+    const std::vector<std::pair<std::string, std::string>> pal = { { "signtif", "signP1tif" },
+                                                                   { "signP1tif", "signP2tif" },
+                                                                   { "walltif", "wallP1tif" } };
+    const std::vector<int32_t> expected = { 0, -1, -2, 1, -3 };
+    EXPECT_EQ(ArchiveOrder(us, pal), expected);
+}
+
+TEST(MapTextureOrder, KeepsTheUsOrderWithoutPalTextures) {
+    const std::vector<int32_t> expected = { 0, 1, 2 };
+    EXPECT_EQ(ArchiveOrder({ "a", "b", "c" }, {}), expected);
+}
+
+TEST(MapTextureOrder, LeavesOutAPalTextureThatFollowsNothingKnown) {
+    const std::vector<int32_t> expected = { 0 };
+    EXPECT_EQ(ArchiveOrder({ "a" }, { { "zzz", "orphan" } }), expected);
+}
