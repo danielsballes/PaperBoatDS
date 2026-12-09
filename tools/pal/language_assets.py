@@ -52,10 +52,11 @@ DEFAULT_PREFIXES = (
     "level_up/FP",
     "level_up/BP",
     "level_up/select_one_to_upgrade",
+    "level_up/big_",
 )
 # The vertex lists to extract: only the graphics whose geometry changes with
 # the language (most share the English one, such as the star point labels).
-DEFAULT_VERTEX_PREFIXES: tuple[str, ...] = ()
+DEFAULT_VERTEX_PREFIXES: tuple[str, ...] = ("level_up/draw_",)
 # A prefix ending in "_" matches by the start of the name: "level_up/big_"
 # takes level_up/big_NI, level_up/big_VE...
 # The game loads the big IA8 "Level up!" letters as 64x64 images, though the

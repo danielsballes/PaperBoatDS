@@ -17,3 +17,35 @@ select_one_to_upgrade:
   { type: TEXTURE, format: CI4, offset: 0x7F6560, width: 208, height: 16, symbol: fr_level_up_select_one_to_upgrade_png }
 select_one_to_upgrade.pal:
   { type: TEXTURE, format: TLUT, offset: 0x7F6BE0, colors: 16, symbol: fr_level_up_select_one_to_upgrade_pal }
+big_NI:
+  { type: TEXTURE, format: IA8, offset: 0x7FEEE8, width: 64, height: 64, symbol: fr_level_up_big_NI_png }
+big_VE:
+  { type: TEXTURE, format: IA8, offset: 0x7FFC68, width: 64, height: 64, symbol: fr_level_up_big_VE_png }
+big_AU:
+  { type: TEXTURE, format: IA8, offset: 0x800968, width: 64, height: 64, symbol: fr_level_up_big_AU_png }
+big_SU:
+  { type: TEXTURE, format: IA8, offset: 0x801728, width: 64, height: 64, symbol: fr_level_up_big_SU_png }
+big_RI:
+  { type: TEXTURE, format: IA8, offset: 0x8024E8, width: 64, height: 64, symbol: fr_level_up_big_RI_png }
+big_EU:
+  { type: TEXTURE, format: IA8, offset: 0x8032A8, width: 64, height: 64, symbol: fr_level_up_big_EU_png }
+big_R_exclamation_mark:
+  { type: TEXTURE, format: IA8, offset: 0x804068, width: 64, height: 64, symbol: fr_level_up_big_R_exclamation_mark_png }
+big_PE:
+  { type: TEXTURE, format: IA16, offset: 0x804E68, width: 64, height: 32, symbol: fr_level_up_big_PE_png }
+draw_NI:
+  { type: VTX, offset: 0x7FEAE8, count: 8, symbol: fr_level_up_draw_NI_vtx }
+draw_VE:
+  { type: VTX, offset: 0x7FEB68, count: 8, symbol: fr_level_up_draw_VE_vtx }
+draw_AU:
+  { type: VTX, offset: 0x7FEBE8, count: 8, symbol: fr_level_up_draw_AU_vtx }
+draw_SU:
+  { type: VTX, offset: 0x7FEC68, count: 8, symbol: fr_level_up_draw_SU_vtx }
+draw_PE:
+  { type: VTX, offset: 0x7FECE8, count: 8, symbol: fr_level_up_draw_PE_vtx }
+draw_RI:
+  { type: VTX, offset: 0x7FED68, count: 8, symbol: fr_level_up_draw_RI_vtx }
+draw_EU:
+  { type: VTX, offset: 0x7FEDE8, count: 8, symbol: fr_level_up_draw_EU_vtx }
+draw_R_exclamation_mark:
+  { type: VTX, offset: 0x7FEE68, count: 8, symbol: fr_level_up_draw_R_exclamation_mark_vtx }
