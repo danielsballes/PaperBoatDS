@@ -3,6 +3,7 @@
 #include "effects.h"
 #include "entity.h"
 #include "port/Engine.h"
+#include "port/lang/GameLanguage.h"
 
 #define SCOREKEEPER_ENEMY_IDX 0
 #define BROKEN_BLOCKS_VAR_IDX 2
@@ -659,16 +660,29 @@ API_CALLABLE(N(GetCoinCount)) {
     return ApiStatus_DONE2;
 }
 
+// PAL-only section 0x08 messages: "you need to hit N more block(s)".
+#define PAL_MSG_MGM_BLOCKS_LEFT 0x35
+#define PAL_MSG_MGM_BLOCK_LEFT  0x36
+
+// Sets the message variables and LVarD to the message telling how many blocks
+// are left.
 API_CALLABLE(N(SetMsgVars_BlocksRemaining)) {
     Enemy* scorekeeper = get_enemy(SCOREKEEPER_ENEMY_IDX);
     s32 remaining = (scorekeeper->varTable[TOTAL_BLOCKS_VAR_IDX] - scorekeeper->varTable[BROKEN_BLOCKS_VAR_IDX]) + 1;
 
+    intptr_t msg = MSG_MGM_0033;
+
     set_message_int_var(remaining, 0);
-#if VERSION_PAL
-    evt_set_variable(script, LVarD, remaining);
-#else
-    set_message_text_var((remaining == 1) ? (intptr_t)&MessageSingular : (intptr_t)&MessagePlural, 1);
-#endif
+    if (GameLanguage_IsPalRom()) {
+        // The PAL game has a singular and a plural message instead of a text variable.
+        u8* palMsg = GameLanguage_LoadPalMessage(0x08, (remaining == 1) ? PAL_MSG_MGM_BLOCK_LEFT : PAL_MSG_MGM_BLOCKS_LEFT);
+        if (palMsg != nullptr) {
+            msg = (intptr_t) palMsg;
+        }
+    } else {
+        set_message_text_var((remaining == 1) ? (intptr_t)&MessageSingular : (intptr_t)&MessagePlural, 1);
+    }
+    evt_set_variable(script, LVarD, msg);
 
     return ApiStatus_DONE2;
 }
@@ -997,15 +1011,7 @@ EvtScript N(EVS_NpcInteract_Toad) = {
         Wait(1)
     Else
         Call(N(SetMsgVars_BlocksRemaining))
-#if VERSION_PAL
-        IfEq(LocalVar(13), 1)
-            Call(SpeakToPlayer, 0, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_PAL_MGM_0036)
-        Else
-            Call(SpeakToPlayer, 0, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_MGM_0033)
-        EndIf
-#else
-        Call(SpeakToPlayer, NPC_Toad, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_MGM_0033)
-#endif
+        Call(SpeakToPlayer, NPC_Toad, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, LVarD)
     EndIf
     Return
     End
