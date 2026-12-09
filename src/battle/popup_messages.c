@@ -3,6 +3,7 @@
 #include "entity.h"
 #include "battle/battle.h"
 #include "battle/action_cmd.h"
+#include "port/lang/GameLanguage.h"
 #include <stdlib.h>
 
 typedef struct BonkData {
@@ -1165,6 +1166,36 @@ void btl_update_message_popup(void* data) {
     }
 }
 
+// The PAL position of each action command tip's button icon, per language
+// (pmret/papermario's TipAction_* tables), so it sits on its word. The English
+// entries are not all the US values, so English keeps the US positions.
+#define TIP_PAL_LAYOUT(palTable, usValue) \
+    (GameLanguage_UsesPalMenus() ? (palTable)[GameLanguage_PalImageLanguage()] : (usValue))
+static u16 TipAction_PressBeforeLanding_X[] = { 65, 71, 112, 67 };
+static u16 TipAction_HoldLeftTimed_X1[] = { 55, 71, 92, 88 };
+static u16 TipAction_HoldLeftTimed_X2[] = { 73, 86, 160, 224 };
+static u16 TipAction_PressBeforeStrike_X[] = { 64, 71, 113, 67 };
+static u16 TipAction_MashButton_X[] = { 67, 75, 114, 71 };
+static u16 TipAction_MashLeft_X[] = { 56, 73, 70, 88 };
+static u16 TipAction_HoldLeftAim_X1[] = { 65, 72, 93, 88 };
+static u16 TipAction_HoldLeftAim_X2[] = { 146, 86, 137, 221 };
+static u16 TipAction_PressButtonsShown_X1[] = { 86, 93, 134, 89 };
+static u16 TipAction_PressButtonsShown_X2[] = { 64, 71, 112, 67 };
+static u16 TipAction_PressButtonsShown_X3[] = { 108, 115, 156, 111 };
+static u16 TipAction_PressWithTiming_X1[] = { 105, 129, 23, 140 };
+static u16 TipAction_PressWithTiming_X2[] = { 65, 72, 112, 67 };
+static u16 TipAction_MashBoth_X1[] = { 65, 73, 113, 68 };
+static u16 TipAction_MashBoth_X2[] = { 86, 94, 134, 89 };
+static u16 TipAction_HoldToTap_X[] = { 124, 64, 226, 87 };
+static u16 TipAction_HoldToRelease_X1[] = { 56, 56, 136, 72 };
+static u16 TipAction_HoldToRelease_X2[] = { 53, 61, 93, 79 };
+static u16 TipAction_MoveToAim_X1[] = { 107, 118, 142, 134 };
+static u16 TipAction_MoveToAim_X2[] = { 210, 48, 99, 47 };
+static u16 TipAction_MoveToAim_X3[] = { 56, 73, 88, 90 };
+static u16 TipAction_ReduceDamage_X[] = { 64, 72, 185, 67 };
+static u16 TipAction_PressWithTiming_Y1[] = { 13, 13, 31, 13 };
+static u16 TipAction_MoveToAim_Y2[] = { 15, 32, 32, 32 };
+
 #if VERSION_IQUE
 #define TIP_X_PRL 83
 #define TIP_X_HLT1 44
@@ -1236,37 +1267,37 @@ void btl_update_message_popup(void* data) {
 #define TIP_SCALE1 0.8f
 #define TIP_SCALE2 0.8f
 #else
-#define TIP_X_PRL 65
-#define TIP_X_HLT1 55
-#define TIP_X_HLT2 73
-#define TIP_X_PBST 64
-#define TIP_X_MB 67
-#define TIP_X_ML 56
-#define TIP_X_HLA1 65
-#define TIP_X_HLA2 146
-#define TIP_X_PBS1 86
-#define TIP_X_PBS2 64
-#define TIP_X_PBS3 108
-#define TIP_X_PWT1 105
-#define TIP_X_PWT2 65
-#define TIP_X_MB1 63
-#define TIP_X_MB2 84
-#define TIP_X_HTT 124
-#define TIP_X_HTR1 56
-#define TIP_X_HTR2 53
-#define TIP_X_MTA1 107
-#define TIP_X_MTA2 210
-#define TIP_X_MTA3 56
-#define TIP_X_BF_RD 64
+#define TIP_X_PRL TIP_PAL_LAYOUT(TipAction_PressBeforeLanding_X, 65)
+#define TIP_X_HLT1 TIP_PAL_LAYOUT(TipAction_HoldLeftTimed_X1, 55)
+#define TIP_X_HLT2 TIP_PAL_LAYOUT(TipAction_HoldLeftTimed_X2, 73)
+#define TIP_X_PBST TIP_PAL_LAYOUT(TipAction_PressBeforeStrike_X, 64)
+#define TIP_X_MB TIP_PAL_LAYOUT(TipAction_MashButton_X, 67)
+#define TIP_X_ML TIP_PAL_LAYOUT(TipAction_MashLeft_X, 56)
+#define TIP_X_HLA1 TIP_PAL_LAYOUT(TipAction_HoldLeftAim_X1, 65)
+#define TIP_X_HLA2 TIP_PAL_LAYOUT(TipAction_HoldLeftAim_X2, 146)
+#define TIP_X_PBS1 TIP_PAL_LAYOUT(TipAction_PressButtonsShown_X1, 86)
+#define TIP_X_PBS2 TIP_PAL_LAYOUT(TipAction_PressButtonsShown_X2, 64)
+#define TIP_X_PBS3 TIP_PAL_LAYOUT(TipAction_PressButtonsShown_X3, 108)
+#define TIP_X_PWT1 TIP_PAL_LAYOUT(TipAction_PressWithTiming_X1, 105)
+#define TIP_X_PWT2 TIP_PAL_LAYOUT(TipAction_PressWithTiming_X2, 65)
+#define TIP_X_MB1 TIP_PAL_LAYOUT(TipAction_MashBoth_X1, 63)
+#define TIP_X_MB2 TIP_PAL_LAYOUT(TipAction_MashBoth_X2, 84)
+#define TIP_X_HTT TIP_PAL_LAYOUT(TipAction_HoldToTap_X, 124)
+#define TIP_X_HTR1 TIP_PAL_LAYOUT(TipAction_HoldToRelease_X1, 56)
+#define TIP_X_HTR2 TIP_PAL_LAYOUT(TipAction_HoldToRelease_X2, 53)
+#define TIP_X_MTA1 TIP_PAL_LAYOUT(TipAction_MoveToAim_X1, 107)
+#define TIP_X_MTA2 TIP_PAL_LAYOUT(TipAction_MoveToAim_X2, 210)
+#define TIP_X_MTA3 TIP_PAL_LAYOUT(TipAction_MoveToAim_X3, 56)
+#define TIP_X_BF_RD TIP_PAL_LAYOUT(TipAction_ReduceDamage_X, 64)
 #define TIP_Y_HLT2 31
 #define TIP_Y_HLA2 32
 #define TIP_Y_PBS1 13
 #define TIP_Y_PBS2 13
 #define TIP_Y_PBS3 13
-#define TIP_Y_PWT1 13
+#define TIP_Y_PWT1 TIP_PAL_LAYOUT(TipAction_PressWithTiming_Y1, 13)
 #define TIP_Y_HTR1 31
 #define TIP_Y_MTA1 13
-#define TIP_Y_MTA2 15
+#define TIP_Y_MTA2 TIP_PAL_LAYOUT(TipAction_MoveToAim_Y2, 15)
 #define TIP_Y_BF_RD 13
 #define TIP_SCALE1 0.8f
 #define TIP_SCALE2 0.8f
