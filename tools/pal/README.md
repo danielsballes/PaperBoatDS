@@ -80,5 +80,11 @@ them shorter, so `LOAD_SIZES` extracts them that way (the French "PE" is a real
 IA16 64×32 image and keeps its size). A prefix
 ending in `_` (`level_up/big_`) matches by the start of the name.
 
+An image can have more palettes than its own: the FP and POW cost icons have
+"reduced", "reduced_twice" and "notenough" colours (`de/ui/fp_cost.reduced` in
+the splat). Each becomes a TLUT asset (`de/ui/fp_cost.reduced.pal`), and the
+header names the image again for it (`de_ui_fp_cost_reduced_png`), as the US
+headers do.
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).

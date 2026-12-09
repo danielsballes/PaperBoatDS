@@ -37,9 +37,8 @@ IMAGE_FORMATS = {
     "rgba32": "RGBA32",
 }
 # The parts of the game whose per-language images are extracted. Grows with
-# phase 1 step 3b as more of the PAL code is ported. "ui/fp_cost" keeps only
-# the image and its main palette: the battle menu's other FP cost palettes
-# (reduced, not enough) come with the battle menus.
+# phase 1 step 3b as more of the PAL code is ported. An image's other palettes
+# ("ui/fp_cost.reduced"...) come with it as palette variants.
 DEFAULT_PREFIXES = (
     "ui/files",
     "ui/pause",
@@ -85,6 +84,9 @@ class LanguageAsset:
     height: int
     palette: int | None = None  # PAL ROM address of its palette (CI formats)
     count: int | None = None  # number of vertices (format "VTX")
+    # Other palettes of the same image, by variant: the FP cost icon's
+    # "reduced", "reduced_twice" and "notenough" colours.
+    variants: tuple[tuple[str, int], ...] = ()
 
     @property
     def palette_colors(self) -> int:
@@ -177,7 +179,9 @@ def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES, vertex_prefixes=DEFAULT_V
             if any(_matches(path, prefix) for prefix in vertex_prefixes):
                 pending_vertices = (f"{language}/{path}", address)
             continue
-        if not any(_matches(path, prefix) for prefix in prefixes):
+        # A palette "x.variant" belongs to image "x".
+        base_path = path.split(".")[0] if kind == "palette" else path
+        if not any(_matches(base_path, prefix) for prefix in prefixes):
             continue
         name = f"{language}/{path}"
         if kind == "palette":
@@ -194,7 +198,13 @@ def from_splat(splat: dict, prefixes=DEFAULT_PREFIXES, vertex_prefixes=DEFAULT_V
         palette = palettes.get(name)
         if fmt.startswith("CI") and palette is None:
             raise ValueError(f"{name} is {fmt} but has no palette with a known address")
-        assets.append(LanguageAsset(name, fmt, address, width, height, palette))
+        variants = []
+        for palette_name, palette_address in palettes.items():
+            if palette_name.startswith(name + "."):
+                if palette_address is None:
+                    raise ValueError(f"{palette_name} has no known address")
+                variants.append((palette_name[len(name) + 1 :], palette_address))
+        assets.append(LanguageAsset(name, fmt, address, width, height, palette, variants=tuple(variants)))
     for name, address, end in vertices:
         if address is None or end is None or end <= address or (end - address) % VTX_SIZE:
             raise ValueError(f"{name}: can't tell how many vertices it has")
@@ -211,6 +221,9 @@ def write_table(assets: list[LanguageAsset]) -> str:
         fields = f"format: {asset.format}, offset: 0x{asset.offset:X}, width: {asset.width}, height: {asset.height}"
         if asset.palette is not None:
             fields += f", palette: 0x{asset.palette:X}"
+        if asset.variants:
+            variants = ", ".join(f"{variant}: 0x{address:X}" for variant, address in asset.variants)
+            fields += f", variants: {{ {variants} }}"
         lines.append(f"{asset.name}: {{ {fields} }}")
     return "\n".join(lines) + "\n"
 
@@ -219,7 +232,14 @@ def read_table(text: str) -> list[LanguageAsset]:
     data = yaml.safe_load(text) or {}
     return [
         LanguageAsset(
-            name, f["format"], f["offset"], f.get("width", 0), f.get("height", 0), f.get("palette"), f.get("count")
+            name,
+            f["format"],
+            f["offset"],
+            f.get("width", 0),
+            f.get("height", 0),
+            f.get("palette"),
+            f.get("count"),
+            tuple((f.get("variants") or {}).items()),
         )
         for name, f in data.items()
     ]
@@ -249,6 +269,12 @@ def emit_yamls(assets: list[LanguageAsset]) -> dict[str, str]:
                 f"  {{ type: TEXTURE, format: TLUT, offset: 0x{asset.palette:X}, colors: {asset.palette_colors}, "
                 f"symbol: {asset.symbol}_pal }}"
             )
+        for variant, address in asset.variants:
+            lines.append(f"{rest}.{variant}.pal:")
+            lines.append(
+                f"  {{ type: TEXTURE, format: TLUT, offset: 0x{address:X}, colors: {asset.palette_colors}, "
+                f"symbol: {asset.symbol}_{variant}_pal }}"
+            )
     return {path: "\n".join(lines) + "\n" for path, lines in files.items()}
 
 
@@ -273,6 +299,13 @@ def emit_header(assets: list[LanguageAsset]) -> str:
         lines.append(f'static const ALIGN_ASSET(2) char {asset.symbol}_png[] = "__OTR__{asset.name}";')
         if asset.palette is not None:
             lines.append(f'static const ALIGN_ASSET(2) char {asset.symbol}_pal[] = "__OTR__{asset.name}.pal";')
+        for variant, _ in asset.variants:
+            # Same image, other palette, as in the US headers (ui_fp_cost_reduced_png).
+            lines.append(
+                f"static const ALIGN_ASSET(2) char {asset.symbol}_{variant}_pal[] = "
+                f'"__OTR__{asset.name}.{variant}.pal";'
+            )
+            lines.append(f"#define {asset.symbol}_{variant}_png {asset.symbol}_png")
     return "\n".join(lines) + "\n"
 
 
