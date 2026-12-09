@@ -218,6 +218,19 @@ extern HudScript* const HES_level_up_select_one_to_upgradeByLanguage[4];
 
 // The FP, HP and BP labels, each in every language (LANGUAGE_EN..ES): the PAL
 // ROM shows the current language's, the US ROM the English one.
+// The PAL "Can't increase" popup (GameLanguage_UsesPalMenus): its message can
+// take two lines, so the box height and the text position depend on the line
+// count (pmret/papermario's D_PAL_80284614 and D_PAL_80284618).
+static s16 CantIncreasePopupHeightPal[] = { 28, 40 };
+static s16 CantIncreaseTextOffsetYPal[] = { 0, -2 };
+
+// The PAL message's lines past the first: 0 or 1.
+static s32 cant_increase_extra_lines(void) {
+    s32 lines = get_msg_lines(MSG_Menus_CantIncrease);
+
+    return lines >= 2 ? 1 : 0;
+}
+
 HudScript* const* const levelup_stat_scripts[3] = {
     HES_level_up_FPByLanguage,
     HES_level_up_HPByLanguage,
@@ -1193,10 +1206,19 @@ void btl_state_update_celebration(void) {
             gBattleSubState = BTL_SUBSTATE_END_BATTLE_EXEC_STAGE_SCRIPT;
             break;
         case BTL_SUBSTATE_LEVEL_UP_INVALID:
-            width = get_msg_width(MSG_Menus_CantIncrease, 0) + 31;
-            x = 160 - (width / 2);
-            y = 80;
-            set_window_properties(WIN_BTL_POPUP, x, y, width, 28, WINDOW_PRIORITY_10, draw_content_cant_increase_popup, nullptr, -1);
+            if (GameLanguage_UsesPalMenus()) {
+                // The PAL message can take two lines: the box grows to fit it.
+                width = get_msg_width(MSG_Menus_CantIncrease, 0) + 32;
+                x = 160 - (width / 2);
+                y = 80;
+                set_window_properties(WIN_BTL_POPUP, x, y, width, CantIncreasePopupHeightPal[cant_increase_extra_lines()],
+                                      WINDOW_PRIORITY_10, draw_content_cant_increase_popup, nullptr, -1);
+            } else {
+                width = get_msg_width(MSG_Menus_CantIncrease, 0) + 31;
+                x = 160 - (width / 2);
+                y = 80;
+                set_window_properties(WIN_BTL_POPUP, x, y, width, 28, WINDOW_PRIORITY_10, draw_content_cant_increase_popup, nullptr, -1);
+            }
             set_window_update(WIN_BTL_POPUP, WINDOW_UPDATE_SHOW);
             CelebrateSubstateTime = 60;
             gBattleSubState = BTL_SUBSTATE_LEVEL_UP_INVALID_DELAY;
@@ -1567,5 +1589,10 @@ void draw_content_level_up_textbox(void* data, s32 posX, s32 posY) {
 }
 
 void draw_content_cant_increase_popup(void* data, s32 posX, s32 posY) {
-    draw_msg(MSG_Menus_CantIncrease, posX + 11, posY + 6, 255, MSG_PAL_0F, 0);
+    if (GameLanguage_UsesPalMenus()) {
+        draw_msg(MSG_Menus_CantIncrease, posX + 16, posY + 6 + CantIncreaseTextOffsetYPal[cant_increase_extra_lines()],
+                 255, MSG_PAL_0F, 0);
+    } else {
+        draw_msg(MSG_Menus_CantIncrease, posX + 11, posY + 6, 255, MSG_PAL_0F, 0);
+    }
 }
