@@ -119,10 +119,8 @@ EvtScript N(EVS_Main) = {
     Call(SetCamBGColor, CAM_DEFAULT, 0, 0, 0)
     Call(SetCamEnabled, CAM_DEFAULT, true)
     Call(SetCamLeadPlayer, CAM_DEFAULT, false)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Call(SetModelTexVariant, MODEL_k11, LVar0)
-#endif
     Set(AF_MAC_0E, false)
     Set(AF_MAC_0F, false)
     Set(AF_MAC_10, false)

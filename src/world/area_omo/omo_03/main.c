@@ -47,7 +47,6 @@ EvtScript N(EVS_Main) = {
     Set(GB_WorldLocation, LOCATION_SHY_GUYS_TOYBOX)
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_NO_LEAD(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Switch(LVar0)
         IfGe(LVar0, LANGUAGE_FR) // or LANGUAGE_ES
@@ -59,7 +58,6 @@ EvtScript N(EVS_Main) = {
         Call(SetModelTexVariant, MODEL_i, LVar0)
         Call(SetModelTexVariant, MODEL_o, LVar0)
         Call(SetModelTexVariant, MODEL_n, LVar0)
-#endif
     Set(AF_OMO_05, false)
     Set(GF_MAP_ShyGuysToybox, true)
     Call(GetEntryID, LVar0)

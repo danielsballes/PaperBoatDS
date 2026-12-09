@@ -87,10 +87,8 @@ EvtScript N(EVS_Main) = {
     Set(GB_WorldLocation, LOCATION_KOOPA_VILLAGE)
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_NO_LEAD(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Call(SetModelTexVariant, MODEL_o340, LVar0)
-#endif
     Set(GF_MAP_KoopaVillage, true)
     Set(AF_NOK01_Dialogue_RelaxedKoopa, false)
     Set(AF_NOK01_Dialogue_Bobomb_01_Crisis, false)

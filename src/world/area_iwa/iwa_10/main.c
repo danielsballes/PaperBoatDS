@@ -42,10 +42,8 @@ EvtScript N(EVS_Main) = {
     Set(GB_WorldLocation, LOCATION_MT_RUGGED)
     Call(SetSpriteShading, SHADING_NONE)
     EVT_SETUP_CAMERA_NO_LEAD(0, 0, 0)
-#if VERSION_PAL
     Call(GetLanguage, LVar0)
     Call(SetModelTexVariant, MODEL_o110, LVar0)
-#endif
     Set(GF_MAP_MtRugged, true)
     Call(MakeNpcs, true, Ref(N(DefaultNPCs)))
     Call(ClearDefeatedEnemies)

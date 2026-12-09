@@ -1,4 +1,5 @@
 #include "common.h"
+#include "port/lang/GameLanguage.h"
 #include "functions.h"
 #include "game_modes.h"
 
@@ -576,14 +577,16 @@ API_CALLABLE(ClampAngleFloat) {
     return ApiStatus_DONE2;
 }
 
-#if VERSION_PAL
+// out: the language of the PAL per-language graphics (LANGUAGE_EN..ES), which
+// the maps use to pick a sign's texture variant. English unless the PAL ROM
+// shows another language (port/lang/GameLanguage.h), so the US ROM keeps its
+// signs.
 API_CALLABLE(GetLanguage) {
     Bytecode* args = script->ptrReadPos;
 
-    evt_set_variable(script, *args++, gCurrentLanguage);
+    evt_set_variable(script, *args++, GameLanguage_PalImageLanguage());
     return ApiStatus_DONE2;
 }
-#endif
 
 API_CALLABLE(GetGameContext) {
     Bytecode* args = script->ptrReadPos;
