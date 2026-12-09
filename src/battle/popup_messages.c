@@ -1193,6 +1193,10 @@ static u16 TipAction_MoveToAim_X1[] = { 107, 118, 142, 134 };
 static u16 TipAction_MoveToAim_X2[] = { 210, 48, 99, 47 };
 static u16 TipAction_MoveToAim_X3[] = { 56, 73, 88, 90 };
 static u16 TipAction_ReduceDamage_X[] = { 64, 72, 185, 67 };
+static u16 TipAction_BreakFree_X[] = { 64, 72, 112, 67 };
+// How far a "hammer/jump/items disabled" message moves up when the PAL text takes
+// two lines (pmret/papermario's D_PAL_802839CC).
+static s16 DisabledMessageOffsetYPal[] = { 0, -8 };
 static u16 TipAction_PressWithTiming_Y1[] = { 13, 13, 31, 13 };
 static u16 TipAction_MoveToAim_Y2[] = { 15, 32, 32, 32 };
 
@@ -1409,9 +1413,18 @@ void btl_message_popup_draw_content(void* data, s32 x, s32 y) {
         case BTL_MSG_JUMP_DISABLED_3:
         case BTL_MSG_ITEMS_DISABLED:
             messageID = BattleMessages[popup->messageIndex];
-            draw_msg(messageID, x + 29, y + 6, 255, MSG_PAL_0F, 0);
-            hud_element_set_render_pos(HID_BattleMessage1, x + 13, y + 14);
-            hud_element_draw_clipped(HID_BattleMessage1);
+            if (GameLanguage_UsesPalMenus()) {
+                // The PAL message can take two lines: it moves up to stay centred
+                // on the icon, which keeps its place.
+                hud_element_set_render_pos(HID_BattleMessage1, x + 13, y + 14);
+                hud_element_draw_clipped(HID_BattleMessage1);
+                y += DisabledMessageOffsetYPal[get_msg_lines(messageID) >= 2 ? 1 : 0];
+                draw_msg(messageID, x + 29, y + 6, 255, MSG_PAL_0F, 0);
+            } else {
+                draw_msg(messageID, x + 29, y + 6, 255, MSG_PAL_0F, 0);
+                hud_element_set_render_pos(HID_BattleMessage1, x + 13, y + 14);
+                hud_element_draw_clipped(HID_BattleMessage1);
+            }
             break;
         case BTL_MSG_ACTION_TIP_PRESS_BEFORE_LANDING:
         case BTL_MSG_ACTION_TIP_HOLD_LEFT_TIMED:
@@ -1634,7 +1647,14 @@ void btl_message_popup_draw_content(void* data, s32 x, s32 y) {
 #endif
                 case BTL_MSG_ACTION_TIP_BREAK_FREE:
                 case BTL_MSG_ACTION_TIP_REDUCE_DAMAGE:
-                    hud_element_set_render_pos(HID_BattleMessage1, x + TIP_X_BF_RD, y + TIP_Y_BF_RD);
+                    // The PAL "break free" tip has its own icon position; the US
+                    // version shares the "reduce damage" one.
+                    hud_element_set_render_pos(
+                        HID_BattleMessage1,
+                        x + (popup->messageIndex == BTL_MSG_ACTION_TIP_BREAK_FREE
+                                 ? TIP_PAL_LAYOUT(TipAction_BreakFree_X, TIP_X_BF_RD)
+                                 : TIP_X_BF_RD),
+                        y + TIP_Y_BF_RD);
                     hud_element_set_scale(HID_BattleMessage1, 0.5f);
                     hud_element_set_alpha(HID_BattleMessage1, opacity);
                     hud_element_draw_clipped(HID_BattleMessage1);
