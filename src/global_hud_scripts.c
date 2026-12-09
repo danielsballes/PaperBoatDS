@@ -1112,37 +1112,63 @@ HudScript HES_POWCostReducedTwice = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_redu
 
 HudScript HES_NotEnoughPOW = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_notenough, 16, 8);
 
-// The PAL FP cost icon per language (pause menu move lists; the battle menus'
-// versions are not ported yet).
+// The PAL FP and POW cost icons per language, in their four colours (pause menu
+// move lists, battle menus).
 HudScript HES_FPCost_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_fp_cost, 16, 8);
 HudScript HES_FPCost_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_fp_cost, 16, 8);
 HudScript HES_FPCost_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_fp_cost, 16, 8);
 
-#if VERSION_PAL
-HudScript HES_FPCostReduced_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_de_reduced, 16, 8);
-HudScript HES_FPCostReducedTwice_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_de_reduced_twice, 16, 8);
-HudScript HES_NotEnoughFP_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_de_notenough, 16, 8);
-HudScript HES_POWCost_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_de, 16, 8);
-HudScript HES_POWCostReduced_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_de_reduced, 16, 8);
-HudScript HES_POWCostReducedTwice_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_de_reduced_twice, 16, 8);
-HudScript HES_NotEnoughPOW_de = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_de_notenough, 16, 8);
+HudScript HES_FPCostReduced_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_fp_cost_reduced, 16, 8);
+HudScript HES_FPCostReducedTwice_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_fp_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughFP_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_fp_cost_notenough, 16, 8);
+HudScript HES_POWCost_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_pow_cost, 16, 8);
+HudScript HES_POWCostReduced_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_pow_cost_reduced, 16, 8);
+HudScript HES_POWCostReducedTwice_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_pow_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughPOW_de = HES_TEMPLATE_CI_CUSTOM_SIZE(de_ui_pow_cost_notenough, 16, 8);
 
-HudScript HES_FPCostReduced_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_fr_reduced, 16, 8);
-HudScript HES_FPCostReducedTwice_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_fr_reduced_twice, 16, 8);
-HudScript HES_NotEnoughFP_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_fr_notenough, 16, 8);
-HudScript HES_POWCost_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_fr, 16, 8);
-HudScript HES_POWCostReduced_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_fr_reduced, 16, 8);
-HudScript HES_POWCostReducedTwice_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_fr_reduced_twice, 16, 8);
-HudScript HES_NotEnoughPOW_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_fr_notenough, 16, 8);
+HudScript HES_FPCostReduced_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_fp_cost_reduced, 16, 8);
+HudScript HES_FPCostReducedTwice_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_fp_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughFP_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_fp_cost_notenough, 16, 8);
+HudScript HES_POWCost_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_pow_cost, 16, 8);
+HudScript HES_POWCostReduced_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_pow_cost_reduced, 16, 8);
+HudScript HES_POWCostReducedTwice_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_pow_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughPOW_fr = HES_TEMPLATE_CI_CUSTOM_SIZE(fr_ui_pow_cost_notenough, 16, 8);
 
-HudScript HES_FPCostReduced_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_es_reduced, 16, 8);
-HudScript HES_FPCostReducedTwice_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_es_reduced_twice, 16, 8);
-HudScript HES_NotEnoughFP_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_fp_cost_es_notenough, 16, 8);
-HudScript HES_POWCost_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_es, 16, 8);
-HudScript HES_POWCostReduced_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_es_reduced, 16, 8);
-HudScript HES_POWCostReducedTwice_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_es_reduced_twice, 16, 8);
-HudScript HES_NotEnoughPOW_es = HES_TEMPLATE_CI_CUSTOM_SIZE(ui_pow_cost_es_notenough, 16, 8);
-#endif
+HudScript HES_FPCostReduced_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_fp_cost_reduced, 16, 8);
+HudScript HES_FPCostReducedTwice_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_fp_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughFP_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_fp_cost_notenough, 16, 8);
+HudScript HES_POWCost_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_pow_cost, 16, 8);
+HudScript HES_POWCostReduced_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_pow_cost_reduced, 16, 8);
+HudScript HES_POWCostReducedTwice_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_pow_cost_reduced_twice, 16, 8);
+HudScript HES_NotEnoughPOW_es = HES_TEMPLATE_CI_CUSTOM_SIZE(es_ui_pow_cost_notenough, 16, 8);
+
+// Each cost icon in each language (LANGUAGE_EN..ES), indexed with
+// GameLanguage_PalImageLanguage(): English unless the PAL ROM shows another.
+HudScript* const HES_FPCostByLanguage[4] = {
+    &HES_FPCost, &HES_FPCost_de, &HES_FPCost_fr, &HES_FPCost_es,
+};
+HudScript* const HES_FPCostReducedByLanguage[4] = {
+    &HES_FPCostReduced, &HES_FPCostReduced_de, &HES_FPCostReduced_fr, &HES_FPCostReduced_es,
+};
+HudScript* const HES_FPCostReducedTwiceByLanguage[4] = {
+    &HES_FPCostReducedTwice, &HES_FPCostReducedTwice_de, &HES_FPCostReducedTwice_fr, &HES_FPCostReducedTwice_es,
+};
+HudScript* const HES_NotEnoughFPByLanguage[4] = {
+    &HES_NotEnoughFP, &HES_NotEnoughFP_de, &HES_NotEnoughFP_fr, &HES_NotEnoughFP_es,
+};
+HudScript* const HES_POWCostByLanguage[4] = {
+    &HES_POWCost, &HES_POWCost_de, &HES_POWCost_fr, &HES_POWCost_es,
+};
+HudScript* const HES_POWCostReducedByLanguage[4] = {
+    &HES_POWCostReduced, &HES_POWCostReduced_de, &HES_POWCostReduced_fr, &HES_POWCostReduced_es,
+};
+HudScript* const HES_POWCostReducedTwiceByLanguage[4] = {
+    &HES_POWCostReducedTwice, &HES_POWCostReducedTwice_de, &HES_POWCostReducedTwice_fr, &HES_POWCostReducedTwice_es,
+};
+HudScript* const HES_NotEnoughPOWByLanguage[4] = {
+    &HES_NotEnoughPOW, &HES_NotEnoughPOW_de, &HES_NotEnoughPOW_fr, &HES_NotEnoughPOW_es,
+};
+
 
 HudScript HES_GreenArrowDown = {
     hs_SetVisible

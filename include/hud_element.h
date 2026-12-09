@@ -218,6 +218,15 @@ extern HudScript* const HES_DangerByLanguage[4];
 extern HudScript* const HES_RefundByLanguage[4];
 extern HudScript* const HES_HappyByLanguage[4];
 extern HudScript* const HES_HPDrainByLanguage[4];
+// The FP and POW cost icons in each language and colour, indexed the same way.
+extern HudScript* const HES_FPCostByLanguage[4];
+extern HudScript* const HES_FPCostReducedByLanguage[4];
+extern HudScript* const HES_FPCostReducedTwiceByLanguage[4];
+extern HudScript* const HES_NotEnoughFPByLanguage[4];
+extern HudScript* const HES_POWCostByLanguage[4];
+extern HudScript* const HES_POWCostReducedByLanguage[4];
+extern HudScript* const HES_POWCostReducedTwiceByLanguage[4];
+extern HudScript* const HES_NotEnoughPOWByLanguage[4];
 extern HudScript HES_MenuTimes;
 
 typedef struct PartnerPopupProperties {
