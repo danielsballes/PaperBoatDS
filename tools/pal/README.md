@@ -86,5 +86,16 @@ the splat). Each becomes a TLUT asset (`de/ui/fp_cost.reduced.pal`), and the
 header names the image again for it (`de_ui_fp_cost_reduced_png`), as the US
 headers do.
 
+## Per-language effects
+
+Two effects come in one copy per language: the "Lucky!/Miss/Good/Nice/Super"
+battle text and the chapter cards. Each copy has the English layout exactly
+(byte-identical display lists, pointers included, since they are
+segment-relative); only the images change. `language_effects.py` lists their
+segment addresses, and `make_pal_yamls.py` writes each language's copy of the
+relocated effect YAML (`assets/yaml/pal/de/effects/...`) with only the segment
+moved, plus the asset names in `include/assets/pal_languages.h`
+(`de_effect_gfx_attack_result_text_dlist_1658`).
+
 Tests use synthetic ROMs: `python3 -m unittest discover -s tools/pal/tests`. Format,
 lint and types: ruff and mypy (see `CONTRIBUTING.md`).
