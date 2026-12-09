@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.14.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.13.0...v0.14.0) (2026-12-09)
+
+### Features
+
+* **battle:** fit the PAL "Can't increase" popup to its message ([#62](https://github.com/danielsballes/PaperBoatDS/issues/62)) ([e6381f5](https://github.com/danielsballes/PaperBoatDS/commit/e6381f5673a58512a7b6ce7a50ee9ffb7815966b))
+* **battle:** show the PAL FP and POW cost icons in German, French and Spanish ([#67](https://github.com/danielsballes/PaperBoatDS/issues/67)) ([c66b9b6](https://github.com/danielsballes/PaperBoatDS/commit/c66b9b6880be448c351be938bb1e4f937e0f7112))
+* **battle:** show the PAL level up letters in French and Spanish ([#61](https://github.com/danielsballes/PaperBoatDS/issues/61)) ([0589809](https://github.com/danielsballes/PaperBoatDS/commit/0589809d4fecdc04070f4a621685a3114478c986))
+* **battle:** use the PAL battle menu layout in German, French and Spanish ([#68](https://github.com/danielsballes/PaperBoatDS/issues/68)) ([c383b5f](https://github.com/danielsballes/PaperBoatDS/commit/c383b5fe06dfd7b5da8120b2e0166ffe336f8616))
+* **hud:** add the PAL FP and POW cost icons' HUD scripts ([#66](https://github.com/danielsballes/PaperBoatDS/issues/66)) ([5e32a3c](https://github.com/danielsballes/PaperBoatDS/commit/5e32a3c9f8bdc4298daf724576894423ad8edba5))
+* **pal:** add the PAL French and Spanish level up letter models ([#60](https://github.com/danielsballes/PaperBoatDS/issues/60)) ([9d84e67](https://github.com/danielsballes/PaperBoatDS/commit/9d84e677bb78ab9526dc09231e241769de51bc2b))
+* **pal:** extract an image's other palettes in the PAL tool ([#64](https://github.com/danielsballes/PaperBoatDS/issues/64)) ([1b118d7](https://github.com/danielsballes/PaperBoatDS/commit/1b118d76da907abf24c58108bd83f10caa5e8a1d))
+* **pal:** extract per-language vertices and fixed load sizes in the PAL tool ([#58](https://github.com/danielsballes/PaperBoatDS/issues/58)) ([c76187e](https://github.com/danielsballes/PaperBoatDS/commit/c76187e5472bbd4812ebcdaa2fa8a69cf9d5012b))
+* **pal:** extract the PAL French and Spanish level up letters ([#59](https://github.com/danielsballes/PaperBoatDS/issues/59)) ([346217a](https://github.com/danielsballes/PaperBoatDS/commit/346217a40c4da9a8f6ce9ef9211ddfb211def2fb))
+* **pal:** extract the PAL per-language FP and POW cost icons ([#65](https://github.com/danielsballes/PaperBoatDS/issues/65)) ([1e0eeae](https://github.com/danielsballes/PaperBoatDS/commit/1e0eeae5e4536951390d2162905f7dd2022842fd))
+
 ## [0.13.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.12.0...v0.13.0) (2026-12-08)
 
 ### Features
