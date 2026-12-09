@@ -2,6 +2,9 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
+#include <utility>
+#include <vector>
 
 // Engine-free logic for the map texture loader (MapTexturePatches.cpp).
 //
@@ -45,5 +48,14 @@ Format ResolveFormat(Format table, std::optional<Format> extracted);
 
 // "CI4", "IA4"... for the log. "?" for anything else.
 const char* FormatName(Format format);
+
+// The order of a map texture archive in a PAL extraction: the US textures
+// (`us`, in their order) with each PAL-only one (`pal`, pairs of the texture it
+// follows and its name, in archive order) right after the texture it follows.
+// The game numbers textures by their place in the archive. Each entry is a US
+// index (>= 0) or -(i + 1) for `pal[i]`; a PAL texture that follows no known
+// texture is left out.
+std::vector<int32_t>
+ArchiveOrder(const std::vector<std::string>& us, const std::vector<std::pair<std::string, std::string>>& pal);
 
 } // namespace Paperboat::MapTexture

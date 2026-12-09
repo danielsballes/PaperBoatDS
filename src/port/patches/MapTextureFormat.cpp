@@ -42,4 +42,22 @@ const char* FormatName(Format format) {
     return kNames[format.fmt][format.siz];
 }
 
+std::vector<int32_t>
+ArchiveOrder(const std::vector<std::string>& us, const std::vector<std::pair<std::string, std::string>>& pal) {
+    std::vector<int32_t> order;
+    for (size_t i = 0; i < us.size(); i++) {
+        order.push_back(static_cast<int32_t>(i));
+        const std::string* last = &us[i];
+        // Its PAL followers, in archive order: a variant follows its base
+        // texture or the previous variant.
+        for (size_t j = 0; j < pal.size(); j++) {
+            if (pal[j].first == *last) {
+                order.push_back(-static_cast<int32_t>(j) - 1);
+                last = &pal[j].second;
+            }
+        }
+    }
+    return order;
+}
+
 } // namespace Paperboat::MapTexture

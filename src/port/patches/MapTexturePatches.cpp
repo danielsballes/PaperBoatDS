@@ -10,7 +10,10 @@
 #include "port/patches/Patches.h"
 
 #include "MapTextureMeta.inc.c"
+#include "assets/pal_map_textures.h"
 #include "port/patches/MapTextureFormat.h"
+
+#include <vector>
 
 namespace MapTexture = Paperboat::MapTexture;
 
@@ -386,6 +389,47 @@ static void port_load_next_model_textures(const char* archive, const MapTexMeta*
     TreeIterPos++;
 }
 
+// The archive's textures in the extracted ROM's order. A PAL extraction has
+// textures the US table lacks (pal_map_textures.h: the signs' language variants,
+// the Spanish "Game Over" letters), each right after the one it follows, and
+// the game numbers textures by their place in the archive: a map script picks a
+// variant as "texture + variant". So with those assets present they are put in
+// their place; otherwise the US table is used as it is.
+static const MapTexMeta* port_archive_textures(const MapTexArchive* arc, u32* count) {
+    static std::vector<MapTexMeta> merged;
+    const PalMapTexture* first = NULL;
+
+    for (const PalMapTexture& pal : k_pal_map_textures) {
+        if (strcmp(pal.archive, arc->archive) == 0) {
+            first = &pal;
+            break;
+        }
+    }
+    *count = arc->count;
+    if (first == NULL || port_get_tex_resource(arc->archive, first->meta.name, NULL) == NULL) {
+        return arc->textures;
+    }
+
+    std::vector<std::string> usNames;
+    std::vector<std::pair<std::string, std::string>> palEntries;
+    std::vector<const MapTexMeta*> palMeta;
+    for (u32 i = 0; i < arc->count; i++) {
+        usNames.emplace_back(arc->textures[i].name);
+    }
+    for (const PalMapTexture& pal : k_pal_map_textures) {
+        if (strcmp(pal.archive, arc->archive) == 0) {
+            palEntries.emplace_back(pal.after, pal.meta.name);
+            palMeta.push_back(&pal.meta);
+        }
+    }
+    merged.clear();
+    for (int32_t index : MapTexture::ArchiveOrder(usNames, palEntries)) {
+        merged.push_back(index >= 0 ? arc->textures[index] : *palMeta[-index - 1]);
+    }
+    *count = (u32) merged.size();
+    return merged.data();
+}
+
 void port_load_map_textures(ModelNode* rootModel, const char* archiveName) {
     const MapTexArchive* arc = NULL;
     u32 i;
@@ -412,6 +456,8 @@ void port_load_map_textures(ModelNode* rootModel, const char* archiveName) {
     }
 
     TreeIterPos = 0;
-    port_load_next_model_textures(arc->archive, arc->textures, arc->count, rootModel);
+    u32 count;
+    const MapTexMeta* textures = port_archive_textures(arc, &count);
+    port_load_next_model_textures(arc->archive, textures, count, rootModel);
 }
 }
