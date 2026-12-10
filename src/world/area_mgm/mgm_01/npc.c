@@ -664,8 +664,9 @@ API_CALLABLE(N(GetCoinCount)) {
 #define PAL_MSG_MGM_BLOCKS_LEFT 0x35
 #define PAL_MSG_MGM_BLOCK_LEFT  0x36
 
-// Sets the message variables and LVarD to the message telling how many blocks
-// are left.
+// Sets the message variables and LVar2 to the message telling how many blocks
+// are left. Not LVarD: SpeakToPlayer stores the talk animation there before it
+// reads the message argument.
 API_CALLABLE(N(SetMsgVars_BlocksRemaining)) {
     Enemy* scorekeeper = get_enemy(SCOREKEEPER_ENEMY_IDX);
     s32 remaining = (scorekeeper->varTable[TOTAL_BLOCKS_VAR_IDX] - scorekeeper->varTable[BROKEN_BLOCKS_VAR_IDX]) + 1;
@@ -682,7 +683,7 @@ API_CALLABLE(N(SetMsgVars_BlocksRemaining)) {
     } else {
         set_message_text_var((remaining == 1) ? (intptr_t)&MessageSingular : (intptr_t)&MessagePlural, 1);
     }
-    evt_set_variable(script, LVarD, msg);
+    evt_set_variable(script, LVar2, msg);
 
     return ApiStatus_DONE2;
 }
@@ -1011,7 +1012,7 @@ EvtScript N(EVS_NpcInteract_Toad) = {
         Wait(1)
     Else
         Call(N(SetMsgVars_BlocksRemaining))
-        Call(SpeakToPlayer, NPC_Toad, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, LVarD)
+        Call(SpeakToPlayer, NPC_Toad, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, LVar2)
     EndIf
     Return
     End

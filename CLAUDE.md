@@ -122,7 +122,7 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   `MSYS_NO_PATHCONV=1`, or `/sdcard/...` turns into a Windows path. The global git email there
   is a work one: the repo-local `user.email` is the GitHub noreply address.
 
-## Status (2026-12-01)
+## Status (2026-12-09)
 - **Phase 0 done.** v0.1.1 plays on the Thor: graphics (tagged-pointer patch, #8), audio
   (AAudio), menus and battles. Linux builds and plays. Signed release APKs come from CI;
   Android CI builds take ~3 min with a warm ccache (#14).
@@ -130,7 +130,9 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   checks, `tools/thor-smoke.sh` and a weekly upstream watch.
 - Diagnostics: GameTrace and the debug overlay (#12) are on in every build, with heap pointer
   tagging on, to catch #15 (the intermittent black screen entering the prologue Bowser battle).
-- Phase 1 started: `.v64`/`.n64` dumps are accepted; the ROM folder scan no longer throws.
+- **Phase 1 done** (2026-12-09): the PAL ROM plays on the Thor in English, German, French and
+  Spanish, with the PAL per-language graphics and layouts (see `docs/thor/PLAN.md`). Left for
+  later: the PAL credits. Next: Phase 2 (language system), with Daniel's go-ahead.
 - Open, for later phases: the Thor controller missing from `gamecontrollerdb.txt` and an
   in-game menu shortcut (Phase 5); `dramLoc` truncated to 32 bits in
   `src/audio/core/pull_voice.c` (YlPorts fixed it in their port); moving the libultraship

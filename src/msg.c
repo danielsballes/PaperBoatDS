@@ -1,3 +1,12 @@
+// dladdr() names the caller of an invalid message id; glibc only declares
+// Dl_info with _GNU_SOURCE, which must come before the first include.
+#if defined(__unix__) || defined(__APPLE__)
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+#include <dlfcn.h>
+#define MSG_HAVE_DLADDR 1
+#endif
 #include "common.h"
 #include "ld_addrs.h"
 #include "message_ids.h"
@@ -1374,9 +1383,30 @@ void initialize_printer(MessagePrintState* printer, s32 arg1, s32 arg2) {
     printer->sizeScale = 1.0f;
 }
 
+// Names the code at `addr` (symbol + offset) for diagnostics.
+static void log_msg_caller(const char* label, void* addr) {
+#ifdef MSG_HAVE_DLADDR
+    Dl_info info;
+    if (dladdr(addr, &info) != 0 && info.dli_sname != NULL) {
+        GameEngine_LogInfo("[Msg]   %s: %s+0x%lx", label, info.dli_sname,
+                           (unsigned long)((uintptr_t)addr - (uintptr_t)info.dli_saddr));
+        return;
+    }
+#endif
+    GameEngine_LogInfo("[Msg]   %s: %p", label, addr);
+}
+
 static u8* load_msg_asset(u32 msgID) {
     u32 section = msgID >> 16;
     u32 index = msgID & 0xFFFF;
+    // An empty message, shown instead of reading past the section table.
+    static u8 sEmptyMessage[] = { MSG_CHAR_READ_END };
+
+    if (section >= ARRAY_COUNT(gMsgSectionPaths)) {
+        GameEngine_LogInfo("[Msg] WARN: invalid message id 0x%x; showing an empty message", msgID);
+        log_msg_caller("caller", __builtin_return_address(0));
+        return sEmptyMessage;
+    }
     // The message in the chosen language (Settings > General > Language), or
     // the English one.
     u8* message = GameLanguage_LoadMessage(msgID);
