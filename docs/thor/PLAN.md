@@ -194,19 +194,18 @@ that forbids it and the minigame's "1 coin" reward.
 - Thor defaults: 16:9, 1080p internal resolution and 60 fps.
 
 ## Phase 5: Peanuts-style Android UI and dual screen
-- **Two apps** (Daniel's idea, 2026-12-09): the port (the game) and the launcher, which becomes
-  a manager for the ROM, the build, the language, saves and settings. Until then the launcher
-  stays a light screen inside the game's APK, and whatever it sets goes through files
-  (`paperboat.cfg.json`, the extracted archives, saves), never in-process state, so it can move
-  to the manager unchanged. Open question for this phase: how the manager writes the port's
+- **Two apps** (decided 2026-12-09): the **port**, which ships the native game prebuilt and only
+  plays, and the **manager**, a separate app that grows out of today's launcher. Until the split
+  the launcher stays a light screen inside the game's APK, and whatever it sets goes through
+  files (`paperboat.cfg.json`, the extracted archives, saves), never in-process state, so it can
+  move to the manager unchanged. Open question for this phase: how the manager writes the port's
   files across two APKs (shared storage, a `ContentProvider`, or a shared user id).
-- Replace PaperBoat's basic `LauncherActivity` with a UI based on Peanuts':
+- The manager replaces PaperBoat's basic `LauncherActivity`, with a UI based on Peanuts':
   - Home: the game card. Without a ROM, the button asks for the file; with one, "Build" runs
     Torch with a progress bar, then "Play" appears. The build log can be shared.
-  - The app is a ROM manager, as in Peanuts: the native port ships prebuilt in the APK, and the
-    app turns the user's ROM into the game archive. It shows which ROM is installed (region,
-    file) and lets the user switch between the US and PAL ROMs and rebuild the `.o2r`. Today the
-    launcher only asks for a ROM the first time and then goes straight to the game, so
+  - A ROM manager, as in Peanuts: it turns the user's ROM into the game archive the port
+    plays. It shows which ROM is installed (region, file) and lets the user switch between the
+    US and PAL ROMs and rebuild the `.o2r`. Today the launcher only asks for a ROM the first time and then goes straight to the game, so
     switching ROMs means deleting `pm64.o2r` and `baserom.z64` by hand (found while testing
     Phase 1 on 2026-12-08).
   - Game page: Graphics (internal resolution, 16:9 or 4:3, 30 or 60 fps, filtering), Language
