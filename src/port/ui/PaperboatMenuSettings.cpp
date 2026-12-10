@@ -7,8 +7,10 @@
 #include "port/Engine.h"
 #include "port/TextureCache.h"
 #include "port/lang/GameLanguage.h"
+#include "port/lang/LanguagePacks.h"
 #include "port/save/SaveConverter.h"
 #include <spdlog/fmt/fmt.h>
+#include <algorithm>
 
 namespace PaperboatGui {
 
@@ -74,6 +76,57 @@ static const std::unordered_map<int32_t, const char*> notificationPosition = {
     { 0, "Top Left" }, { 1, "Top Right" }, { 2, "Bottom Left" }, { 3, "Bottom Right" }, { 4, "Hidden" },
 };
 
+// Settings > General > Language Pack: "None" or a custom pack made for the
+// loaded ROM (port/lang/LanguagePacks.h). Choosing one also stores its base
+// language in the Language setting, which the game then runs in.
+static void DrawLanguagePackCombo() {
+    const auto region = Paperboat::GameLanguage::GetRegion();
+    const std::string current = CVarGetString(CVAR_SETTING("LanguagePack"), "");
+    const std::vector<Paperboat::LanguagePacks::Installed> packs =
+        region ? Paperboat::LanguagePacks::For(*region) : std::vector<Paperboat::LanguagePacks::Installed> {};
+    const bool installed =
+        std::any_of(packs.begin(), packs.end(), [&](const auto& pack) { return pack.manifest.name == current; });
+    const std::string preview = current.empty() ? "None" : installed ? current : current + " (not available)";
+
+    const auto choose = [](const std::string& name, int32_t baseLanguage) {
+        CVarSetString(CVAR_SETTING("LanguagePack"), name.c_str());
+        if (!name.empty()) {
+            CVarSetInteger(CVAR_SETTING("Language"), baseLanguage);
+        }
+        Ship::Context::GetRawInstance()->GetWindow()->GetGui()->SaveConsoleVariablesNextFrame();
+    };
+
+    ImGui::BeginDisabled(!region.has_value());
+    ImGui::TextUnformatted("Language Pack");
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+    if (ImGui::BeginCombo("##LanguagePack", preview.c_str())) {
+        if (ImGui::Selectable("None", current.empty())) {
+            choose("", Paperboat::Language::kEnglish);
+        }
+        for (const auto& pack : packs) {
+            if (ImGui::Selectable(pack.manifest.name.c_str(), pack.manifest.name == current)) {
+                choose(pack.manifest.name, pack.manifest.baseLanguage);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        ImGui::SetTooltip(
+            "%s",
+            region ? "A custom language pack from the languages folder, made for this ROM. It replaces the "
+                     "game's text and uses its base language for fonts and graphics. See the README."
+                   : "Start the game first."
+        );
+    }
+    if (ImGui::Button("Rescan Language Packs")) {
+        Paperboat::LanguagePacks::Rescan();
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("%s", Paperboat::LanguagePacks::Folder().c_str());
+    }
+    ImGui::EndDisabled();
+}
+
 void PaperboatMenu::AddMenuSettings() {
     // Add Settings Menu
     AddMenuEntry("Settings", CVAR_SETTING("Menu.SettingsSidebarSection"));
@@ -131,6 +184,9 @@ void PaperboatMenu::AddMenuSettings() {
                 .ComboMap(languageOptions)
                 .DefaultIndex(Paperboat::Language::kEnglish)
         );
+    AddWidget(path, "Language Pack", WIDGET_CUSTOM).RaceDisable(false).CustomFunction([](WidgetInfo&) {
+        DrawLanguagePackCombo();
+    });
     AddWidget(path, "Cursor Always Visible", WIDGET_CVAR_CHECKBOX)
         .CVar(CVAR_SETTING("CursorVisibility"))
         .RaceDisable(false)
