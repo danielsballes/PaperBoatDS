@@ -52,9 +52,9 @@ Already verified (all read-only):
 - Repository: a **new private `pm64-thor` repo** on Daniel's GitHub, cloned at
   **`~/proyectos/pm64-thor`**, with read-only remotes `paperboat` (engine) and `peanuts` (UI
   reference). Not a GitHub fork, because a fork can't be private.
-- Languages: **PAL ROM → English, German, French, Castilian Spanish and neutral Spanish. US ROM
-  → English only.** Neutral Spanish is PAL-only (decided 2026-12-09): it needs the PAL font
-  glyphs and the PAL Spanish name entry keyboard, which the US ROM lacks.
+- Languages: **PAL ROM → English, German, French and Castilian Spanish. US ROM → English.**
+  Anything else comes from **custom language packs** that users make and import themselves
+  (Phase 2, decided 2026-12-09). The project ships no translations of its own.
 - Renderer on Android: **OpenGL ES** (decided 2026-12-01). libultraship's Vulkan backend
   (`src/fast/backends/gfx_vulkan.cpp`) is desktop-only: its CMake skips Vulkan on Android and
   iOS, and Fast3D builds shaders at runtime, so Vulkan on Android would need shaderc bundled
@@ -151,25 +151,30 @@ that forbids it and the minigame's "1 coin" reward.
   for one session (they hold absolute pointers). Expect days of work and silent corruption if
   a variable is missed.
 
-## Phase 2: language system
-- **Neutral Spanish is PAL-only** (decided 2026-12-09). The US ROM has no Spanish font glyphs
-  or Spanish name entry keyboard, so it stays English-only. With the PAL ROM, neutral Spanish
-  reuses everything the Castilian Spanish build already has: the font, the keyboard and the
-  per-language graphics and layouts from Phase 1 step 3b.
-- The language selector from Phase 1 (Settings > General > Language, stored in
-  `paperboat.cfg.json`) gains a fifth option with the PAL ROM: EN, DE, FR, ES and neutral ES.
-  With the US ROM it shows nothing to choose.
-- The PAL languages are extracted from the ROM itself. Neutral Spanish is a **language pack**
-  keyed by the PAL Spanish message ids, which `dma_load_msg` (in `src/msg.c`) reads before
-  falling back to the ROM's Castilian text. StarHaven's pack format is the guide.
-- `tools/neutral/` tool: extracts the PAL Castilian Spanish messages and **adapts** them to
-  neutral Latin American Spanish with an LLM (ustedes instead of vosotros, vocabulary, verb
-  forms) rather than translating from English, keeping the control codes (`[Var]`, `[End]`,
-  colours, pauses). It validates lengths (1024-byte buffers, 256 in the credits) and that only
-  glyphs present in the PAL font are used, then compiles them with the decomp's `msg` compiler.
-  A human reviews it section by section.
-- Legal: the APK contains no ROM data. The neutral pack is a fan translation distributed
-  separately, like StarHaven's packs.
+## Phase 2: custom language packs
+Restarted on 2026-12-09: the project no longer makes a neutral Spanish translation. Instead the
+port supports **importing custom language packs** that users make themselves from their own
+ROM; the README explains how. No pack ships with the project.
+- **Pack format:** a `.zip` holding `manifest.json` and `messages.bin`. The manifest gives the
+  name shown in the menu, the ROM it is for (US or PAL), the **base language** whose font, name
+  entry keyboard, graphics and layouts the game uses with it (English, or with the PAL ROM also
+  German, French or Spanish), and the format version. `messages.bin` is a whole message archive
+  in the ROM's own layout (`src/port/lang/MessageArchive.h`), keyed by that ROM's message ids.
+- **Install:** packs go in a `languages/` folder next to `mods/`, found when the game starts.
+- **Selection:** Settings > General > Language lists the ROM's languages plus the installed
+  packs made for the loaded ROM. A pack is stored by name in `gSettings.LanguagePack`, beside
+  the existing `gSettings.Language`, which then holds the pack's base language.
+- **Safety:** a malformed pack is ignored, and a message the pack lacks or that does not fit
+  the game's 1024-byte message buffer shows the base language's text instead. Both are logged
+  at `warn`.
+- **`tools/langpack/`**, for users: extracts the messages of their own ROM to editable `.msg`
+  files with the decomp's decoder (`tools/splat_ext/pm_msg.py`), then compiles edited `.msg`
+  files into a pack with the decomp's compiler (`tools/build/msg/parse_compile.py`), checking
+  that control codes survive, that each message fits its buffer (256 bytes in the credits) and
+  that only glyphs the base language's font has are used. Its tests use synthetic archives.
+- **README:** the pack format and a step-by-step guide to make, check and install a pack.
+- Legal: the repo, the APK and the tests contain no ROM data and no game text. Packs are made
+  by users from their own ROM and are their responsibility.
 
 ## Phase 3: faithful mipmaps (top visual priority)
 - In libultraship's GL shader (Fast3D), when `G_TL_LOD` is on and the combiner uses
@@ -194,17 +199,22 @@ that forbids it and the minigame's "1 coin" reward.
 - Thor defaults: 16:9, 1080p internal resolution and 60 fps.
 
 ## Phase 5: Peanuts-style Android UI and dual screen
-- Replace PaperBoat's basic `LauncherActivity` with a UI based on Peanuts':
+- **Two apps** (decided 2026-12-09): the **game port**, which ships the native game prebuilt and
+  only plays, and the **build manager**, a separate app that turns the user's ROM into the
+  port's game archive and manages its settings. Until the split, today's launcher stays a light
+  screen inside the game's APK, and what it sets goes through files (`paperboat.cfg.json`, the
+  game archive, `languages/`, saves), never in-process state, so it moves to the manager
+  unchanged. Open question: how the manager writes the port's files across two APKs (shared
+  storage, a `ContentProvider`, or a shared user id).
+- The build manager replaces PaperBoat's basic `LauncherActivity`, with a UI based on Peanuts':
   - Home: the game card. Without a ROM, the button asks for the file; with one, "Build" runs
     Torch with a progress bar, then "Play" appears. The build log can be shared.
-  - The app is a ROM manager, as in Peanuts: the native port ships prebuilt in the APK, and the
-    app turns the user's ROM into the game archive. It shows which ROM is installed (region,
-    file) and lets the user switch between the US and PAL ROMs and rebuild the `.o2r`. Today the
-    launcher only asks for a ROM the first time and then goes straight to the game, so
+  - A ROM manager, as in Peanuts: it shows which ROM is installed (region, file) and lets the
+    user switch between the US and PAL ROMs and rebuild the `.o2r`. Today the launcher only asks for a ROM the first time and then goes straight to the game, so
     switching ROMs means deleting `pm64.o2r` and `baserom.z64` by hand (found while testing
     Phase 1 on 2026-12-08).
   - Game page: Graphics (internal resolution, 16:9 or 4:3, 30 or 60 fps, filtering), Language
-    (by ROM region), Saves (backup, restore, import `.fla`/`.srm`) and Storage (rebuild the
+    (by ROM region, plus importing custom language packs into `languages/`), Saves (backup, restore, import `.fla`/`.srm`) and Storage (rebuild the
     `.o2r`).
   - Sectioned Settings (App, Displays, Controls) and the in-game panel to change options
     without leaving the game.
@@ -276,8 +286,10 @@ battery fall short:
 - Phase 1: with Daniel's PAL dump, Torch generates `pm64.o2r` and the game boots on Linux and on
   the Thor (`adb install` + `adb logcat`). Route: title → file select → Goomba Village → a
   battle.
-- Phase 2: with the PAL ROM, switch between the 5 languages live. No message is cut off or shows broken glyphs
-  (checked by a script that walks every id).
+- Phase 2: a test pack made with `tools/langpack/` from Daniel's ROM installs, shows up in the
+  menu for the right ROM only, and replaces the text; a broken pack falls back to the base
+  language with a warning. No message is cut off or shows broken glyphs (checked by walking
+  every id).
 - Phase 3: compare screenshots of mipmap-gradient areas against an accurate emulator
   (ares/paraLLEl-RDP) at 1× and 4×. The gradient must match.
 - Phase 6: import a real save from Project64, RetroArch and M64Plus FZ (US and PAL), keep
