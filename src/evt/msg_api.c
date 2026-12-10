@@ -44,7 +44,7 @@ s32 _show_message(Evt* script, s32 isInitialCall, s32 mode) {
     f32* listenerYaw;
     s32 speakerNpcID;
     s32 targetNpcID;
-    s32 msgID;
+    intptr_t msgID; // a message id or a pointer to the message
     s32 animID;
 
     targetNpc = nullptr;
