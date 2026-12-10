@@ -53,6 +53,7 @@ DEFAULT_PREFIXES = (
     "level_up/BP",
     "level_up/select_one_to_upgrade",
     "level_up/big_",
+    "entity/model",
 )
 # Language images the splat names without a language: splat name -> our
 # path. PAL's save block draws a "G" (Guardar) instead of the "S" in Spanish.
