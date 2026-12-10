@@ -21,6 +21,8 @@ import java.util.zip.ZipInputStream
  *       pm64.o2r             generated on-device from the ROM
  *       mods/                user mods (.o2r, .zip or plain folders)
  *       saves/               fileN.json, one per save slot
+ *       languages/           custom language packs (.zip)
+ *       paperboat.cfg.json   settings; the launcher sets the text language here
  *
  * Unpacking happens here, not in the engine: Torch needs config.yml and assets/
  * on disk before the game process starts. The zip is built by build.gradle.kts.
@@ -43,6 +45,12 @@ object GameAssets {
     fun gameArchive(context: Context) = File(gameDir(context), GAME_ARCHIVE)
 
     fun modsDir(context: Context) = File(gameDir(context), "mods")
+
+    /** Custom language packs (.zip), read by the engine's LanguagePacks. */
+    fun languagesDir(context: Context) = File(gameDir(context), "languages").also { it.mkdirs() }
+
+    /** libultraship's config file, which holds the in-game settings. */
+    fun configFile(context: Context) = File(gameDir(context), "paperboat.cfg.json")
 
     fun isExtracted(context: Context) = gameArchive(context).length() > 0
 
