@@ -10,14 +10,15 @@ tests, docs, commit messages, PR titles and descriptions. Chat with Daniel in Sp
 Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before starting.
 
 ## Goals
-- Spanish game text. **PAL ROM** → English, German, French, Castilian Spanish (the ROM's) and
-  neutral Latin American Spanish (a generated pack). **US ROM** → English only (neutral Spanish
-  needs the PAL font and keyboard; decided 2026-12-09).
+- Game text: **PAL ROM** → English, German, French and Castilian Spanish (the ROM's); **US ROM**
+  → English. Other languages come from **custom language packs** that users make from their own
+  ROM and import (Phase 2, decided 2026-12-09); the project ships no translations.
 - Scalable internal resolution, 16:9, 30 fps (original) or 60 fps (interpolated).
 - **Visual priority: faithful mipmaps.** The gradients the original gets from TEXEL0→TEXEL1 LOD
   must look the same at any resolution.
-- An Android UI in the style of **peanuts-native** (look and UX only), with the second screen
-  as a panel or companion. Without a second screen, the game plays on one.
+- An Android UI in the style of **peanuts-native** (look and UX only), as two apps: the game
+  port and its build manager (Phase 5). The second screen works as a panel or companion.
+  Without a second screen, the game plays on one.
 - Import and export saves from Project64, RetroArch (mupen64plus-next, ParaLLEl) and M64Plus FZ.
 
 ## Repository
@@ -132,7 +133,7 @@ Things that work on desktop and break on the device, all hit on 2026-12-01:
   tagging on, to catch #15 (the intermittent black screen entering the prologue Bowser battle).
 - **Phase 1 done** (2026-12-09): the PAL ROM plays on the Thor in English, German, French and
   Spanish, with the PAL per-language graphics and layouts (see `docs/thor/PLAN.md`). Left for
-  later: the PAL credits. Next: Phase 2 (language system), with Daniel's go-ahead.
+  later: the PAL credits. Next: Phase 2 (custom language packs), started 2026-12-09.
 - Open, for later phases: the Thor controller missing from `gamecontrollerdb.txt` and an
   in-game menu shortcut (Phase 5); `dramLoc` truncated to 32 bits in
   `src/audio/core/pull_voice.c` (YlPorts fixed it in their port); moving the libultraship
