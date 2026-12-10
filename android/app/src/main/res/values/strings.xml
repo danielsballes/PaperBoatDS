@@ -6,5 +6,7 @@
     <string name="launcher_choose_rom">Choose Paper Mario ROM</string>
     <string name="launcher_preparing">Unpacking the bundled game files…</string>
     <string name="launcher_verifying">Verifying the selected ROM…</string>
+    <string name="launcher_choose_language">Choose the language of the game\'s text. You can change it later in the in-game Settings menu.</string>
+    <string name="launcher_play">Play</string>
     <string name="launcher_extracting">Extracting the game assets from your ROM.\n\nThis happens once and can take a few minutes.</string>
 </resources>

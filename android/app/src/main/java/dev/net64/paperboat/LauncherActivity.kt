@@ -11,6 +11,8 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -20,8 +22,9 @@ import java.io.FileOutputStream
 import kotlin.concurrent.thread
 
 /**
- * First-run flow: unpack the bundled files, take a ROM from the user, and turn
- * it into pm64.o2r before handing off to the game. Nothing about the game ships
+ * First-run flow: unpack the bundled files, take a ROM from the user, let them
+ * pick the text language if the ROM has more than one, and turn it into
+ * pm64.o2r before handing off to the game. Nothing about the game ships
  * in the APK; the ROM stays on the device and the extraction runs here.
  */
 class LauncherActivity : ComponentActivity() {
@@ -29,6 +32,8 @@ class LauncherActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var chooseButton: Button
     private lateinit var progress: ProgressBar
+    private lateinit var languages: RadioGroup
+    private lateinit var playButton: Button
 
     private val pickRom =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -62,7 +67,7 @@ class LauncherActivity : ComponentActivity() {
 
                     GameAssets.isExtracted(this) -> startGame()
 
-                    GameAssets.romFile(this).isFile -> extractRom()
+                    GameAssets.romFile(this).isFile -> chooseLanguageOrExtract()
 
                     else -> setBusy(false, romInstructions)
                 }
@@ -89,6 +94,15 @@ class LauncherActivity : ComponentActivity() {
             setOnClickListener { pickRom.launch(arrayOf("*/*")) }
         }
         progress = ProgressBar(this).apply { visibility = View.GONE }
+        languages = RadioGroup(this).apply {
+            orientation = RadioGroup.VERTICAL
+            visibility = View.GONE
+        }
+        playButton = Button(this).apply {
+            text = getString(R.string.launcher_play)
+            visibility = View.GONE
+            setOnClickListener { playInChosenLanguage() }
+        }
 
         // Failure messages run long and the launcher is landscape-only, so let
         // the text scroll rather than push the button off-screen.
@@ -100,6 +114,8 @@ class LauncherActivity : ComponentActivity() {
         }
 
         root.addView(scroller, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(languages)
+        root.addView(playButton)
         root.addView(chooseButton)
         root.addView(progress)
         setContentView(root)
@@ -112,6 +128,7 @@ class LauncherActivity : ComponentActivity() {
      * landed copy is what makes a truncated read fail here, not mid-extraction.
      */
     private fun importRom(uri: Uri) {
+        hideLanguagePicker()
         setBusy(true, getString(R.string.launcher_verifying))
 
         thread(name = "pm64-rom-import") {
@@ -143,13 +160,63 @@ class LauncherActivity : ComponentActivity() {
 
             runOnUiThread {
                 result.fold(
-                    onSuccess = { extractRom() },
+                    onSuccess = { chooseLanguageOrExtract() },
                     onFailure = {
                         setBusy(false, "${it.message ?: it}\n\n$romInstructions")
                     },
                 )
             }
         }
+    }
+
+    /**
+     * Before the first extraction, a ROM with several languages shows them
+     * with a Play button; the choice goes to the engine's config file. A ROM
+     * with English only extracts straight away.
+     */
+    private fun chooseLanguageOrExtract() {
+        val region = RomRegion.of(GameAssets.romFile(this))
+        val options = region?.let { GameLanguage.available(it) }.orEmpty()
+        if (options.size < 2) {
+            extractRom()
+            return
+        }
+
+        val current = LanguageSetting.read(GameAssets.configFile(this))
+        languages.removeAllViews()
+        options.forEach { language ->
+            val button = RadioButton(this).apply {
+                id = View.generateViewId()
+                tag = language
+                text = language.displayName
+                setTextColor(Color.WHITE)
+                textSize = 18f
+            }
+            languages.addView(button)
+            if (language == (current ?: GameLanguage.ENGLISH)) languages.check(button.id)
+        }
+
+        setBusy(false, getString(R.string.launcher_choose_language))
+        languages.visibility = View.VISIBLE
+        playButton.visibility = View.VISIBLE
+        languages.findViewById<View>(languages.checkedRadioButtonId)?.requestFocus()
+    }
+
+    private fun playInChosenLanguage() {
+        val language = languages.findViewById<View>(languages.checkedRadioButtonId)?.tag as? GameLanguage
+            ?: return
+        val stored = runCatching { LanguageSetting.write(GameAssets.configFile(this), language) }
+        stored.exceptionOrNull()?.let {
+            setBusy(false, "${it.message ?: it}\n\n$romInstructions")
+            return
+        }
+        hideLanguagePicker()
+        extractRom()
+    }
+
+    private fun hideLanguagePicker() {
+        languages.visibility = View.GONE
+        playButton.visibility = View.GONE
     }
 
     private fun extractRom() {
@@ -175,6 +242,7 @@ class LauncherActivity : ComponentActivity() {
     private fun setBusy(busy: Boolean, message: String) {
         status.text = message
         chooseButton.isEnabled = !busy
+        playButton.isEnabled = !busy
         progress.visibility = if (busy) View.VISIBLE else View.GONE
         if (busy) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
