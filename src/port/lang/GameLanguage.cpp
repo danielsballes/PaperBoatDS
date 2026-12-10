@@ -1,6 +1,8 @@
 #include "port/lang/GameLanguage.h"
 
 #include "port/lang/FileMenuMessages.h"
+#include "port/lang/LanguagePack.h"
+#include "port/lang/LanguagePacks.h"
 #include "port/lang/MessageArchive.h"
 #include "port/lang/PalMessageIndex.h"
 #include "port/lang/PauseMenuMessages.h"
@@ -12,6 +14,8 @@
 #include <libultraship/bridge/consolevariablebridge.h>
 #include <spdlog/spdlog.h>
 #include <atomic>
+#include <set>
+#include <string>
 #include "common.h"
 
 extern "C" s32 gCurrentLanguage;
@@ -40,6 +44,13 @@ namespace {
     // Language::Region as an int, or kUnknown before the first game frame.
     std::atomic<int> sRegion { kUnknown };
 
+    // The chosen custom language pack's messages, or nullptr (game thread).
+    const std::vector<uint8_t>* sPackMessages = nullptr;
+    // A chosen pack that is not installed for this ROM, logged once.
+    std::string sMissingPack;
+    // Message ids the pack could not give, logged once each.
+    std::set<uint32_t> sPackFallbacks;
+
     Language::Region DetectRegion() {
         const bool pal = GameEngine_GetDataExact(Language::kPalProbePath) != nullptr;
         const Language::Region region = pal ? Language::Region::Pal : Language::Region::Us;
@@ -55,7 +66,27 @@ namespace {
         }
         const auto region = static_cast<Language::Region>(sRegion.load());
         const int32_t requested = CVarGetInteger(CVAR_SETTING("Language"), Language::kEnglish);
-        const int32_t language = Language::Resolve(region, requested);
+        int32_t language = Language::Resolve(region, requested);
+
+        // A custom language pack replaces the text and runs the game in its
+        // base language (fonts, keyboard, graphics and layouts).
+        const std::string pack = CVarGetString(CVAR_SETTING("LanguagePack"), "");
+        int32_t base = language;
+        const std::vector<uint8_t>* messages =
+            pack.empty() ? nullptr : Paperboat::LanguagePacks::Messages(pack, region, &base);
+        if (!pack.empty() && messages == nullptr && pack != sMissingPack) {
+            SPDLOG_WARN("[Language] Language pack \"{}\" is not usable with this ROM; showing the ROM's text", pack);
+        }
+        sMissingPack = messages == nullptr ? pack : std::string();
+        if (messages != sPackMessages) {
+            SPDLOG_INFO("[Language] Language pack: {}", messages != nullptr ? pack : std::string("none"));
+            sPackMessages = messages;
+            sPackFallbacks.clear();
+        }
+        if (messages != nullptr) {
+            language = base;
+        }
+
         if (language != gCurrentLanguage) {
             SPDLOG_INFO("[Language] Text language: {}", Language::Name(language));
             gCurrentLanguage = language;
@@ -107,10 +138,40 @@ uint8_t* LoadFromArchive(const char* archivePath, uint32_t msgID, int32_t sectio
     return archive + *offset;
 }
 
+// The message from the chosen language pack, or nullptr to show the base
+// language's text. `index` is in the pack's ROM numbering.
+uint8_t* LoadFromPack(uint32_t msgID, int32_t section, std::optional<int32_t> index) {
+    using Paperboat::GameLanguage::sPackFallbacks;
+    using Paperboat::GameLanguage::sPackMessages;
+    if (sPackMessages == nullptr) {
+        return nullptr;
+    }
+    const std::optional<size_t> offset =
+        index ? Paperboat::LanguagePack::FindUsableMessage(*sPackMessages, section, *index) : std::nullopt;
+    if (!offset) {
+        if (sPackFallbacks.insert(msgID).second) {
+            SPDLOG_WARN(
+                "[Language] Message {:#x} missing or too long in the language pack; showing the base language", msgID
+            );
+        }
+        return nullptr;
+    }
+    // The game only reads messages; the pack's buffer outlives every frame.
+    return const_cast<uint8_t*>(sPackMessages->data()) + *offset;
+}
+
 } // namespace
 
 extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
     const int32_t section = static_cast<int32_t>(msgID >> 16);
+    const int32_t usIndex = static_cast<int32_t>(msgID & 0xFFFF);
+    // A pack is keyed by its ROM's numbering: the PAL one moves some indexes.
+    const bool pal = Paperboat::GameLanguage::GetRegion() == Paperboat::Language::Region::Pal;
+    if (uint8_t* message =
+            LoadFromPack(msgID, section, pal ? Paperboat::Language::PalMessageIndex(section, usIndex) : usIndex))
+    {
+        return message;
+    }
     return LoadFromArchive(
         Paperboat::Language::ArchivePath(gCurrentLanguage), msgID, section,
         Paperboat::Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF))
@@ -119,6 +180,9 @@ extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
 
 extern "C" uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index) {
     const auto msgID = (static_cast<uint32_t>(section) << 16) | static_cast<uint32_t>(index & 0xFFFF);
+    if (uint8_t* message = LoadFromPack(msgID, section, index)) {
+        return message;
+    }
     return LoadFromArchive(Paperboat::Language::PalArchivePath(gCurrentLanguage), msgID, section, index);
 }
 
