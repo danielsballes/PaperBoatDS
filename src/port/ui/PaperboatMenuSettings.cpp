@@ -127,7 +127,10 @@ void PaperboatMenu::AddMenuSettings() {
         })
         .Options(
             ComboboxOptions()
-                .Tooltip("The language of the game's text. Takes effect from the next message.")
+                .Tooltip(
+                    "The language of the game's text. Takes effect from the next message.\n"
+                    "Español (neutro) shows the Castilian Spanish text until its archive is generated."
+                )
                 .ComboMap(languageOptions)
                 .DefaultIndex(Paperboat::Language::kEnglish)
         );

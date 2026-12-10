@@ -39,6 +39,8 @@ namespace {
     constexpr int kUnknown = -1;
     // Language::Region as an int, or kUnknown before the first game frame.
     std::atomic<int> sRegion { kUnknown };
+    // The Language setting value last applied (game thread only).
+    int32_t sSetting = kUnknown;
 
     Language::Region DetectRegion() {
         const bool pal = GameEngine_GetDataExact(Language::kPalProbePath) != nullptr;
@@ -55,9 +57,11 @@ namespace {
         }
         const auto region = static_cast<Language::Region>(sRegion.load());
         const int32_t requested = CVarGetInteger(CVAR_SETTING("Language"), Language::kEnglish);
-        const int32_t language = Language::Resolve(region, requested);
-        if (language != gCurrentLanguage) {
-            SPDLOG_INFO("[Language] Text language: {}", Language::Name(language));
+        const int32_t setting = Language::Resolve(region, requested);
+        const int32_t language = Language::GameLanguageOf(setting);
+        if (setting != sSetting || language != gCurrentLanguage) {
+            SPDLOG_INFO("[Language] Text language: {}", Language::Name(setting));
+            sSetting = setting;
             gCurrentLanguage = language;
         }
     }

@@ -19,6 +19,13 @@ constexpr int32_t kGerman = 1;
 constexpr int32_t kFrench = 2;
 constexpr int32_t kSpanish = 3;
 
+// A value of the Language setting, not of gCurrentLanguage: neutral Latin
+// American Spanish, PAL ROM only. The game runs in Spanish (kSpanish), so it
+// keeps the PAL Spanish font, name entry keyboard, graphics and layouts; only
+// the text differs. Until the neutral archive exists it shows the Castilian
+// text.
+constexpr int32_t kNeutralSpanish = 4;
+
 enum class Region : uint8_t {
     Us,
     Pal,
@@ -28,13 +35,16 @@ enum class Region : uint8_t {
 // means the archive came from the PAL ROM.
 constexpr const char* kPalProbePath = "__OTR__messages_de/archive";
 
-// The languages the ROM's text comes in, in menu order.
+// The Language setting's values the ROM offers, in menu order.
 std::vector<int32_t> Available(Region region);
 
-// `requested` if the ROM has it, English otherwise.
+// The setting value `requested` if the ROM offers it, English otherwise.
 int32_t Resolve(Region region, int32_t requested);
 
-// The language's name in that language, for the menu.
+// The game language (gCurrentLanguage) that setting value runs the game in.
+int32_t GameLanguageOf(int32_t setting);
+
+// The setting value's name in its own language, for the menu.
 const char* Name(int32_t language);
 
 // The asset holding `language`'s whole message archive ("__OTR__messages_de/archive"),

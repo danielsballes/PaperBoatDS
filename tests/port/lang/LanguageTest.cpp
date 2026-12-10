@@ -8,8 +8,8 @@ TEST(Language, TheUsRomOnlyHasEnglish) {
     EXPECT_EQ(Available(Region::Us), (std::vector<int32_t> { kEnglish }));
 }
 
-TEST(Language, ThePalRomHasItsFourLanguages) {
-    EXPECT_EQ(Available(Region::Pal), (std::vector<int32_t> { kEnglish, kGerman, kFrench, kSpanish }));
+TEST(Language, ThePalRomHasItsFourLanguagesAndNeutralSpanish) {
+    EXPECT_EQ(Available(Region::Pal), (std::vector<int32_t> { kEnglish, kGerman, kFrench, kSpanish, kNeutralSpanish }));
 }
 
 TEST(Language, ALanguageTheRomDoesNotHaveFallsBackToEnglish) {
@@ -17,7 +17,22 @@ TEST(Language, ALanguageTheRomDoesNotHaveFallsBackToEnglish) {
     EXPECT_EQ(Resolve(Region::Pal, kSpanish), kSpanish);
     EXPECT_EQ(Resolve(Region::Us, kGerman), kEnglish);
     EXPECT_EQ(Resolve(Region::Pal, -1), kEnglish);
-    EXPECT_EQ(Resolve(Region::Pal, 4), kEnglish);
+    EXPECT_EQ(Resolve(Region::Pal, 5), kEnglish);
+}
+
+TEST(Language, NeutralSpanishNeedsThePalRom) {
+    EXPECT_EQ(Resolve(Region::Pal, kNeutralSpanish), kNeutralSpanish);
+    EXPECT_EQ(Resolve(Region::Us, kNeutralSpanish), kEnglish);
+}
+
+TEST(Language, NeutralSpanishRunsTheGameInSpanish) {
+    EXPECT_EQ(GameLanguageOf(kNeutralSpanish), kSpanish);
+}
+
+TEST(Language, TheRomLanguagesRunTheGameInThemselves) {
+    for (int32_t language : { kEnglish, kGerman, kFrench, kSpanish }) {
+        EXPECT_EQ(GameLanguageOf(language), language);
+    }
 }
 
 TEST(Language, NamesEachLanguageInItself) {
@@ -25,6 +40,7 @@ TEST(Language, NamesEachLanguageInItself) {
     EXPECT_STREQ(Name(kGerman), "Deutsch");
     EXPECT_STREQ(Name(kFrench), "Français");
     EXPECT_STREQ(Name(kSpanish), "Español");
+    EXPECT_STREQ(Name(kNeutralSpanish), "Español (neutro)");
     EXPECT_STREQ(Name(7), "?");
 }
 

@@ -6,7 +6,7 @@ namespace Paperboat::Language {
 
 std::vector<int32_t> Available(Region region) {
     if (region == Region::Pal) {
-        return { kEnglish, kGerman, kFrench, kSpanish };
+        return { kEnglish, kGerman, kFrench, kSpanish, kNeutralSpanish };
     }
     return { kEnglish };
 }
@@ -14,6 +14,10 @@ std::vector<int32_t> Available(Region region) {
 int32_t Resolve(Region region, int32_t requested) {
     const std::vector<int32_t> languages = Available(region);
     return std::find(languages.begin(), languages.end(), requested) != languages.end() ? requested : kEnglish;
+}
+
+int32_t GameLanguageOf(int32_t setting) {
+    return setting == kNeutralSpanish ? kSpanish : setting;
 }
 
 const char* Name(int32_t language) {
@@ -26,6 +30,8 @@ const char* Name(int32_t language) {
             return "Français";
         case kSpanish:
             return "Español";
+        case kNeutralSpanish:
+            return "Español (neutro)";
         default:
             return "?";
     }
