@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.17.0...v0.18.0) (2026-12-10)
+
+### Features
+
+* **pal:** extract language images the splat names without a language ([#84](https://github.com/danielsballes/PaperBoatDS/issues/84)) ([becc5d5](https://github.com/danielsballes/PaperBoatDS/commit/becc5d5f78de34e0aeab7ed8d251fe945ef97d44))
+* **pal:** extract the PAL save block's Spanish letter ([#85](https://github.com/danielsballes/PaperBoatDS/issues/85)) ([077d8e9](https://github.com/danielsballes/PaperBoatDS/commit/077d8e9d6de330cbf0882c3f3f71e9a0149432ce))
+* **pal:** load the PAL-only messages in English too ([#90](https://github.com/danielsballes/PaperBoatDS/issues/90)) ([3a90272](https://github.com/danielsballes/PaperBoatDS/commit/3a90272db782a435c83348e0acb42706cb844d04))
+* **world:** show the PAL save block's Spanish letter ([#86](https://github.com/danielsballes/PaperBoatDS/issues/86)) ([82a7331](https://github.com/danielsballes/PaperBoatDS/commit/82a73314d1ff1256869f6095dc509bd390b9e009))
+* **world:** use the PAL German plural in Quizmo and cake ingredient names ([#88](https://github.com/danielsballes/PaperBoatDS/issues/88)) ([d1d22e3](https://github.com/danielsballes/PaperBoatDS/commit/d1d22e382c1c589a6b2dc5911a93c5da607e5131))
+* **world:** use the PAL Toad Town minigame texts and record box ([#89](https://github.com/danielsballes/PaperBoatDS/issues/89)) ([ac90916](https://github.com/danielsballes/PaperBoatDS/commit/ac909167bdf732389b5899efcbbc7211a6a39ba0))
+* **world:** use the PAL world popup menus in German, French and Spanish ([#87](https://github.com/danielsballes/PaperBoatDS/issues/87)) ([9a925d3](https://github.com/danielsballes/PaperBoatDS/commit/9a925d3d0a5b8f5ed1b39f0c7626b2fac199ffb4))
+
 ## [0.17.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.16.0...v0.17.0) (2026-12-09)
 
 ### Features
