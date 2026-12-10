@@ -37,9 +37,8 @@ Vp D_8014C280 = {
 #if !VERSION_JP
 u8 MessagePlural[] = { MSG_CHAR_LOWER_S, MSG_CHAR_READ_END };
 
-#if VERSION_PAL
+// The German plural ending (Quizmo.inc.c, PAL).
 u8 MessagePlural_de[] = { MSG_CHAR_LOWER_N, MSG_CHAR_READ_END };
-#endif
 
 u8 MessageSingular[] = { MSG_CHAR_READ_ENDL, MSG_CHAR_READ_END };
 #endif

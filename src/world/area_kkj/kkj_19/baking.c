@@ -1,4 +1,5 @@
 #include "kkj_19.h"
+#include "port/lang/GameLanguage.h"
 #include "sprite/player.h"
 
 #include "hud_element.h"
@@ -193,24 +194,14 @@ API_CALLABLE(N(AwaitPlayerPressATimer)) {
     return ApiStatus_BLOCK;
 }
 
-#if VERSION_PAL
-typedef struct BakingIngredient {
-    s32 itemID;
-    s32 nameID;
-} BakingIngredient;
-struct BakingIngredient N(BakingIngredientsNames)[] = {
-    {ITEM_BAKING_FLOUR,      MSG_Menus_BakingFlour},
-    {ITEM_BAKING_SUGAR,      MSG_Menus_BakingSugar},
-    {ITEM_BAKING_SALT,       MSG_Menus_BakingSalt},
-    {ITEM_BAKING_EGG,        MSG_Menus_BakingEgg},
-    {ITEM_BAKING_MILK,       MSG_Menus_BakingMilk},
-    {ITEM_BAKING_STRAWBERRY, MSG_Menus_BakingStrawberry},
-    {ITEM_BAKING_CREAM,      MSG_Menus_BakingCream},
-    {ITEM_BAKING_BUTTER,     MSG_Menus_BakingButter},
-    {ITEM_BAKING_CLEANSER,   MSG_Menus_BakingCleanser},
-    {ITEM_BAKING_WATER,      MSG_Menus_BakingWater},
+// The PAL ingredient names (section 0x1D, from 0x1AC on, in this order), which
+// the PAL game uses instead of the item names when baking.
+static const s32 N(BakingIngredientsPal)[] = {
+    ITEM_BAKING_FLOUR, ITEM_BAKING_SUGAR,      ITEM_BAKING_SALT,  ITEM_BAKING_EGG,      ITEM_BAKING_MILK,
+    ITEM_BAKING_STRAWBERRY, ITEM_BAKING_CREAM, ITEM_BAKING_BUTTER, ITEM_BAKING_CLEANSER, ITEM_BAKING_WATER,
 };
-#endif
+#define BAKING_NAMES_PAL_SECTION 0x1D
+#define BAKING_NAMES_PAL_FIRST 0x1AC
 
 s32 N(BakingIngredientsList)[] = {
     ITEM_BAKING_SUGAR,
@@ -226,32 +217,29 @@ s32 N(BakingIngredientsList)[] = {
 };
 
 // unlike the common import, does not mask out 0xF0000 from itemID
-#if VERSION_PAL
-
 API_CALLABLE(N(GetItemNameRaw)) {
     Bytecode* args = script->ptrReadPos;
     s32 inOutVar = *args++;
     s32 itemID = evt_get_variable(script, inOutVar);
     s32 i;
 
-    for (i = 0; i < ARRAY_COUNT(N(BakingIngredientsNames)); i++) {
-        if (itemID == N(BakingIngredientsNames)[i].itemID) {
-            evt_set_variable(script, inOutVar, N(BakingIngredientsNames)[i].nameID);
-            break;
+    // With the PAL ROM in a language other than English, the PAL ingredient name.
+    if (GameLanguage_PalImageLanguage() != LANGUAGE_EN) {
+        for (i = 0; i < ARRAY_COUNT(N(BakingIngredientsPal)); i++) {
+            if (itemID == N(BakingIngredientsPal)[i]) {
+                u8* name = GameLanguage_LoadPalMessage(BAKING_NAMES_PAL_SECTION, BAKING_NAMES_PAL_FIRST + i);
+
+                if (name != nullptr) {
+                    evt_set_variable(script, inOutVar, (intptr_t) name);
+                    return ApiStatus_DONE2;
+                }
+                break;
+            }
         }
     }
-    return ApiStatus_DONE2;
-}
-#else
-API_CALLABLE(N(GetItemNameRaw)) {
-    Bytecode* args = script->ptrReadPos;
-    s32 inOutVar = *args++;
-    s32 itemID = evt_get_variable(script, inOutVar);
-
     evt_set_variable(script, inOutVar, gItemTable[itemID].nameMsg);
     return ApiStatus_DONE2;
 }
-#endif
 
 #include "world/common/todo/GetFloorCollider.inc.c"
 
