@@ -1,4 +1,5 @@
 #include "mgm_00.h"
+#include "port/lang/GameLanguage.h"
 
 #define MINIGAME_TYPE_JUMP      1
 #define MINIGAME_TYPE_SMASH     2
@@ -29,14 +30,20 @@ EvtScript N(D_80243C40_E123E0) = {
     End
 };
 
-#if VERSION_PAL
-s32  N(pal_unkdata)[] = {
-  230, 238, 234, 246,
+// The PAL game sizes the record box per language and picks singular or plural
+// unit labels; the US game uses one box and plural labels. With the PAL ROM the
+// box follows the text language (English keeps the US size).
+s32 N(RecordBox_Widths)[] = {
+    230, 238, 234, 246,
 };
 
-s32 N(pal_unkdata_2)[] = {
-    45, 41, 43, 37
+s32 N(RecordBox_OffsetsX)[] = {
+    45, 41, 43, 37,
 };
+
+// PAL-only section 0x08 messages: the singular "Coin" and "Time".
+#define PAL_MSG_MGM_COIN 0x21
+#define PAL_MSG_MGM_TIME 0x24
 
 Gfx N(Gfx_RecordDisplay_Init)[] = {
     gsDPSetCycleType(G_CYC_1CYCLE),
@@ -49,58 +56,73 @@ Gfx N(Gfx_RecordDisplay_Init)[] = {
     gsDPNoOp(),
     gsSPEndDisplayList(),
 };
-#else
-Gfx N(Gfx_RecordDisplay_Init)[] = {
-    gsDPSetCycleType(G_CYC_1CYCLE),
-    gsDPSetRenderMode(G_RM_XLU_SURF, G_RM_XLU_SURF2),
-    gsDPSetCombineMode(G_CC_PRIMITIVE, G_CC_PRIMITIVE),
-    gsDPSetColorDither(G_CD_DISABLE),
-    gsDPSetAlphaDither(G_AD_DISABLE),
-    gsDPSetCombineKey(G_CK_NONE),
-    gsDPSetAlphaCompare(G_AC_NONE),
-    gsDPNoOp(),
-    gsDPSetPrimColor(0, 0, 255, 0, 0, 0),
-    gsDPFillRectangle(44, 49, 276, 51),
-    gsDPFillRectangle(44, 49, 46, 133),
-    gsDPFillRectangle(275, 49, 276, 133),
-    gsDPFillRectangle(44, 132, 276, 133),
-    gsSPEndDisplayList(),
-};
-#endif
 
-#if VERSION_PAL
-void N(draw_record_display)(RecordDisplayData* data, s32 alpha);
-INCLUDE_ASM(void, "world/area_mgm/mgm_00/mgm_00_3_scoreboard", mgm_00_draw_record_display);
-#else
+// The unit label after a record: the US message, or the PAL singular when the
+// PAL ROM shows a count of one.
+static intptr_t N(record_unit_msg)(s32 count, s32 usMsg, s32 palSingular) {
+    if (GameLanguage_IsPalRom() && count == 1) {
+        u8* msg = GameLanguage_LoadPalMessage(0x08, palSingular);
+        if (msg != nullptr) {
+            return (intptr_t) msg;
+        }
+    }
+    return usMsg;
+}
+
 void N(draw_record_display)(RecordDisplayData* data, s32 alpha) {
+    s32 isPal = GameLanguage_IsPalRom();
+    s32 language = GameLanguage_PalImageLanguage();
+    s32 posX = N(RecordBox_OffsetsX)[language];
+    s32 width = N(RecordBox_Widths)[language];
+    // French has no unit labels; its numbers move right instead.
+    s32 frenchOffset = language == LANGUAGE_FR ? 36 : 0;
+    s32 numberX = posX + 174 + frenchOffset;
+    s32 plays, total, record;
+    s32 titleMsg, titleWidth;
+
     if (alpha > 0) {
-        gSPDisplayList(gMainGfxPos++, N(Gfx_RecordDisplay_Init));
-        gDPPipeSync(gMainGfxPos++);
-        gDPSetPrimColor(gMainGfxPos++, 0, 0, 16, 120, 24, alpha * 0.65);
-        gDPFillRectangle(gMainGfxPos++, 48, 53, 272, 129);
-        gDPPipeSync(gMainGfxPos++);
-        msg_draw_frame(45, 50, 230, 82, MSG_STYLE_INSPECT, 0, 1, (s32)(alpha * 0.55), alpha); // cast needed if signature isn't present
         if (data->gameType == MINIGAME_TYPE_JUMP) {
-            draw_msg(MSG_MGM_001C, 66, 57, alpha, MSG_PAL_TEAL, 0);
-            draw_number(gPlayerData.jumpGamePlays,   219, 78,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
-            draw_number(gPlayerData.jumpGameTotal,   219, 93,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
-            draw_number(gPlayerData.jumpGameRecord,  219, 108, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
+            titleMsg = MSG_MGM_001C;
+            titleWidth = isPal ? get_msg_width(titleMsg, 0) : 188;
+            plays = gPlayerData.jumpGamePlays;
+            total = gPlayerData.jumpGameTotal;
+            record = gPlayerData.jumpGameRecord;
         } else {
-            draw_msg(MSG_MGM_001D, 64, 57, alpha, MSG_PAL_TEAL, 0);
-            draw_number(gPlayerData.smashGamePlays,  219, 78,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
-            draw_number(gPlayerData.smashGameTotal,  219, 93,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
-            draw_number(gPlayerData.smashGameRecord, 219, 108, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
+            titleMsg = MSG_MGM_001D;
+            titleWidth = isPal ? get_msg_width(titleMsg, 0) : 192;
+            plays = gPlayerData.smashGamePlays;
+            total = gPlayerData.smashGameTotal;
+            record = gPlayerData.smashGameRecord;
         }
 
-        draw_msg(MSG_MGM_001E, 58,  78,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-        draw_msg(MSG_MGM_0023, 223, 78,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-        draw_msg(MSG_MGM_001F, 58,  93,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-        draw_msg(MSG_MGM_0021, 223, 93,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-        draw_msg(MSG_MGM_0020, 58,  108, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
-        draw_msg(MSG_MGM_0021, 223, 108, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+        gSPDisplayList(gMainGfxPos++, N(Gfx_RecordDisplay_Init));
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, 255, 0, 0, 0);
+        gDPFillRectangle(gMainGfxPos++, posX - 1,         49, posX + width + 1,  51);
+        gDPFillRectangle(gMainGfxPos++, posX - 1,         49, posX + 1,         133);
+        gDPFillRectangle(gMainGfxPos++, posX + width,     49, posX + width + 1, 133);
+        gDPFillRectangle(gMainGfxPos++, posX - 1,        132, posX + width + 1, 133);
+        gDPPipeSync(gMainGfxPos++);
+        gDPSetPrimColor(gMainGfxPos++, 0, 0, 16, 120, 24, alpha * 0.65);
+        gDPFillRectangle(gMainGfxPos++, posX + 3, 53, posX + width - 3, 129);
+        gDPPipeSync(gMainGfxPos++);
+        msg_draw_frame(posX, 50, width, 82, MSG_STYLE_INSPECT, 0, 1, (s32)(alpha * 0.55), alpha); // cast needed if signature isn't present
+        draw_msg(titleMsg, posX + (width - titleWidth) / 2, 57, alpha, MSG_PAL_TEAL, 0);
+        draw_number(plays,  numberX, 78,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
+        draw_number(total,  numberX, 93,  DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
+        draw_number(record, numberX, 108, DRAW_NUMBER_CHARSET_THIN, MSG_PAL_WHITE, alpha, DRAW_NUMBER_STYLE_MONOSPACE | DRAW_NUMBER_STYLE_ALIGN_RIGHT);
+
+        draw_msg(MSG_MGM_001E, posX + 13, 78,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+        draw_msg(MSG_MGM_001F, posX + 13, 93,  alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+        draw_msg(MSG_MGM_0020, posX + 13, 108, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+        if (language != LANGUAGE_FR) {
+            s32 unitX = posX + 178 + frenchOffset;
+
+            draw_msg(N(record_unit_msg)(plays, MSG_MGM_0023, PAL_MSG_MGM_TIME), unitX, 78, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+            draw_msg(N(record_unit_msg)(total, MSG_MGM_0021, PAL_MSG_MGM_COIN), unitX, 93, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+            draw_msg(N(record_unit_msg)(record, MSG_MGM_0021, PAL_MSG_MGM_COIN), unitX, 108, alpha, MSG_PAL_WHITE, DRAW_MSG_STYLE_MENU);
+        }
     }
 }
-#endif
 
 void N(animate_and_draw_record)(void* renderData) {
     RecordDisplayData* data = (RecordDisplayData*)evt_get_variable(nullptr, MV_RecordDisplayData);

@@ -5,6 +5,7 @@
 #include "entity.h"
 #include "sprite/player.h"
 #include "port/Engine.h"
+#include "port/lang/GameLanguage.h"
 
 void delete_entity(s32);
 void partner_enable_input(void);
@@ -112,13 +113,10 @@ typedef struct SmashGameData {
     /* 0x02C */ SmashGameBoxData box[NUM_BOXES];
 } SmashGameData; /* size = 0x400 */
 
-#if VERSION_PAL
-#define COUNT_POS_Y 31
-#define TEXT_POS_Y 39
-#else
-#define TEXT_POS_Y 28
-#define COUNT_POS_Y 43
-#endif
+// The PAL game puts the panel count above "more" instead of below it. English
+// keeps the US layout.
+#define COUNT_POS_Y (GameLanguage_UsesPalMenus() ? 31 : 43)
+#define TEXT_POS_Y (GameLanguage_UsesPalMenus() ? 39 : 28)
 
 void N(appendGfx_score_display)(void* renderData) {
     Enemy* scorekeeper = get_enemy(SCOREKEEPER_ENEMY_IDX);
@@ -305,6 +303,7 @@ API_CALLABLE(N(SetBoxContents)) {
     Npc* npc;
 
     SmashGameData* data = get_enemy(SCOREKEEPER_ENEMY_IDX)->varTablePtr[SMASH_DATA_VAR_IDX].p;
+    N(GameInProgress) = true;
     data->found = 0;
     data->timeLeft = PLAY_TIME + 10;
     data->curScore = 0;
@@ -829,6 +828,7 @@ API_CALLABLE(N(RunMinigame)) {
         gameFinished = true;
     }
     if (gameFinished) {
+        N(GameInProgress) = false;
         if (data->stunFlags & STUN_FLAG_STUNNED) {
             enable_player_input();
             partner_enable_input();
@@ -880,6 +880,26 @@ API_CALLABLE(N(UpdateRecords)) {
     }
     evt_set_variable(script, LVar0, outScore);
 
+    return ApiStatus_DONE2;
+}
+
+// PAL-only section 0x08 message: "you get 1 coin".
+#define PAL_MSG_MGM_GOT_ONE_COIN 0x46
+
+// Sets arg 2 to the message announcing the coins won for the score in arg 1:
+// the US message, or the PAL singular when the PAL ROM awards one coin.
+API_CALLABLE(N(GetRewardMessage)) {
+    Bytecode* args = script->ptrReadPos;
+    s32 score = evt_get_variable(script, *args++);
+    intptr_t msg = MSG_MGM_0042;
+
+    if (GameLanguage_IsPalRom() && score == 1) {
+        u8* palMsg = GameLanguage_LoadPalMessage(0x08, PAL_MSG_MGM_GOT_ONE_COIN);
+        if (palMsg != nullptr) {
+            msg = (intptr_t) palMsg;
+        }
+    }
+    evt_set_variable(script, *args++, msg);
     return ApiStatus_DONE2;
 }
 
@@ -983,6 +1003,8 @@ API_CALLABLE(N(CreateMinigame)) {
     static SmashGameData dataStorage;
     SmashGameData* data = &dataStorage;
     scorekeeper->varTablePtr[SMASH_DATA_VAR_IDX].p = data;
+    // Reset on every map load, as the N64 did by reloading the map's code.
+    N(GameInProgress) = false;
 
     data->windowA_posX = -80;
     data->windowB_posX = SCREEN_WIDTH;
@@ -1065,9 +1087,7 @@ s32 N(PanelModelIDs)[NUM_PANELS] = {
     MODEL_o55, MODEL_o56, MODEL_o57, MODEL_o58, MODEL_o59
 };
 
-#if VERSION_PAL
-s32 N(pal_variable) = 0;
-#endif
+s32 N(GameInProgress) = false;
 
 EvtScript N(EVS_CreateScoreDisplay) = {
     Call(N(CreateScoreDisplay))
@@ -1674,20 +1694,9 @@ EvtScript N(EVS_Toad_GovernGame) = {
         CaseEq(0)
             Call(SetSelfVar, 3, 0)
             Call(SpeakToPlayer, NPC_SELF, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_MGM_0044)
-#if VERSION_PAL
-        CaseEq(1)
-            Call(SpeakToPlayer, NPC_SELF, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_PAL_MGM_0046)
-            Call(ShowCoinCounter, true)
-            Wait(10)
-            Call(N(GiveCoinReward))
-            Wait(15)
-            Call(ShowCoinCounter, false)
-            Call(SetSelfVar, 3, 0)
-            Wait(5)
-            Call(ContinueSpeech, NPC_Toad, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_MGM_0045)
-#endif
         CaseDefault
-            Call(SpeakToPlayer, NPC_SELF, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, MSG_MGM_0042)
+            Call(N(GetRewardMessage), LVar0, LVarB)
+            Call(SpeakToPlayer, NPC_SELF, ANIM_Toad_Red_Talk, ANIM_Toad_Red_Idle, 0, LVarB)
             Call(ShowCoinCounter, true)
             Wait(10)
             Call(N(GiveCoinReward))

@@ -44,6 +44,5 @@ extern EvtScript N(EVS_Dummy);
 extern EvtScript N(EVS_InitializeMinigame);
 extern NpcGroupList N(DefaultNPCs);
 
-#if VERSION_PAL
-extern s32 N(pal_variable);
-#endif
+// Set while the Smash Attack game runs; the PAL game has no tattle then.
+extern s32 N(GameInProgress);
