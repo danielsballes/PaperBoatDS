@@ -2,6 +2,12 @@
 #include "hud_element.h"
 #include "message_ids.h"
 #include "port/Engine.h"
+#include "port/lang/GameLanguage.h"
+
+// Whether the world popup menus use the PAL layout: the PAL ROM in a language
+// other than English. Its menus have a title and a prompt per popup type and
+// fit two-line messages; English keeps the US menus.
+#define POPUP_PAL GameLanguage_UsesPalMenus()
 
 #define LINE_HEIGHT 13
 
@@ -344,11 +350,14 @@ void show_popup_menu(void) {
     gPopupState = POPUP_STATE_20;
 }
 
-#if VERSION_PAL
-s32 popup_menu_update(void);
-INCLUDE_ASM(s32, "8a860_len_3f30", popup_menu_update);
-#else
 s32 popup_menu_update(void) {
+    // Used by the PAL layout (POPUP_PAL), as in pmret/papermario.
+    s32 var_s6 = 0;
+    s32 var_s5 = 0;
+    s32 msgWidth;
+    s32 width2;
+    s32 posX2;
+    s32 height;
     s32 posX;
     s32 posY;
     s32 width;
@@ -485,7 +494,7 @@ s32 popup_menu_update(void) {
             posX = PopupWinX;
             posY = PopupWinY;
 
-#if VERSION_PAL
+        if (POPUP_PAL) {
             gPopupMenu->unk_338 = 0;
             gPopupMenu->unk_340 = 0;
 
@@ -503,15 +512,19 @@ s32 popup_menu_update(void) {
                             gPopupMenu->unk_330 = MSG_Menus_TripleDip;
                             break;
                     }
+                    // fallthrough - as in the PAL game, which pmret/papermario matches
                 case POPUP_MENU_THROW_AWAY_ITEM:
                     gPopupMenu->unk_330 = MSG_Menus_Items;
                     gPopupMenu->unk_33C = MSG_Menus_0064;
+                    // fallthrough - as in the PAL game, which pmret/papermario matches
                 case POPUP_MENU_CHECK_ITEM:
                     gPopupMenu->unk_330 = MSG_Menus_Items;
                     gPopupMenu->unk_33C = MSG_Menus_0066;
+                    // fallthrough - as in the PAL game, which pmret/papermario matches
                 case POPUP_MENU_CLAIM_ITEM:
                     gPopupMenu->unk_330 = MSG_Menus_Items;
                     gPopupMenu->unk_33C = MSG_Menus_0067;
+                    // fallthrough - as in the PAL game, which pmret/papermario matches
                 case POPUP_MENU_USEKEY:
                     var_s6 = 145;
                     var_s5 = 145;
@@ -604,69 +617,7 @@ s32 popup_menu_update(void) {
                 set_window_update(WIN_POPUP_TITLE_A, 2);
                 set_window_update(WIN_POPUP_TITLE_B, 1);
             }
-#elif VERSION_JP
-            switch (gPopupMenu->popupType) {
-                case POPUP_MENU_USE_ITEM:
-                case POPUP_MENU_THROW_AWAY_ITEM:
-                case POPUP_MENU_CHECK_ITEM:
-                case POPUP_MENU_CLAIM_ITEM:
-                case POPUP_MENU_TAKE_FROM_CHEST:
-                case POPUP_MENU_USEKEY:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 130, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 12, -6, 106, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_SWITCH_PARTNER:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 104, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_B, 14, -6, 72, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_HIDE);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_SHOW);
-                    break;
-                case POPUP_MENU_TRADE_FOR_BADGE:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 152, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 12, -6, 106, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_UPGRADE_PARTNER:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 126, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_B, 12, -6, 66, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_HIDE);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_SHOW);
-                    break;
-                case POPUP_MENU_SELL_ITEM:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 152, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 12, -6, 106, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_READ_LETTER:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 120, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 24, -6, 72, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_READ_DIARY_PAGE:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 108, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 12, -6, 84, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_READ_POSTCARD:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 124, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_A, 12, -6, 100, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_SHOW);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_HIDE);
-                    break;
-                case POPUP_MENU_POST_OFFICE:
-                    set_window_properties(WIN_POPUP_CONTENT, posX, posY, 96, (PopupMenu_DisplayedEntryCount * LINE_HEIGHT) + 26, WINDOW_PRIORITY_20, popup_draw_menu_content, nullptr, -1);
-                    set_window_properties(WIN_POPUP_TITLE_B, 10, -6, 72, 16, WINDOW_PRIORITY_21, popup_draw_title_content, nullptr, WIN_POPUP_CONTENT);
-                    set_window_update(WIN_POPUP_TITLE_A, WINDOW_UPDATE_HIDE);
-                    set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_SHOW);
-                    break;
-            }
-#else
+        } else {
             switch (gPopupMenu->popupType) {
                 case POPUP_MENU_USE_ITEM:
                 case POPUP_MENU_THROW_AWAY_ITEM:
@@ -737,7 +688,7 @@ s32 popup_menu_update(void) {
                     set_window_update(WIN_POPUP_TITLE_B, WINDOW_UPDATE_SHOW);
                     break;
             }
-#endif
+        }
 
 #if VERSION_JP
             switch (gPopupMenu->popupType) {
@@ -796,13 +747,13 @@ s32 popup_menu_update(void) {
             posX = PopupPromptX;
             posY = PopupPromptY;
 
-#if VERSION_PAL
+        if (POPUP_PAL) {
             height = 32;
             if (get_msg_lines(gPopupMenu->unk_33C) == 2) {
                 height = 40;
             }
             set_window_properties(WIN_POPUP_PROMPT, posX, posY, gPopupMenu->unk_340 + 144, height, WINDOW_PRIORITY_20, popup_draw_prompt_content, nullptr, -1);
-#else
+        } else {
             switch (gPopupMenu->popupType) {
 #if VERSION_JP
                 case POPUP_MENU_USE_ITEM:
@@ -866,7 +817,7 @@ s32 popup_menu_update(void) {
                     break;
 #endif
             }
-#endif
+        }
 
             if (!PopupNotBattle) {
                 switch (gPopupMenu->popupType) {
@@ -1202,7 +1153,7 @@ s32 popup_menu_update(void) {
             if (PopupNotBattle) {
                 set_window_update(WIN_POPUP_PROMPT, WINDOW_UPDATE_HIDE);
             }
-#if VERSION_PAL
+        if (POPUP_PAL) {
             width = get_msg_width(MSG_Menus_006B, 0) + 32;
             if (get_msg_lines(MSG_Menus_006B) == 1) {
                 posY = 76;
@@ -1210,10 +1161,10 @@ s32 popup_menu_update(void) {
                 posY = 72;
             }
             set_window_properties(WIN_BTL_POPUP, 160 - (width / 2), posY, width, 40, WINDOW_PRIORITY_20, popup_draw_already_have_partner, nullptr, -1);
-#else
+        } else {
             width = get_msg_width(MSG_Menus_006B, 0) + 23;
             set_window_properties(WIN_BTL_POPUP, 160 - (width / 2), 80, width, ALREADY_PARTNER_HEIGHT, WINDOW_PRIORITY_20, popup_draw_already_have_partner, nullptr, -1);
-#endif
+        }
             set_window_update(WIN_BTL_POPUP, WINDOW_UPDATE_SHOW);
             PopupDelayTime = 60;
             gPopupState = POPUP_STATE_ALREADY_HAVE_PARTNER_AWAIT;
@@ -1289,7 +1240,7 @@ s32 popup_menu_update(void) {
             } else {
                 msgID = MSG_Menus_0069;
             }
-#if VERSION_PAL
+        if (POPUP_PAL) {
             width = get_msg_width(msgID, 0) + 32;
             if (get_msg_lines(msgID) == 1) {
                 height = 32;
@@ -1299,10 +1250,10 @@ s32 popup_menu_update(void) {
                 posY = 72;
             }
             set_window_properties(WIN_POPUP_PROMPT, 160 - (width / 2), posY, width, height, WINDOW_PRIORITY_19, popup_draw_dip_query_content, nullptr, -1);
-#else
+        } else {
             width = get_msg_width(msgID, 0) + 23;
             set_window_properties(WIN_POPUP_PROMPT, 160 - (width / 2), 76, width, 32, WINDOW_PRIORITY_19, popup_draw_dip_query_content, nullptr, -1);
-#endif
+        }
             set_window_update(WIN_POPUP_PROMPT, WINDOW_UPDATE_SHOW);
             D_8010D6A0 = msg_get_printer_for_msg(MSG_Choice_001D, &D_8010D6A4);
             msg_printer_set_origin_pos(D_8010D6A0, 160, 144);
@@ -1377,7 +1328,6 @@ s32 popup_menu_update(void) {
     gPopupMenu->result = POPUP_RESULT_CHOOSING;
     return 0;
 }
-#endif
 
 void popup_draw_menu_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     s32 x, y;
@@ -1820,8 +1770,7 @@ void popup_draw_menu_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32
     }
 }
 
-#if VERSION_PAL
-void popup_draw_title_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
+static void popup_draw_title_content_pal(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     draw_msg(gPopupMenu->unk_330, baseX + gPopupMenu->unk_334, baseY + 2, PopupMenu_Alpha, gPopupMenu->unk_338 == 0 ? MSG_PAL_32 : MSG_PAL_34, DRAW_MSG_STYLE_MENU);
 
     switch (gPopupMenu->popupType) {
@@ -1849,7 +1798,6 @@ void popup_draw_title_content(s32* userData, s32 baseX, s32 baseY, s32 width, s3
             break;
     }
 }
-#else
 
 #if VERSION_JP
 #define POPUP_ITEM_X            35
@@ -1873,9 +1821,7 @@ void popup_draw_title_content(s32* userData, s32 baseX, s32 baseY, s32 width, s3
 #define POPUP_POSTOFFICE_X      8
 #endif
 
-void popup_draw_title_content(
-    s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening)
-{
+static void popup_draw_title_content_us(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     switch (gPopupMenu->popupType) {
         case POPUP_MENU_USE_ITEM:
         case POPUP_MENU_THROW_AWAY_ITEM:
@@ -1941,14 +1887,21 @@ void popup_draw_title_content(
             break;
     }
 }
-#endif
+
+// The PAL layout (POPUP_PAL) or the US one.
+void popup_draw_title_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
+    if (POPUP_PAL) {
+        popup_draw_title_content_pal(userData, baseX, baseY, width, height, opacity, darkening);
+    } else {
+        popup_draw_title_content_us(userData, baseX, baseY, width, height, opacity, darkening);
+    }
+}
 
 void popup_draw_desc_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     draw_msg(gPopupMenu->descMsg[PopupMenu_SelectedIndex], baseX + 8, baseY, PopupMenu_Alpha, D_8010D690, 0);
 }
 
-#if VERSION_PAL
-void popup_draw_prompt_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
+static void popup_draw_prompt_content_pal(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     s32 x = baseX;
     s32 y = baseY + 7;
 
@@ -1961,8 +1914,7 @@ void popup_draw_prompt_content(s32* userData, s32 baseX, s32 baseY, s32 width, s
         draw_msg(gPopupMenu->unk_33C, x, msgLines != 1 ? y - 4 : y, 255, MSG_PAL_0F, 0);
     }
 }
-#else
-void popup_draw_prompt_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
+static void popup_draw_prompt_content_us(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
     s32 msgWidth;
 
 #if VERSION_JP
@@ -2121,13 +2073,17 @@ void popup_draw_prompt_content(s32* userData, s32 baseX, s32 baseY, s32 width, s
     }
 #endif
 }
-#endif
 
-#if VERSION_PAL
-#define X_800F4C1C 16
-#else
-#define X_800F4C1C 11
-#endif
+// The PAL layout (POPUP_PAL) or the US one.
+void popup_draw_prompt_content(s32* userData, s32 baseX, s32 baseY, s32 width, s32 height, s32 opacity, s32 darkening) {
+    if (POPUP_PAL) {
+        popup_draw_prompt_content_pal(userData, baseX, baseY, width, height, opacity, darkening);
+    } else {
+        popup_draw_prompt_content_us(userData, baseX, baseY, width, height, opacity, darkening);
+    }
+}
+
+#define X_800F4C1C (POPUP_PAL ? 16 : 11)
 
 void popup_draw_dip_query_content(s32* userData, s32 x, s32 y) {
     s32 xPos = x + X_800F4C1C;
@@ -2140,11 +2096,11 @@ void popup_draw_dip_query_content(s32* userData, s32 x, s32 y) {
         msg = MSG_Menus_0069;
     }
 
-#if VERSION_PAL
+if (POPUP_PAL) {
     if (get_msg_lines(msg) != 1) {
         yPos -= 4;
     }
-#endif
+}
     draw_msg(msg, xPos, yPos, 255, MSG_PAL_0F, 0);
 }
 
