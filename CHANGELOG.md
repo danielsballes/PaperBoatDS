@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.1](https://github.com/danielsballes/PaperBoatDS/compare/v0.18.0...v0.18.1) (2026-12-10)
+
+### Bug Fixes
+
+* **entity:** draw the save block's G with its edge vertices ([#92](https://github.com/danielsballes/PaperBoatDS/issues/92)) ([6911c12](https://github.com/danielsballes/PaperBoatDS/commit/6911c128db952d8d6a73e79b1b9012f43f70a62f))
+* **world:** keep the blocks-left message out of LVarD ([#93](https://github.com/danielsballes/PaperBoatDS/issues/93)) ([0d887c8](https://github.com/danielsballes/PaperBoatDS/commit/0d887c8868108b2205dc5a7a267c6e844f32ba3b))
+
+### Documentation
+
+* **plan:** close Phase 1 and make the Phase 5 launcher a ROM manager ([#94](https://github.com/danielsballes/PaperBoatDS/issues/94)) ([7aa3a4e](https://github.com/danielsballes/PaperBoatDS/commit/7aa3a4edefa0f3053e500d8e4740d155da8ae0b6))
+* **plan:** make neutral Spanish PAL-only ([#96](https://github.com/danielsballes/PaperBoatDS/issues/96)) ([52607ab](https://github.com/danielsballes/PaperBoatDS/commit/52607ab15b857fb35b641e96e926baeb4f121a2a))
+
 ## [0.18.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.17.0...v0.18.0) (2026-12-10)
 
 ### Features
