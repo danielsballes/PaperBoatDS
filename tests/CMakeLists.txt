@@ -37,6 +37,14 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
+# The game gets nlohmann_json through libultraship; the tests fetch the same header-only library.
+FetchContent_Declare(
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 if(PAPERBOAT_TESTS_SANITIZE AND NOT MSVC)
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
     add_link_options(-fsanitize=address,undefined)
@@ -51,12 +59,14 @@ add_library(paperboat_testable STATIC
     ${PAPERBOAT_ROOT}/src/port/lang/FileMenuMessages.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/PauseMenuMessages.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/MessageArchive.cpp
+    ${PAPERBOAT_ROOT}/src/port/lang/LanguagePack.cpp
     ${PAPERBOAT_ROOT}/src/port/lang/PalMessageIndex.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFiles.cpp
     ${PAPERBOAT_ROOT}/src/port/rom/RomFormat.cpp
     ${PAPERBOAT_ROOT}/src/port/save/SaveLocation.cpp
 )
 target_include_directories(paperboat_testable PUBLIC ${PAPERBOAT_ROOT}/src)
+target_link_libraries(paperboat_testable PUBLIC nlohmann_json::nlohmann_json)
 if(MSVC)
     target_compile_options(paperboat_testable PRIVATE /W4 /WX)
 else()
@@ -79,6 +89,7 @@ add_executable(paperboat_tests
     port/lang/FileMenuMessagesTest.cpp
     port/lang/PauseMenuMessagesTest.cpp
     port/lang/MessageArchiveTest.cpp
+    port/lang/LanguagePackTest.cpp
     port/rom/RomFilesTest.cpp
     port/rom/RomFormatTest.cpp
 )
