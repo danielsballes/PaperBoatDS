@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.18.1...v0.19.0) (2026-12-10)
+
+### Features
+
+* **lang:** load the chosen custom language pack from languages/ ([#103](https://github.com/danielsballes/PaperBoatDS/issues/103)) ([035551b](https://github.com/danielsballes/PaperBoatDS/commit/035551bc3038c5a27eac9add5509be3cbfe201a2))
+* **lang:** read and validate custom language pack manifests and archives ([#102](https://github.com/danielsballes/PaperBoatDS/issues/102)) ([22e971e](https://github.com/danielsballes/PaperBoatDS/commit/22e971e46408e6a060d91377172975a9aff1711f))
+* **ui:** choose a custom language pack in Settings > General ([#105](https://github.com/danielsballes/PaperBoatDS/issues/105)) ([06240c5](https://github.com/danielsballes/PaperBoatDS/commit/06240c52cbb26c9d75032ce4ffd9371a43e7a00f))
+
+### Documentation
+
+* **plan:** restart Phase 2 as custom language pack support ([#101](https://github.com/danielsballes/PaperBoatDS/issues/101)) ([d82a966](https://github.com/danielsballes/PaperBoatDS/commit/d82a9660af667c473603fbb0bcbd638aac7f39f5))
+
 ## [0.18.1](https://github.com/danielsballes/PaperBoatDS/compare/v0.18.0...v0.18.1) (2026-12-10)
 
 ### Bug Fixes
