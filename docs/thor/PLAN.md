@@ -53,7 +53,8 @@ Already verified (all read-only):
   **`~/proyectos/pm64-thor`**, with read-only remotes `paperboat` (engine) and `peanuts` (UI
   reference). Not a GitHub fork, because a fork can't be private.
 - Languages: **PAL ROM → English, German, French, Castilian Spanish and neutral Spanish. US ROM
-  → English and neutral Spanish.**
+  → English only.** Neutral Spanish is PAL-only (decided 2026-12-09): it needs the PAL font
+  glyphs and the PAL Spanish name entry keyboard, which the US ROM lacks.
 - Renderer on Android: **OpenGL ES** (decided 2026-12-01). libultraship's Vulkan backend
   (`src/fast/backends/gfx_vulkan.cpp`) is desktop-only: its CMake skips Vulkan on Android and
   iOS, and Fast3D builds shaders at runtime, so Vulkan on Android would need shaderc bundled
@@ -141,18 +142,22 @@ Already verified (all read-only):
   a variable is missed.
 
 ## Phase 2: language system
-- A "Game text" selector in the LUS menu that stores the choice in `paperboat.cfg.json`. It is
-  filtered by the ROM's region: PAL shows EN, DE, FR, ES and neutral ES; US shows EN and
-  neutral ES.
+- **Neutral Spanish is PAL-only** (decided 2026-12-09). The US ROM has no Spanish font glyphs
+  or Spanish name entry keyboard, so it stays English-only. With the PAL ROM, neutral Spanish
+  reuses everything the Castilian Spanish build already has: the font, the keyboard and the
+  per-language graphics and layouts from Phase 1 step 3b.
+- The language selector from Phase 1 (Settings > General > Language, stored in
+  `paperboat.cfg.json`) gains a fifth option with the PAL ROM: EN, DE, FR, ES and neutral ES.
+  With the US ROM it shows nothing to choose.
 - The PAL languages are extracted from the ROM itself. Neutral Spanish is a **language pack**
-  in StarHaven's format (US ids) that `dma_load_msg` (in `src/msg.c`) reads before falling back
-  to the ROM.
-- `tools/neutral/` tool: extracts the US `.msg` files, translates them with an LLM while keeping
-  the control codes (`[Var]`, `[End]`, colours, pauses), validates lengths (1024-byte buffers,
-  256 in the credits) and glyphs, and compiles them with the decomp's `msg` compiler. A human
-  reviews it section by section.
-- Check that the **US ROM** font has `ñ ¿ ¡ á é í ó ú`. If anything is missing, the pack ships
-  its own glyphs.
+  keyed by the PAL Spanish message ids, which `dma_load_msg` (in `src/msg.c`) reads before
+  falling back to the ROM's Castilian text. StarHaven's pack format is the guide.
+- `tools/neutral/` tool: extracts the PAL Castilian Spanish messages and **adapts** them to
+  neutral Latin American Spanish with an LLM (ustedes instead of vosotros, vocabulary, verb
+  forms) rather than translating from English, keeping the control codes (`[Var]`, `[End]`,
+  colours, pauses). It validates lengths (1024-byte buffers, 256 in the credits) and that only
+  glyphs present in the PAL font are used, then compiles them with the decomp's `msg` compiler.
+  A human reviews it section by section.
 - Legal: the APK contains no ROM data. The neutral pack is a fan translation distributed
   separately, like StarHaven's packs.
 
@@ -255,7 +260,7 @@ battery fall short:
 - Phase 1: with Daniel's PAL dump, Torch generates `pm64.o2r` and the game boots on Linux and on
   the Thor (`adb install` + `adb logcat`). Route: title → file select → Goomba Village → a
   battle.
-- Phase 2: switch between the 5 languages live. No message is cut off or shows broken glyphs
+- Phase 2: with the PAL ROM, switch between the 5 languages live. No message is cut off or shows broken glyphs
   (checked by a script that walks every id).
 - Phase 3: compare screenshots of mipmap-gradient areas against an accurate emulator
   (ares/paraLLEl-RDP) at 1× and 4×. The gradient must match.
