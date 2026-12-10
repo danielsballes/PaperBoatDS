@@ -184,6 +184,12 @@ Already verified (all read-only):
 - Thor defaults: 16:9, 1080p internal resolution and 60 fps.
 
 ## Phase 5: Peanuts-style Android UI and dual screen
+- **Two apps** (Daniel's idea, 2026-12-09): the port (the game) and the launcher, which becomes
+  a manager for the ROM, the build, the language, saves and settings. Until then the launcher
+  stays a light screen inside the game's APK, and whatever it sets goes through files
+  (`paperboat.cfg.json`, the extracted archives, saves), never in-process state, so it can move
+  to the manager unchanged. Open question for this phase: how the manager writes the port's
+  files across two APKs (shared storage, a `ContentProvider`, or a shared user id).
 - Replace PaperBoat's basic `LauncherActivity` with a UI based on Peanuts':
   - Home: the game card. Without a ROM, the button asks for the file; with one, "Build" runs
     Torch with a progress bar, then "Play" appears. The build log can be shared.
