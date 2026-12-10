@@ -39,6 +39,14 @@ TEST(Language, EnglishHasNoArchive) {
     EXPECT_EQ(ArchivePath(9), nullptr);
 }
 
+TEST(Language, PalOnlyMessagesComeFromEveryLanguagesArchive) {
+    EXPECT_STREQ(PalArchivePath(kEnglish), "__OTR__messages_en/archive");
+    EXPECT_STREQ(PalArchivePath(kGerman), "__OTR__messages_de/archive");
+    EXPECT_STREQ(PalArchivePath(kFrench), "__OTR__messages_fr/archive");
+    EXPECT_STREQ(PalArchivePath(kSpanish), "__OTR__messages_es/archive");
+    EXPECT_EQ(PalArchivePath(9), nullptr);
+}
+
 TEST(Language, TheRegionProbeIsThePalGermanArchive) {
     EXPECT_STREQ(kPalProbePath, ArchivePath(kGerman));
 }

@@ -29,7 +29,7 @@ int32_t GameLanguage_PalImageLanguage(void);
 int32_t GameLanguage_IsPalRom(void);
 
 // Message `index` of `section` in the PAL numbering, in the current language:
-// for the messages only PAL has. NULL for English or a missing message.
+// for the messages only PAL has. NULL with the US ROM or for a missing message.
 uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index);
 
 // The pause menu message to show in the PAL layout for `pauseMessage` (enum

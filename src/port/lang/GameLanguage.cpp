@@ -89,9 +89,8 @@ std::optional<Language::Region> GetRegion() {
 
 namespace {
 
-uint8_t* LoadFromArchive(uint32_t msgID, int32_t section, std::optional<int32_t> index) {
+uint8_t* LoadFromArchive(const char* archivePath, uint32_t msgID, int32_t section, std::optional<int32_t> index) {
     namespace Language = Paperboat::Language;
-    const char* archivePath = Language::ArchivePath(gCurrentLanguage);
     if (archivePath == nullptr) {
         return nullptr;
     }
@@ -113,13 +112,14 @@ uint8_t* LoadFromArchive(uint32_t msgID, int32_t section, std::optional<int32_t>
 extern "C" uint8_t* GameLanguage_LoadMessage(uint32_t msgID) {
     const int32_t section = static_cast<int32_t>(msgID >> 16);
     return LoadFromArchive(
-        msgID, section, Paperboat::Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF))
+        Paperboat::Language::ArchivePath(gCurrentLanguage), msgID, section,
+        Paperboat::Language::PalMessageIndex(section, static_cast<int32_t>(msgID & 0xFFFF))
     );
 }
 
 extern "C" uint8_t* GameLanguage_LoadPalMessage(int32_t section, int32_t index) {
     const auto msgID = (static_cast<uint32_t>(section) << 16) | static_cast<uint32_t>(index & 0xFFFF);
-    return LoadFromArchive(msgID, section, index);
+    return LoadFromArchive(Paperboat::Language::PalArchivePath(gCurrentLanguage), msgID, section, index);
 }
 
 extern "C" int32_t GameLanguage_PauseMenuPalMessage(int32_t pauseMessage) {

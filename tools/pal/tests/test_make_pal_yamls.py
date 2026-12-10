@@ -182,7 +182,13 @@ class MessagesTest(unittest.TestCase):
         # then the section table: 4 offsets and its end marker.
         self.assertIn("- [1, 0x3000]", german)
         self.assertIn("{ type: BLOB, offset: 0x0, size: 0x38, symbol: gMessageArchive_de }", german)
-        self.assertEqual(sorted(self.messages.files), ["messages.yml", "messages_de.yml"])
+        self.assertEqual(sorted(self.messages.files), ["messages.yml", "messages_de.yml", "messages_en.yml"])
+
+    def test_english_is_also_one_archive_asset(self):
+        # For the PAL-only messages, which have no US id to be extracted under.
+        english = self.messages.files["messages_en.yml"]
+        self.assertIn("- [1, 0x1000]", english)
+        self.assertIn("symbol: gMessageArchive_en }", english)
 
     def test_the_index_table_lists_sections_that_moved(self):
         table = self.messages.index_table
