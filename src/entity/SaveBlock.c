@@ -19,11 +19,13 @@ BSS MessagePrintState* SaveBlockResultPrinter;
 // The PAL save block's Spanish "G" (Guardar), drawn where the other languages
 // draw the "S": pmret/papermario's Entity_SaveBlock_RenderLetterG, which is the
 // "S" letter's display list with the "G" image (IA8 64x32). Its geometry is the
-// "S" letter's vertices, so it is drawn here with them.
+// "S" letter's vertices (vtx_6C0, then vtx_880), so it is drawn here with them.
 static const ALIGN_ASSET(2) char SaveBlockLetterVertices[] = "__OTR__entities/SaveBlock/vtx_6C0";
+static const ALIGN_ASSET(2) char SaveBlockLetterEdgeVertices[] = "__OTR__entities/SaveBlock/vtx_880";
 
 static void save_block_draw_letter_g(Gfx** gfxPos) {
     Vtx* vertices = (Vtx*) LOAD_ASSET(SaveBlockLetterVertices);
+    Vtx* edgeVertices = (Vtx*) LOAD_ASSET(SaveBlockLetterEdgeVertices);
     Gfx* gfx = *gfxPos;
 
     gDPPipeSync(gfx++);
@@ -53,7 +55,7 @@ static void save_block_draw_letter_g(Gfx** gfxPos) {
     gSP2Triangles(gfx++, 24, 25, 21, 0, 24, 21, 23, 0);
     gSP2Triangles(gfx++, 25, 26, 18, 0, 25, 18, 21, 0);
     gSP2Triangles(gfx++, 27, 28, 29, 0, 27, 29, 30, 0);
-    gSPVertex(gfx++, &vertices[28], 8, 0);
+    gSPVertex(gfx++, edgeVertices, 8, 0);
     gSP2Triangles(gfx++, 0, 3, 4, 0, 0, 4, 1, 0);
     gSP2Triangles(gfx++, 4, 6, 5, 0, 4, 5, 1, 0);
     gSP2Triangles(gfx++, 5, 7, 2, 0, 5, 2, 1, 0);
