@@ -8,6 +8,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <mutex>
 
 namespace Paperboat::LanguagePacks {
 
@@ -19,10 +20,15 @@ namespace {
     // so this only stops a broken or hostile .zip from eating the heap.
     constexpr zip_uint64_t kMaxEntrySize = 8 * 1024 * 1024;
 
+    // The menu (UI thread) lists and rescans packs while the game thread reads
+    // messages, so everything below is guarded by sMutex.
+    std::mutex sMutex;
     std::vector<Installed> sPacks;
     bool sScanned = false;
 
     // Messages loaded per pack path; nullopt once a pack's messages failed.
+    // Never erased: the game keeps pointers into them (std::map nodes don't
+    // move), so a pack changed on disk is reloaded on the next start.
     std::map<std::string, std::optional<std::vector<uint8_t>>> sMessages;
 
     struct ZipCloser {
@@ -84,9 +90,11 @@ namespace {
         return Installed { path, *parsed.manifest };
     }
 
-    void EnsureScanned() {
+    void ScanLocked();
+
+    void EnsureScannedLocked() {
         if (!sScanned) {
-            Rescan();
+            ScanLocked();
         }
     }
 
@@ -106,47 +114,58 @@ std::string Folder() {
 }
 
 void Rescan() {
-    sScanned = true;
-    sPacks.clear();
-    sMessages.clear();
-
-    const std::string folder = Folder();
-    std::error_code error;
-    std::vector<std::string> paths;
-    for (const fs::directory_entry& entry : fs::directory_iterator(folder, error)) {
-        std::string extension = entry.path().extension().string();
-        std::transform(extension.begin(), extension.end(), extension.begin(), ::tolower);
-        if (entry.is_regular_file(error) && extension == ".zip") {
-            paths.push_back(entry.path().string());
-        }
-    }
-    if (error) {
-        SPDLOG_WARN("[LanguagePacks] Cannot list {}: {}", folder, error.message());
-    }
-    std::sort(paths.begin(), paths.end());
-
-    for (const std::string& path : paths) {
-        std::optional<Installed> pack = ReadPack(path);
-        if (!pack) {
-            continue;
-        }
-        const bool duplicate = std::any_of(sPacks.begin(), sPacks.end(), [&](const Installed& other) {
-            return other.manifest.name == pack->manifest.name;
-        });
-        if (duplicate) {
-            SPDLOG_WARN("[LanguagePacks] {}: ignored, another pack is already named \"{}\"", path, pack->manifest.name);
-            continue;
-        }
-        SPDLOG_INFO("[LanguagePacks] Found \"{}\" ({})", pack->manifest.name, path);
-        sPacks.push_back(std::move(*pack));
-    }
-    std::sort(sPacks.begin(), sPacks.end(), [](const Installed& a, const Installed& b) {
-        return a.manifest.name < b.manifest.name;
-    });
+    const std::lock_guard lock(sMutex);
+    ScanLocked();
 }
 
-const std::vector<Installed>& All() {
-    EnsureScanned();
+namespace {
+
+    void ScanLocked() {
+        sScanned = true;
+        sPacks.clear();
+
+        const std::string folder = Folder();
+        std::error_code error;
+        std::vector<std::string> paths;
+        for (const fs::directory_entry& entry : fs::directory_iterator(folder, error)) {
+            std::string extension = entry.path().extension().string();
+            std::transform(extension.begin(), extension.end(), extension.begin(), ::tolower);
+            if (entry.is_regular_file(error) && extension == ".zip") {
+                paths.push_back(entry.path().string());
+            }
+        }
+        if (error) {
+            SPDLOG_WARN("[LanguagePacks] Cannot list {}: {}", folder, error.message());
+        }
+        std::sort(paths.begin(), paths.end());
+
+        for (const std::string& path : paths) {
+            std::optional<Installed> pack = ReadPack(path);
+            if (!pack) {
+                continue;
+            }
+            const bool duplicate = std::any_of(sPacks.begin(), sPacks.end(), [&](const Installed& other) {
+                return other.manifest.name == pack->manifest.name;
+            });
+            if (duplicate) {
+                SPDLOG_WARN(
+                    "[LanguagePacks] {}: ignored, another pack is already named \"{}\"", path, pack->manifest.name
+                );
+                continue;
+            }
+            SPDLOG_INFO("[LanguagePacks] Found \"{}\" ({})", pack->manifest.name, path);
+            sPacks.push_back(std::move(*pack));
+        }
+        std::sort(sPacks.begin(), sPacks.end(), [](const Installed& a, const Installed& b) {
+            return a.manifest.name < b.manifest.name;
+        });
+    }
+
+} // namespace
+
+std::vector<Installed> All() {
+    const std::lock_guard lock(sMutex);
+    EnsureScannedLocked();
     return sPacks;
 }
 
@@ -161,7 +180,9 @@ std::vector<Installed> For(Language::Region rom) {
 }
 
 const std::vector<uint8_t>* Messages(const std::string& name, Language::Region rom, int32_t* baseLanguage) {
-    const std::vector<Installed>& packs = All();
+    const std::lock_guard lock(sMutex);
+    EnsureScannedLocked();
+    const std::vector<Installed>& packs = sPacks;
     const auto pack = std::find_if(packs.begin(), packs.end(), [&](const Installed& installed) {
         return installed.manifest.name == name && installed.manifest.rom == rom;
     });

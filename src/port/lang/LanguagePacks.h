@@ -8,7 +8,8 @@
 #include <vector>
 
 // The custom language packs installed in languages/ (LanguagePack.h has the
-// format), and the one chosen in Settings > General > Language. Game thread.
+// format), and the one chosen in Settings > General > Language. Thread-safe:
+// the menu lists and rescans while the game thread reads messages.
 
 namespace Paperboat::LanguagePacks {
 
@@ -25,7 +26,7 @@ struct Installed {
 void Rescan();
 
 // The packs found by the last scan, by name.
-const std::vector<Installed>& All();
+std::vector<Installed> All();
 
 // The installed packs made for `rom`, by name.
 std::vector<Installed> For(Language::Region rom);
