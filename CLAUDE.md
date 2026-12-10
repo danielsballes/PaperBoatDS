@@ -11,7 +11,8 @@ Full approved plan: [`docs/thor/PLAN.md`](docs/thor/PLAN.md). Read it before sta
 
 ## Goals
 - Spanish game text. **PAL ROM** → English, German, French, Castilian Spanish (the ROM's) and
-  neutral Latin American Spanish (a generated pack). **US ROM** → English and neutral Spanish.
+  neutral Latin American Spanish (a generated pack). **US ROM** → English only (neutral Spanish
+  needs the PAL font and keyboard; decided 2026-12-09).
 - Scalable internal resolution, 16:9, 30 fps (original) or 60 fps (interpolated).
 - **Visual priority: faithful mipmaps.** The gradients the original gets from TEXEL0→TEXEL1 LOD
   must look the same at any resolution.
