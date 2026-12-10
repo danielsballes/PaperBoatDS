@@ -149,17 +149,24 @@ Already verified (all read-only):
 - The language selector from Phase 1 (Settings > General > Language, stored in
   `paperboat.cfg.json`) gains a fifth option with the PAL ROM: EN, DE, FR, ES and neutral ES.
   With the US ROM it shows nothing to choose.
-- The PAL languages are extracted from the ROM itself. Neutral Spanish is a **language pack**
-  keyed by the PAL Spanish message ids, which `dma_load_msg` (in `src/msg.c`) reads before
-  falling back to the ROM's Castilian text. StarHaven's pack format is the guide.
-- `tools/neutral/` tool: extracts the PAL Castilian Spanish messages and **adapts** them to
-  neutral Latin American Spanish with an LLM (ustedes instead of vosotros, vocabulary, verb
-  forms) rather than translating from English, keeping the control codes (`[Var]`, `[End]`,
-  colours, pauses). It validates lengths (1024-byte buffers, 256 in the credits) and that only
-  glyphs present in the PAL font are used, then compiles them with the decomp's `msg` compiler.
-  A human reviews it section by section.
-- Legal: the APK contains no ROM data. The neutral pack is a fan translation distributed
-  separately, like StarHaven's packs.
+- The PAL languages are extracted from the ROM itself. Neutral Spanish is **generated on the
+  user's device from their own ROM** (decided 2026-12-09), like every other asset: no
+  ROM-derived text is distributed. The repo and the APK carry only an **edit patch**: per PAL
+  Spanish message id, the word-level edits that turn the ROM's Castilian text into neutral
+  Spanish (the changed words and where they go, not whole sentences). When the launcher
+  extracts the ROM, the port applies the patch to the Castilian archive and writes the neutral
+  Spanish archive next to `pm64.o2r`. `GameLanguage_LoadMessage` and
+  `GameLanguage_LoadPalMessage` read that archive first and fall back to the Castilian one.
+  The patch applier lives in the port (C++, unit-tested) so it runs on Android and Linux.
+- `tools/neutral/` tool, run on the maintainer's machine: extracts the PAL Castilian Spanish
+  messages to editable `.msg` text and **adapts** them to neutral Latin American Spanish with an
+  LLM (ustedes instead of vosotros, vocabulary, verb forms) rather than translating from
+  English, keeping the control codes (`[Var]`, `[End]`, colours, pauses). It validates lengths
+  (1024-byte buffers, 256 in the credits) and that only glyphs present in the PAL font are
+  used. A human reviews it section by section. Only the resulting edit patch is committed; the
+  adapted text stays local.
+- Legal: the APK contains no ROM data and no ROM-derived text beyond the edit patch's changed
+  words. Nothing is distributed separately.
 
 ## Phase 3: faithful mipmaps (top visual priority)
 - In libultraship's GL shader (Fast3D), when `G_TL_LOD` is on and the combiner uses
