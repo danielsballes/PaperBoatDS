@@ -277,7 +277,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // The stub android.jar has org.json with empty bodies; tests need the real one.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
 }
 
 // Style comes from .editorconfig (ktlint_code_style). Only our Kotlin: the
