@@ -103,6 +103,22 @@ jobs:
       - name: Test (synthetic ROMs, no game data)
         run: python3 -m unittest discover -s tools/pal/tests -v
 
+      # Settings in tools/langpack/pyproject.toml.
+      - name: Format (tools/langpack)
+        working-directory: tools/langpack
+        run: ruff format --check --diff .
+
+      - name: Lint (tools/langpack)
+        working-directory: tools/langpack
+        run: ruff check --output-format github .
+
+      - name: Types (tools/langpack)
+        working-directory: tools/langpack
+        run: mypy
+
+      - name: Test langpack (synthetic ROMs and invented messages, no game data)
+        run: python3 -m unittest discover -s tools/langpack/tests -v
+
   kotlin:
     name: Kotlin ktlint + detekt + unit tests
     runs-on: ubuntu-latest

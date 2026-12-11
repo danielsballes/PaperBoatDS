@@ -1,0 +1,22 @@
+# Python quality settings for tools/langpack (CI: the "Python tools" job in
+# .github/workflows/quality.yml). The decomp scripts it loads
+# (tools/splat_ext/pm_msg.py, tools/build/msg/parse_compile.py) stay as
+# upstream has them and are not checked here.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, bugbear, import order, pyupgrade, simplify.
+select = ["E", "F", "W", "B", "I", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["decomp", "langpack"]
+
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+mypy_path = ".:tests"
+files = ["*.py", "tests/*.py"]
+warn_unused_ignores = true
