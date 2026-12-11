@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.19.0...v0.20.0) (2026-12-11)
+
+### Features
+
+* **android:** choose the text language and import language packs in the launcher ([#106](https://github.com/danielsballes/PaperBoatDS/issues/106)) ([f3c53c4](https://github.com/danielsballes/PaperBoatDS/commit/f3c53c4e480b949ad454c24abf151e843b37c755))
+* **tools:** add langpack, to make custom language packs from your own ROM ([#107](https://github.com/danielsballes/PaperBoatDS/issues/107)) ([f5186ad](https://github.com/danielsballes/PaperBoatDS/commit/f5186ad1d6bd561aeca36dbe914dcccca9c556d6))
+
 ## [0.19.0](https://github.com/danielsballes/PaperBoatDS/compare/v0.18.1...v0.19.0) (2026-12-10)
 
 ### Features
