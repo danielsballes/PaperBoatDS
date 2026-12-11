@@ -276,6 +276,8 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
 
     testImplementation("junit:junit:4.13.2")
+    // The stub android.jar has org.json with empty bodies; tests need the real one.
+    testImplementation("org.json:json:20240303")
 }
 
 // Style comes from .editorconfig (ktlint_code_style). Only our Kotlin: the
